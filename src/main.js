@@ -6,7 +6,7 @@ import { publicAsset } from './data/assetUrl.js';
 import './ui/mobileUiSkinRuntime.js';
 import './ui/worldMobileCityRuntimeSafe.js';
 import './ui/worldAssetRuntime.js';
-import './ui/roadRunnerRuntime.js?v=102';
+import './ui/roadRunnerRuntime.js?v=130';
 import './ui/roadRunnerRuntimeWorldMapsHudLoader.js';
 import './ui/mergeAssetRuntime.js';
 import './ui/mergeAssetChecklistNote.js';
@@ -24,7 +24,7 @@ import { renderHubScreen } from './ui/screens/HubScreen.js';
 import { renderWorldScreen } from './ui/screens/WorldScreen.js';
 import { renderRaceScreen } from './ui/screens/RaceScreen.js';
 import { renderLinesScreen, updateLineBars, updateReadyBadge } from './ui/screens/LinesScreen.js';
-import { renderStaffScreen, setSelectedStaff, setStaffTab, setCrewFilter, armStaffFire, clearStaffFire, beginManagerChange, cancelManagerChange, assignDeskManager, closeStaffSheet, setStaffPane, setGrowPane } from './ui/screens/StaffScreen.js';
+import { renderStaffScreen, setSelectedStaff, setStaffTab, setCrewFilter, armStaffFire, clearStaffFire, beginManagerChange, cancelManagerChange, assignDeskManager, changeDeskManager, closeStaffSheet, setStaffPane, setGrowPane } from './ui/screens/StaffScreen.js';
 import { renderMergeScreen } from './ui/screens/MergeScreen.js';
 import { renderGarageScreen } from './ui/screens/GarageScreen.js';
 import { renderProfileScreen, setMenuTab, armMenuReset, disarmMenuReset, isMenuResetArmed } from './ui/screens/ProfileScreen.js';
@@ -42,14 +42,12 @@ import { publishBuildCommunicationState } from './systems/buildCommunicationSyst
 import { ensureIdleLineState, tickIdleLines, collectIdleLine, buyLineUpgrade, buyLineManager, fireLineManager, toggleLineAutoCollect, getLineState } from './systems/idleLineSystem.js';
 import { characterForLine } from './data/characterRoster.js';
 import { trainCharacter, useCharacter, upgradeCharacter, promoteCharacter, tickPayroll, hireCharacter, fireCharacter, setCrewPayRate, equipCrewTask, trainCrewSkill, restCrew, equipCrewPerk, sendToCourse, buyTreeNode } from './systems/characterSystem.js';
-import { mountRaceCanvas, updateRaceCanvas, pulseCar } from './ui/racePixi.js';
+import { pulseCar } from './ui/racePixi.js';
 
 const WEBSITE_URL = 'https://www.365motorsales.com';
 let state = loadState();
 let lastTime = performance.now();
 let saveQueued = false;
-let raceMounted = false;
-let renderLock = false;
 const root = document.querySelector('#app');
 
 function fixAssetSrc(value) {
@@ -91,6 +89,26 @@ function readRaceStage() {
   }
 }
 
+function syncActiveVehicleIcons() {
+  const activeCar = window.__active365Vehicle;
+  if (!activeCar?.iso) return;
+  document.querySelectorAll('.bottom-nav button[data-screen="race"] .bottom-nav__icon-img, [data-active-365-vehicle-img]').forEach((img) => {
+    if (img.getAttribute('src') !== activeCar.iso) {
+      img.setAttribute('src', activeCar.iso);
+    }
+    if (activeCar.label) img.setAttribute('alt', activeCar.label);
+  });
+  document.querySelectorAll('[data-active-365-vehicle-label]').forEach((el) => {
+    el.textContent = activeCar.label;
+  });
+  document.querySelectorAll('[data-active-365-vehicle-pr]').forEach((el) => {
+    el.textContent = `⚡ PR ${activeCar.pr || 485}`;
+  });
+  document.querySelectorAll('[data-active-365-vehicle-code]').forEach((el) => {
+    el.textContent = `${(activeCar.cls || 'race').toUpperCase()} · ${activeCar.modelCode || '365'}`;
+  });
+}
+
 function boot() {
   normalizeMergeState(state);
   ensureIdleLineState(state);
@@ -102,12 +120,21 @@ function boot() {
     updateTopBar();
     queueSave();
   };
+  window.syncCompanionWallet = (wallet = {}) => {
+    state.currencies = state.currencies || {};
+    if (typeof wallet.coins === 'number') state.currencies.coins = wallet.coins;
+    if (typeof wallet.parts === 'number') state.currencies.parts = wallet.parts;
+    if (typeof wallet.tools === 'number') state.currencies.tools = wallet.tools;
+    updateTopBar();
+  };
+  window.addEventListener('365VehicleChanged', () => syncActiveVehicleIcons());
   if ((state.currencies.coins || 0) < 80 && (state.buildings?.partsStorage || 0) < 1) {
     state.currencies.coins = Math.max(state.currencies.coins || 0, 160);
     state.currencies.parts = Math.max(state.currencies.parts || 0, 8);
     state.currencies.tools = Math.max(state.currencies.tools || 0, 8);
   }
   mountShell(root, { screens: SCREENS });
+  syncActiveVehicleIcons();
   render();
   root.addEventListener('click', handleClick);
   root.addEventListener('input', (event) => {
@@ -158,7 +185,6 @@ function gameLoop(now) {
   applyDerivedObjectives(state);
   emitPassiveRewardFeedback({ state, before: feedbackBefore, addLog });
   publishBuildCommunicationState(state);
-  updateRaceCanvas(state);
   updateTopBar();
   if (state.activeScreen === 'lines') updateLineBars(state);
   updateReadyBadge(state);
@@ -172,11 +198,12 @@ function render() {
   updateTopBar();
   setActiveScreen(state.activeScreen);
   renderActiveScreen();
+  syncActiveVehicleIcons();
   updateGuide();
 }
 
 function renderActiveScreen() {
-  const { el, rendered } = renderScreenContent(state.activeScreen, {
+  renderScreenContent(state.activeScreen, {
     renderers: {
       hub: () => renderHubScreen(state),
       world: () => renderWorldScreen(state),
@@ -191,12 +218,11 @@ function renderActiveScreen() {
     },
     shouldSkip: (screenId, screenEl) => (
       (screenId === 'world' && screenEl.querySelector('.pixiWorldShell')) ||
-      (screenId === 'race' && screenEl.querySelector('.roadRunnerShell'))
+      screenId === 'race'
     )
   });
-  if (state.activeScreen === 'race' && rendered) {
-    const host = el?.querySelector('#raceCanvas');
-    if (host) mountRaceCanvas(host).then(() => updateRaceCanvas(state));
+  if (state.activeScreen === 'race') {
+    window.mountRoadRunnerNow?.(false);
   }
   updateGuide();
 }
@@ -812,5 +838,3 @@ window.addEventListener('world-building-sync', (event) => {
 });
 
 setInterval(() => saveState(state), 5000);
-
-

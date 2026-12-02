@@ -1,5 +1,6 @@
 import { personAssetForKey } from '../../data/worldAssetMap.js';
-import { CHARACTERS, characterById } from '../../data/characterRoster.js';
+import { CHARACTERS, characterById, characterForLine } from '../../data/characterRoster.js';
+import { publicAsset } from '../../data/assetUrl.js';
 import { ScreenFrame } from '../components/ScreenFrame.js';
 import { costToText, canAfford } from '../../systems/economySystem.js';
 import { characterView, ensureCrewEmployment, taskInfo, perkList, courseList, treeFor } from '../../systems/characterSystem.js';
@@ -31,18 +32,32 @@ let pickingManager = false;
 let personOpen = false;
 let staffPane = 'overview';
 let growPane = 'train';
+let crewFilterMode = 'all';
+let deskPageMap = { sales: 0, service: 0, parts: 0, drive: 0 };
 
 const DESKS = [
-  { id: 'sales', label: 'Sales Floor', short: 'Sales', roles: ['Sales'] },
-  { id: 'service', label: 'Service Bay', short: 'Service', roles: ['Mechanic', 'Tuner', 'Pit Crew'] },
-  { id: 'parts', label: 'Parts Desk', short: 'Parts', roles: ['Courier', 'Fuel Hand'] },
-  { id: 'drive', label: 'Drive Crew', short: 'Drive', roles: ['Driver', 'Tow Hand'] }
+  { id: 'sales', label: 'Sales Floor', short: '🏢 Sales', roles: ['Sales'] },
+  { id: 'service', label: 'Service Bay', short: '🔧 Service', roles: ['Mechanic', 'Tuner', 'Pit Crew'] },
+  { id: 'parts', label: 'Parts Desk', short: '📦 Parts', roles: ['Courier', 'Fuel Hand'] },
+  { id: 'drive', label: 'Drive Crew', short: '🏎️ Drive', roles: ['Driver', 'Tow Hand'] }
 ];
 
 export function setSelectedStaff(id) {
-  const known = [...MANAGERS, ...EMPLOYEES].some((person) => person.id === id) || Boolean(characterById(id));
-  if (known) selectedStaff = id;
-  personOpen = Boolean(characterById(id));
+  const byLine = characterForLine(id);
+  const resolvedId = byLine ? byLine.id : id;
+  const charObj = characterById(resolvedId);
+  const known = [...MANAGERS, ...EMPLOYEES].some((person) => person.id === resolvedId) || Boolean(charObj);
+  if (known) selectedStaff = resolvedId;
+  if (charObj) {
+    const matchingDesk = DESKS.find((d) => d.roles.includes(charObj.role));
+    if (matchingDesk) {
+      staffDesk = matchingDesk.id;
+      const deskChars = CHARACTERS.filter((c) => matchingDesk.roles.includes(c.role));
+      const idx = deskChars.findIndex((c) => c.id === charObj.id);
+      if (idx >= 0) deskPageMap[matchingDesk.id] = Math.floor(idx / 4);
+    }
+  }
+  personOpen = Boolean(charObj);
   staffPane = 'overview';
   growPane = 'train';
 }
@@ -60,7 +75,20 @@ export function closeStaffSheet() {
   fireArmed = '';
 }
 
-export function setCrewFilter() {}
+export function setCrewFilter(action = '') {
+  if (action === 'all' || action === 'hired') {
+    crewFilterMode = action;
+    deskPageMap[staffDesk] = 0;
+    return;
+  }
+  if (action === 'prev') {
+    deskPageMap[staffDesk] = Math.max(0, (deskPageMap[staffDesk] || 0) - 1);
+    return;
+  }
+  if (action === 'next') {
+    deskPageMap[staffDesk] = (deskPageMap[staffDesk] || 0) + 1;
+  }
+}
 
 export function setStaffTab(tab) {
   if (DESKS.some((desk) => desk.id === tab)) {
@@ -77,12 +105,8 @@ export function isPickingManager() {
 export function beginManagerChange(deskId) {
   const desk = DESKS.find((item) => item.id === deskId);
   if (!desk) return;
-  if (pickingManager && staffDesk === desk.id) {
-    pickingManager = false;
-    return;
-  }
   staffDesk = desk.id;
-  pickingManager = true;
+  pickingManager = !pickingManager;
 }
 
 export function cancelManagerChange() {
@@ -127,25 +151,6 @@ export function armStaffFire(id) {
 
 export function clearStaffFire() {
   fireArmed = '';
-}
-
-function trustRank(score) {
-  if (score >= 70) return 'Partner';
-  if (score >= 40) return 'Friend';
-  if (score >= 20) return 'Neighbor';
-  return 'Stranger';
-}
-
-function reputationTitle(score) {
-  if (score >= 85) return 'Famous';
-  if (score >= 60) return 'Respected';
-  if (score >= 35) return 'Known';
-  if (score >= 15) return 'Local';
-  return 'Unknown';
-}
-
-function personById(id) {
-  return [...MANAGERS, ...EMPLOYEES].find((person) => person.id === id) || MANAGERS[0];
 }
 
 function starsFor(level) {
@@ -214,7 +219,7 @@ function barWidth(value) {
 function renderBars(view, compact = false) {
   const energyPct = Math.max(0, Math.min(100, (view.energy / Math.max(1, view.energyMax)) * 100));
   const energy = `<div class="statBar energy"><span>Energy</span><i><b style="width:${energyPct}%"></b></i>${compact ? '' : `<em>${Math.round(view.energy)}</em>`}</div>`;
-  const skills = view.skills.map((skill) => {
+  const skills = view.skills.slice(0, compact ? 2 : 3).map((skill) => {
     const width = barWidth(skill.value);
     return `<div class="statBar ${skill.key}"><span>${skill.label}</span><i><b style="width:${width}%"></b></i>${compact ? '' : `<em>${formatPct(skill.value)}</em>`}</div>`;
   }).join('');
@@ -357,7 +362,7 @@ function renderDock(state, view, managerId) {
       : `<button class="btn small red" data-action="fireCrewArm" data-staff="${view.id}">Fire</button>`;
   const makeManager = !view.hired || isLead
     ? ''
-    : `<button class="btn small primary" data-action="assignManager" data-staff="${view.id}">Lead</button>`;
+    : `<button class="btn small primary" data-action="assignManager" data-staff="${view.id}">Set Desk Lead</button>`;
   const grade = view.promotions ? view.promoTitle : '';
   const card = view.cardActive
     ? `${view.cardLabel}: ${costToText({ [view.cardKey]: view.pay[view.cardKey] })} each payday`
@@ -403,49 +408,98 @@ function renderDock(state, view, managerId) {
   </div>`;
 }
 
-function renderDesk(state, desk) {
-  const roster = viewsForDesk(state, desk);
-  const managerId = managerIdFor(state, desk, roster);
-  const lead = roster.find((item) => item.id === managerId) || null;
-  const open = pickingManager && staffDesk === desk.id;
-  const grid = open ? `<div class="assignGrid">${roster.map((item) => renderAssignCard(item, managerId)).join('')}</div>` : '';
+function renderActiveDeskWorkspace(state, desk) {
+  const fullRoster = viewsForDesk(state, desk);
+  const hiredRoster = fullRoster.filter((item) => item.hired);
+  const managerId = managerIdFor(state, desk, fullRoster);
+  const lead = fullRoster.find((item) => item.id === managerId) || null;
+  const filtered = crewFilterMode === 'hired' ? hiredRoster : fullRoster;
+  const pageSize = 4;
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const currentPage = Math.min(totalPages - 1, Math.max(0, deskPageMap[desk.id] || 0));
+  deskPageMap[desk.id] = currentPage;
+  const pageItems = filtered.slice(currentPage * pageSize, currentPage * pageSize + pageSize);
+  const buffs = lead ? richdomTycoonBuffs(lead) : null;
+  const tier = lead ? richdomTierFor(lead.level, lead.promotions) : null;
+
   const head = lead
     ? `<div class="assignLead ${lead.id === selectedStaff ? 'selected' : ''}" role="button" tabindex="0" data-action="selectStaff" data-staff="${lead.id}" data-desk="${desk.id}">
-      ${renderAvatar(lead, 'assignDockFace')}
-      <span><b>${desk.label}</b><small>${lead.name}</small>${renderBars(lead)}</span>
-    </div>`
-    : `<button type="button" class="assignLead vacant" data-action="beginChangeManager" data-desk="${desk.id}">
-      <span><b>${desk.label}</b><small>Open seat</small></span>
-    </button>`;
-  return `<section class="assignDesk ${desk.id} ${open ? 'picking' : ''}">
-    ${head}
-    ${lead ? renderSalary(lead) : ''}
-    <button type="button" class="assignChange" data-action="${open ? 'cancelChangeManager' : 'beginChangeManager'}" data-desk="${desk.id}">${open ? 'Cancel' : 'Change'}</button>
-    ${grid}
-  </section>`;
+        ${renderAvatar(lead, 'assignDockFace')}
+        <span>
+          <b>${desk.label} · <span class="richdomTierBadge ${tier.cls}">${tier.code}</span> ${lead.name} (Lv.${lead.level})</b>
+          <small class="assignBonus">⚡ Cycle -${buffs.cycleReduction}% · Cost -${buffs.upgradeDiscount}% · Income +${buffs.incomeBoost}%</small>
+          ${renderBars(lead, true)}
+        </span>
+      </div>`
+    : `<div class="assignLead vacant">
+        <span><b>${desk.label}</b><small>Open seat — tap a crew card below to hire &amp; assign lead</small></span>
+      </div>`;
+
+  return `
+    <section class="assignDesk ${desk.id}">
+      ${head}
+      ${lead ? `<button type="button" class="assignChange" data-action="selectStaff" data-staff="${lead.id}">Inspect</button>` : ''}
+      ${lead ? renderSalary(lead) : ''}
+    </section>
+    <div class="staffRosterToolbar">
+      <div class="staffFilterGroup">
+        <button type="button" class="staffFilterBtn ${crewFilterMode === 'all' ? 'active' : ''}" data-action="crewFilter" data-crew="all">All (${fullRoster.length})</button>
+        <button type="button" class="staffFilterBtn ${crewFilterMode === 'hired' ? 'active' : ''}" data-action="crewFilter" data-crew="hired">Hired (${hiredRoster.length})</button>
+      </div>
+      <div class="staffPagerGroup">
+        <button type="button" class="staffPageBtn" data-action="crewFilter" data-crew="prev" ${currentPage <= 0 ? 'disabled' : ''}>◀</button>
+        <span>Page ${currentPage + 1}/${totalPages}</span>
+        <button type="button" class="staffPageBtn" data-action="crewFilter" data-crew="next" ${currentPage >= totalPages - 1 ? 'disabled' : ''}>▶</button>
+      </div>
+    </div>
+    <div class="assignGrid">
+      ${pageItems.length ? pageItems.map((item) => renderAssignCard(item, managerId)).join('') : '<div class="staffEmpty">No hired crew on this desk yet. Switch to All to hire!</div>'}
+    </div>
+  `;
 }
 
 export function renderStaffScreen(state) {
   ensureCrewEmployment(state);
   const hiredCount = CHARACTERS.filter((character) => characterView(state, character).hired).length;
-  const picked = DESKS.map((desk) => {
+  const activeDesk = deskOf(staffDesk);
+  const allPicked = DESKS.map((desk) => {
     const roster = viewsForDesk(state, desk);
     return roster.find((item) => item.id === selectedStaff) || null;
   }).find(Boolean);
-  const view = picked || viewsForDesk(state, deskOf(staffDesk))[0] || null;
-  const home = DESKS.map((desk) => ({ desk, roster: viewsForDesk(state, desk) })).find((item) => item.roster.some((person) => person.id === view?.id));
-  if (home && !pickingManager) staffDesk = home.desk.id;
-  const managerId = home ? managerIdFor(state, home.desk, home.roster) : '';
-  const hint = pickingManager ? 'Tap a person, then hire them.' : `${hiredCount} hired. Open Change to hire or fire.`;
+  const view = allPicked || viewsForDesk(state, activeDesk)[0] || null;
+  const activeRoster = viewsForDesk(state, activeDesk);
+  const managerId = managerIdFor(state, activeDesk, activeRoster);
+  const activeCar = (typeof window !== 'undefined' && window.__active365Vehicle) || {
+    label: 'Skyline GT-R R32 Group-A',
+    pr: 485,
+    iso: publicAsset('/assets/vehicles/v2/gtrR32Gunmetal/iso.png')
+  };
+
   return ScreenFrame({
-    title: 'Assignments',
-    subtitle: hint,
-    badge: `${hiredCount}`,
+    title: '365 Elite Crew',
+    subtitle: `${hiredCount} Hired · Tap a Desk tab or Crew card to train & assign`,
+    badge: `${hiredCount} Crew`,
     className: 'staffFrame',
     body: `
+      <div class="staffTopBar">
+        <div class="mergeActiveCarPill" title="Active 3D Fleet Vehicle">
+          <img data-active-365-vehicle-img src="${activeCar.iso}" alt="${activeCar.label}" draggable="false">
+          <span data-active-365-vehicle-label>${activeCar.label}</span>
+          <b data-active-365-vehicle-pr>⚡ PR ${activeCar.pr || 485}</b>
+        </div>
+        <div class="staffTopActions">
+          <button type="button" class="btn small gold" data-action="screen" data-screen="lines">📦 Supplies</button>
+          <button type="button" class="btn small primary" data-action="screen" data-screen="world">🏙️ 3D World</button>
+        </div>
+      </div>
+      <div class="rrSubTabNav staffDeskTabs" role="tablist" aria-label="Crew Desks">
+        ${DESKS.map((d) => {
+          const dHired = viewsForDesk(state, d).filter((c) => c.hired).length;
+          return `<button type="button" class="rrSubTabBtn ${staffDesk === d.id ? 'active' : ''}" data-action="staffTab" data-tab="${d.id}">${d.short} (${dHired})</button>`;
+        }).join('')}
+      </div>
+      ${renderActiveDeskWorkspace(state, activeDesk)}
       ${personOpen ? renderDock(state, view, managerId) : ''}
-      <div class="assignList">${DESKS.map((desk) => renderDesk(state, desk)).join('')}</div>
     `
   });
 }
-

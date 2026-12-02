@@ -1,4 +1,5 @@
 import { ScreenFrame } from '../components/ScreenFrame.js';
+import { publicAsset } from '../../data/assetUrl.js';
 import { VIP_OFFERS } from '../../systems/vipSystem.js';
 
 function grantLine(grant) {
@@ -7,6 +8,11 @@ function grantLine(grant) {
 
 export function renderVipScreen(state) {
   const rank = state.vipLevel || 0;
+  const activeCar = (typeof window !== 'undefined' && window.__active365Vehicle) || {
+    label: 'Skyline GT-R R32 Group-A',
+    pr: 485,
+    iso: publicAsset('/assets/vehicles/v2/gtrR32Gunmetal/iso.png')
+  };
   const cards = VIP_OFFERS.map((offer) => {
     const owned = rank >= offer.level;
     return `<article class="vipCard vip${offer.level}">
@@ -20,11 +26,19 @@ export function renderVipScreen(state) {
   }).join('');
   return ScreenFrame({
     title: 'VIP Shop',
-    subtitle: `Current rank VIP ${rank}. Card checkout is not connected, so unlocking changes this save only.`,
+    subtitle: `Current rank VIP ${rank}. Unlock mechanic toolboxes & permanent Empire multipliers.`,
+    badge: `VIP ${rank}`,
     className: 'vipFrame',
     body: `
-      <button type="button" class="vipBack" data-action="closeVip">Back</button>
-      <div class="vipRibbon">Mechanic toolboxes</div>
+      <div class="vipTopRow">
+        <button type="button" class="vipBack" data-action="closeVip">◀ Back</button>
+        <div class="mergeActiveCarPill" title="Active Fleet Vehicle">
+          <img data-active-365-vehicle-img src="${activeCar.iso}" alt="${activeCar.label}" draggable="false">
+          <span data-active-365-vehicle-label>${activeCar.label}</span>
+          <b data-active-365-vehicle-pr>⚡ PR ${activeCar.pr || 485}</b>
+        </div>
+      </div>
+      <div class="vipRibbon">365 Executive Mechanic Toolboxes</div>
       <div class="vipGrid">${cards}</div>
     `
   });

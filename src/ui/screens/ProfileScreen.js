@@ -1,5 +1,6 @@
 import { renderIconImage, renderFlatDataIcon } from '../components/GamePanel.js';
 import { UI_NAV_ICONS } from '../../data/uiIconMap.js';
+import { publicAsset } from '../../data/assetUrl.js';
 import { ScreenFrame } from '../components/ScreenFrame.js';
 import { meterLine } from '../components/StatMeter.js';
 import { fmt } from '../../systems/economySystem.js';
@@ -36,10 +37,10 @@ export function isMenuResetArmed() {
 
 function escapeHtml(value = '') {
   return String(value)
-    .replace(/&/g, '&')
-    .replace(/</g, '<')
-    .replace(/>/g, '>')
-    .replace(/"/g, '"')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 }
 
@@ -66,14 +67,30 @@ function todayPane(state) {
 }
 
 function driverPane(state, garageValue, objectives, nextObjective, doneCount) {
+  const activeCar = (typeof window !== 'undefined' && window.__active365Vehicle) || {
+    label: 'Skyline GT-R R32 Group-A',
+    cls: 'race',
+    modelCode: 'BNR32',
+    pr: 485,
+    iso: publicAsset('/assets/vehicles/v2/gtrR32Gunmetal/iso.png')
+  };
   return `<section class="menuPaneCard">
     <div class="menuProfileHead">
       <span class="gameIconBadge">${renderIconImage('/assets/ui/icons/profile.png', 'Profile icon', 'gameIconBadgeImg', 'P')}</span>
       <div>
         <h3>${escapeHtml(state.playerName)}</h3>
-        <p>Saved on this device.</p>
+        <p>365 Motor Sales Licensed Driver · Saved locally</p>
       </div>
       <span class="pill">Stage ${state.stage}</span>
+    </div>
+    <div class="hubActiveCarCard profileActiveCarCard">
+      <img class="hubActiveCarThumb" data-active-365-vehicle-img src="${activeCar.iso}" alt="${escapeHtml(activeCar.label)}" draggable="false">
+      <div class="hubActiveCarCopy">
+        <span data-active-365-vehicle-code>${escapeHtml((activeCar.cls || 'race').toUpperCase())} · ${escapeHtml(activeCar.modelCode || '365')}</span>
+        <b data-active-365-vehicle-label>${escapeHtml(activeCar.label)}</b>
+        <small data-active-365-vehicle-pr>⚡ PR ${activeCar.pr || 485}</small>
+      </div>
+      <button type="button" class="btn small primary" data-action="screen" data-screen="race" data-rr-tab="vehicles">🏎️ Cars</button>
     </div>
     ${meterLine('XP', state.xp, state.level * 80, '')}
     <div class="menuStatGrid">
@@ -92,15 +109,16 @@ function driverPane(state, garageValue, objectives, nextObjective, doneCount) {
 
 function goPane() {
   const spots = [
-    ['race', 'drive', 'Race'],
-    ['world', '', 'World'],
-    ['staff', '', 'Staff'],
-    ['lines', '', 'Supplies'],
-    ['merge', '', 'Merge'],
-    ['garage', '', 'Build'],
-    ['hub', '', 'Home']
+    ['race', 'drive', '🏁 Raceway', '3D Showroom & Track'],
+    ['world', '', '🏙️ 3D World', 'City & Dealership'],
+    ['staff', '', '👔 Elite Crew', '4-Desk Managers'],
+    ['lines', '', '📦 Supplies', '24/7 Idle Income'],
+    ['merge', '', '⚙️ Parts Bay', 'Merge & Orders'],
+    ['garage', '', '🏗️ Service Bays', 'Build 3D Rooms'],
+    ['hub', '', '🏢 365 HQ', 'Campus & Wheel'],
+    ['vip', '', '👑 VIP Club', 'Toolboxes & Perks']
   ];
-  return `<section class="menuGoGrid">${spots.map(([screen, raceTab, label]) => `<button type="button" data-action="screen" data-screen="${screen}" ${raceTab ? `data-rr-tab="${raceTab}"` : ''}><b>${label}</b></button>`).join('')}</section>`;
+  return `<section class="menuGoGrid">${spots.map(([screen, raceTab, label, sub]) => `<button type="button" data-action="screen" data-screen="${screen}" ${raceTab ? `data-rr-tab="${raceTab}"` : ''}><b>${label}</b><small>${sub}</small></button>`).join('')}</section>`;
 }
 
 function settingsPane() {

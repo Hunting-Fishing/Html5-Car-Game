@@ -1258,4 +1258,164 @@ html.firstSessionGuideActive .rewardToastStack, html[data-active-screen="race"] 
   font-weight: 900 !important;
 }
 
+/* ==========================================================================
+   V2 MULTI-VIEW TURNAROUND STUDIO, JDM RIMS & DEALERSHIP ANGLE SELECTOR
+   ========================================================================== */
+.rrStudioBlueprintOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 52%, rgba(15, 23, 42, 0.88) 0%, rgba(2, 6, 23, 0.96) 100%);
+  padding: 6px 12px 24px;
+  pointer-events: none;
+}
+.rrStudioBlueprintOverlay[hidden] {
+  display: none !important;
+}
+.rrStudioBlueprintHeroImg {
+  max-width: 88%;
+  max-height: 82%;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.82)) drop-shadow(0 0 18px rgba(56, 189, 248, 0.25));
+}
+.rrStudioBlueprintTag {
+  margin-top: 4px;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #38bdf8;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  border-radius: 999px;
+  padding: 2px 10px;
+}
+.rrStudioAngleStrip {
+  position: static;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  justify-content: center;
+}
+.rrStudioAngleStrip::-webkit-scrollbar {
+  display: none;
+}
+.rrBlueprintAngleBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(9, 16, 29, 0.82);
+  border: 1px solid rgba(148, 163, 184, 0.32);
+  color: #cbd5e1;
+  font-size: 8.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.14s ease;
+}
+.rrBlueprintAngleBtn img {
+  width: 18px;
+  height: 12px;
+  object-fit: contain;
+}
+.rrBlueprintAngleBtn.active,
+.rrBlueprintAngleBtn:hover {
+  background: rgba(14, 116, 144, 0.45);
+  border-color: #38bdf8;
+  color: #f8fafc;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.35);
+}
+
+.rrShowroomRimBar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  background: rgba(9, 15, 27, 0.82);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 9px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.rrShowroomRimBar::-webkit-scrollbar {
+  display: none;
+}
+.rrRimSwatchBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 7px;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  color: #cbd5e1;
+  font-size: 8.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.rrRimSwatchBtn img {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  object-fit: contain;
+  background: #020617;
+}
+.rrRimSwatchBtn.active,
+.rrRimSwatchBtn:hover {
+  border-color: #facc15;
+  background: rgba(234, 179, 8, 0.22);
+  color: #fef08a;
+}
+
+.rrDealershipHeaderRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.rrDealershipAngleBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.rrCardMultiViewStrip {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 3px;
+  margin: 2px 0 4px;
+}
+.rrCardMiniViewBtn {
+  background: rgba(9, 15, 28, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 5px;
+  padding: 2px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.rrCardMiniViewBtn img {
+  max-width: 100%;
+  max-height: 18px;
+  object-fit: contain;
+}
+.rrCardMiniViewBtn.active,
+.rrCardMiniViewBtn:hover {
+  border-color: #38bdf8;
+  background: rgba(14, 116, 144, 0.32);
+}
+
+
 

@@ -9,7 +9,7 @@ export function renderTopHud() {
       <div class="topLine">
         <div class="brand">
           <div class="brandLogo"><img class="brandLogoImg" src="${publicAsset('/assets/brand/365-logo.png')}" alt="365 Motor Sales"></div>
-          <div class="brandText"><b>Micro Garage</b><span>Playable auto world - local save</span></div>
+          <div class="brandText"><b>365 Motor Sales</b><span>AAA Auto World &amp; Racing Series</span></div>
         </div>
         <div class="hudActions">
           <button class="vipBadge" type="button" data-action="screen" data-screen="vip" aria-label="VIP shop">
@@ -30,11 +30,11 @@ export function renderTopHud() {
         ${renderCurrencyCapsule('coins', 'Coins')}
         ${renderCurrencyCapsule('parts', 'Parts')}
         ${renderCurrencyCapsule('fuelCans', 'Fuel')}
-      </div>
-      <div class="currencyGrid currencyGridExtra">
         ${renderCurrencyCapsule('tools', 'Tools')}
         ${renderCurrencyCapsule('scrap', 'Scrap')}
         ${renderCurrencyCapsule('rep', 'Rep')}
+      </div>
+      <div class="currencyGrid currencyGridExtra" hidden>
         ${renderCurrencyCapsule('tune', 'Tune')}
       </div>
     </header>

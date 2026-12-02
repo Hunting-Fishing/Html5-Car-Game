@@ -697,3 +697,2664 @@
     height: 78px !important;
   }
 }
+
+/* ==========================================================================
+   TACTICAL 4-LANE STEERING, MANUAL SHIFT & RICHDOM SUB-SCREEN UPGRADES
+   ========================================================================== */
+
+.rrTacticalRow {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr 1fr;
+  gap: 5px;
+  width: 100%;
+}
+
+.rrLaneBtn,
+.rrShiftActionBtn {
+  appearance: none;
+  border: 1.5px solid rgba(56, 189, 248, 0.45);
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.95), rgba(2, 6, 23, 0.95));
+  color: #e0f2fe;
+  border-radius: 9px;
+  padding: 5px 4px;
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+  user-select: none;
+}
+
+.rrLaneBtn:active,
+.rrLaneBtn.active,
+.rrShiftActionBtn:active,
+.rrShiftActionBtn.active {
+  transform: translateY(1px) scale(0.98);
+  border-color: #38bdf8;
+  background: linear-gradient(180deg, rgba(3, 105, 161, 0.92), rgba(15, 23, 42, 0.95));
+}
+
+.rrShiftActionBtn.sweet-spot {
+  border-color: #35e58a;
+  background: linear-gradient(180deg, rgba(5, 150, 105, 0.95), rgba(6, 78, 59, 0.96));
+  color: #fef08a;
+  box-shadow: 0 0 12px rgba(53, 229, 138, 0.55);
+}
+
+/* Showroom Vehicle Cards */
+.rrShowroomCardTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.rrShowroomClassBadge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(56, 189, 248, 0.18);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #7dd3fc;
+  font-size: 9px;
+  font-weight: 900;
+}
+
+.rrShowroomPrBadge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(234, 88, 12, 0.28));
+  border: 1px solid rgba(250, 204, 21, 0.55);
+  color: #fde047;
+  font-size: 9.5px;
+  font-weight: 900;
+}
+
+.rrShowroomBars {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 7px 0;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(2, 6, 23, 0.52);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.rrShowroomBarRow {
+  display: grid;
+  grid-template-columns: 36px 1fr 26px;
+  align-items: center;
+  gap: 6px;
+  font-size: 8.5px;
+  font-weight: 800;
+  color: #cbd5e1;
+}
+
+.rrShowroomBarRow div {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(30, 41, 59, 0.85);
+  overflow: hidden;
+}
+
+.rrShowroomBarRow div i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8, #35e58a);
+}
+
+.rrShowroomBarRow b {
+  text-align: right;
+  color: #f8fafc;
+  font-size: 8.5px;
+}
+
+/* Dyno Engineering Header & Upgrade Cards */
+.rrDynoHeader {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.94), rgba(6, 28, 52, 0.92));
+  border: 1.5px solid rgba(56, 189, 248, 0.35);
+}
+
+.rrDynoCarPreview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.rrDynoCarPreview img {
+  width: 84px;
+  height: 48px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
+}
+
+.rrDynoTitleRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.rrDynoTitleRow b {
+  font-size: 13px;
+  color: #ffffff;
+}
+
+.rrDynoTelemetryGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.rrDynoTelemetryGrid > div {
+  background: rgba(2, 6, 23, 0.55);
+  border: 1px solid rgba(125, 211, 252, 0.22);
+  border-radius: 8px;
+  padding: 4px 6px;
+  text-align: center;
+}
+
+.rrDynoTelemetryGrid b {
+  display: block;
+  font-size: 11px;
+  color: #35e58a;
+}
+
+.rrDynoTelemetryGrid span {
+  font-size: 8px;
+  color: #94a3b8;
+}
+
+.rrUpgradeHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.rrUpgradeIcon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+}
+
+.rrUpgradeTitleBlock h4 {
+  margin: 0;
+  font-size: 12px;
+}
+
+.rrUpgradeLv {
+  color: #38bdf8;
+  font-size: 10px;
+}
+
+.rrUpgradeStars i {
+  font-style: normal;
+  font-size: 10px;
+  color: rgba(148, 163, 184, 0.35);
+}
+
+.rrUpgradeStars i.on {
+  color: #facc15;
+}
+
+.rrUpgradeDeltaPill {
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #6dff9f;
+  background: rgba(6, 78, 59, 0.45);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  border-radius: 7px;
+  padding: 3px 7px;
+  margin: 5px 0;
+}
+
+/* Quests & Driver License Banner */
+.rrDriverLicenseBanner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 27, 75, 0.9));
+  border: 1.5px solid rgba(250, 204, 21, 0.42);
+}
+
+.rrDriverLicenseLeft {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rrDriverLicenseTag {
+  font-size: 8.5px;
+  font-weight: 900;
+  color: #fde047;
+  letter-spacing: 0.05em;
+}
+
+.rrDriverLicenseLeft b {
+  font-size: 12.5px;
+  color: #ffffff;
+}
+
+.rrDriverLicenseLeft small {
+  font-size: 9.5px;
+  color: #cbd5e1;
+}
+
+.rrDriverLicenseStats {
+  display: flex;
+  gap: 8px;
+}
+
+.rrDriverLicenseStats > div {
+  background: rgba(2, 6, 23, 0.55);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 8px;
+  padding: 4px 8px;
+  text-align: center;
+}
+
+.rrDriverLicenseStats b {
+  display: block;
+  font-size: 11px;
+  color: #38bdf8;
+}
+
+.rrDriverLicenseStats span {
+  font-size: 8px;
+  color: #94a3b8;
+}
+
+.rrQuestBar {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(125, 211, 252, 0.2);
+  overflow: hidden;
+  margin: 6px 0;
+}
+
+.rrQuestBar i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8, #35e58a);
+}
+
+.rrQuestCardTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.rrQuestKindTag {
+  font-size: 8.5px;
+  font-weight: 900;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+}
+
+.rrQuestStatusTag {
+  font-size: 8.5px;
+  font-weight: 900;
+  color: #94a3b8;
+}
+
+.rrQuestStatusTag.done {
+  color: #35e58a;
+}
+
+.rrRivalBountyTag {
+  color: #fde047;
+  font-weight: 800;
+}
+
+.rrPodiumSkillRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 5px;
+}
+
+.rrPodiumSkillBadge {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.18);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #bae6fd;
+  font-size: 8.5px;
+  font-weight: 900;
+}
+
+/* ============================================================================
+   1. ACTIVE MATCH COCKPIT LOCK: HIDE TOP TABS & BOTTOM NAV WHILE RACING
+   ============================================================================ */
+html.rrActiveMatchLock .bottomNav,
+html.rrActiveMatchLock .topHud,
+html.rrActiveMatchLock #screen-race .racerInnerNav {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+html.rrActiveMatchLock #screen-race .roadRunnerShell {
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  padding: 2px !important;
+}
+
+#screen-race .roadRunnerShell[data-rr-flow-state="lobby"] > .roadRunnerHud,
+#screen-race .roadRunnerShell[data-rr-flow-state="prepare"] > .roadRunnerHud {
+  display: none !important;
+}
+
+/* ============================================================================
+   2. UNITY-STYLE MAIN MENU & 3D GARAGE SHOWROOM LOBBY
+   ============================================================================ */
+.rrUnityLobbyStage,
+.rrPrepareStage,
+.rrActiveRaceStage {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  gap: 8px;
+}
+
+.rrUnityLobbyStage[hidden],
+.rrPrepareStage[hidden],
+.rrActiveRaceStage[hidden] {
+  display: none !important;
+}
+
+.rrUnityLobbyStage {
+  background: radial-gradient(circle at 50% 42%, #132a4a 0%, #091326 62%, #040914 100%);
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  border-radius: 14px;
+  padding: 10px;
+  color: #f8fafc;
+  overflow-y: auto;
+}
+
+.rrUnityTopBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.92), rgba(6, 15, 29, 0.95));
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 12px;
+  flex-wrap: wrap;
+}
+
+.rrUnityDriverBadge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rrUnityDriverAvatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 2px solid #35e58a;
+  object-fit: cover;
+  background: #0f172a;
+}
+
+.rrUnityDriverNameRow {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.rrYouPill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #22c55e, #059669);
+  color: #03150c;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+
+.rrUnityDriverNameRow b {
+  font-size: 13px;
+  color: #fef08a;
+  font-weight: 900;
+}
+
+.rrRenameDriverBtn {
+  border: 1px solid rgba(125, 211, 252, 0.4);
+  background: rgba(15, 23, 42, 0.8);
+  color: #e2e8f0;
+  border-radius: 6px;
+  padding: 1px 5px;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.rrUnityDriverMeta small {
+  display: block;
+  font-size: 9px;
+  color: #94a3b8;
+  font-weight: 700;
+}
+
+.rrUnityMenuTitle {
+  text-align: center;
+}
+
+.rrUnityMenuTitle span {
+  display: block;
+  font-size: 8.5px;
+  font-weight: 900;
+  color: #38bdf8;
+  letter-spacing: 0.1em;
+}
+
+.rrUnityMenuTitle b {
+  font-size: 15px;
+  font-weight: 900;
+  color: #ffffff;
+  letter-spacing: 0.04em;
+}
+
+.rrUnityWalletBar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rrUnityWalletChip {
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: rgba(2, 6, 23, 0.78);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  font-size: 11px;
+  color: #e2e8f0;
+}
+
+.rrUnityWalletChip b {
+  color: #fde047;
+}
+
+.rrUnityMainGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-height: 230px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.rrUnitySideCol {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.rrUnityActionCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 3px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: linear-gradient(145deg, rgba(15, 23, 42, 0.92), rgba(9, 20, 38, 0.94));
+  border: 1.5px solid rgba(56, 189, 248, 0.35);
+  color: #f8fafc;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.rrUnityActionCard:hover {
+  transform: translateY(-1px);
+  border-color: #35e58a;
+}
+
+.rrUnityActionCard.store {
+  border-color: rgba(250, 204, 21, 0.55);
+}
+
+.rrUnityActionCard.garage {
+  border-color: rgba(53, 229, 138, 0.55);
+}
+
+.rrUnityCardTag {
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #38bdf8;
+  text-transform: uppercase;
+}
+
+.rrUnityActionCard b {
+  font-size: 13px;
+  font-weight: 900;
+  color: #ffffff;
+}
+
+.rrUnityActionCard small {
+  font-size: 9.5px;
+  color: #94a3b8;
+}
+
+.rrUnityCenterBay {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: radial-gradient(circle at 50% 56%, rgba(14, 116, 144, 0.25), rgba(4, 12, 24, 0.92));
+  border: 1.5px solid rgba(56, 189, 248, 0.38);
+  border-radius: 14px;
+  padding: 8px 10px;
+  position: relative;
+}
+
+.rrUnityCarHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.rrUnityCarTitle {
+  text-align: center;
+}
+
+.rrUnityCarTitle h3 {
+  margin: 2px 0 0;
+  font-size: 16px;
+  font-weight: 900;
+  color: #ffffff;
+}
+
+.rrCarCycleBtn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: rgba(15, 23, 42, 0.88);
+  color: #f8fafc;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.rrUnity3dTurntableWrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 175px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rrLobby3dGarageHost {
+  width: 100%;
+  height: 185px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rrLobby3dCanvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+  cursor: grab;
+}
+
+.rrLobbyFallbackCar {
+  max-width: 190px;
+  max-height: 110px;
+  object-fit: contain;
+}
+
+.rrTurntableHint {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(2, 6, 23, 0.78);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  font-size: 8.5px;
+  font-weight: 800;
+  color: #bae6fd;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.rrUnityTelemetryStrip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.rrUnityTelemetryStrip > div {
+  background: rgba(2, 6, 23, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 8px;
+  padding: 4px 6px;
+}
+
+.rrUnityTelemetryStrip span {
+  display: block;
+  font-size: 7.5px;
+  font-weight: 900;
+  color: #94a3b8;
+}
+
+.rrUnityTelemetryStrip i {
+  display: block;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(30, 41, 59, 0.9);
+  margin: 3px 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.rrUnityTelemetryStrip i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: var(--bar-w, 50%);
+  background: linear-gradient(90deg, #38bdf8, #35e58a);
+}
+
+.rrUnityTelemetryStrip b {
+  font-size: 9.5px;
+  color: #f8fafc;
+}
+
+.rrUnityModeCard {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1.5px solid rgba(56, 189, 248, 0.38);
+}
+
+.rrModePickBtn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 6px 8px;
+  border-radius: 9px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(2, 6, 23, 0.72);
+  color: #cbd5e1;
+  cursor: pointer;
+  text-align: left;
+}
+
+.rrModePickBtn.active {
+  border-color: #35e58a;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(6, 78, 59, 0.55));
+  color: #ffffff;
+}
+
+.rrModePickBtn b {
+  font-size: 11px;
+}
+
+.rrModePickBtn small {
+  font-size: 8.5px;
+  color: #94a3b8;
+}
+
+.rrUnityBottomBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: rgba(6, 15, 29, 0.95);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  flex-wrap: wrap;
+}
+
+.rrUnitySynergyNote {
+  font-size: 10px;
+  color: #94a3b8;
+}
+
+.rrUnitySynergyNote b {
+  color: #35e58a;
+  margin-left: 4px;
+}
+
+.rrUnityStartBtnGroup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.rrUnityQuickStartBtn {
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1.5px solid rgba(56, 189, 248, 0.55);
+  background: rgba(15, 23, 42, 0.92);
+  color: #7dd3fc;
+  font-size: 11px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.rrUnityStartCta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding: 8px 18px;
+  border-radius: 12px;
+  border: 2px solid #86efac;
+  background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+  color: #022c22;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(34, 197, 94, 0.38);
+}
+
+.rrUnityStartCta span {
+  font-size: 8.5px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: #dcfce7;
+}
+
+.rrUnityStartCta b {
+  font-size: 16px;
+  font-weight: 900;
+  color: #ffffff;
+}
+
+/* ============================================================================
+   3. BEHANCE-STYLE PREPARE TO TRAVEL & RACE BRIEFING SCREEN
+   ============================================================================ */
+.rrPrepareStage {
+  background: linear-gradient(180deg, #071324 0%, #050d1a 100%);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 14px;
+  padding: 10px;
+  color: #f8fafc;
+  overflow-y: auto;
+}
+
+.rrPrepHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  border-radius: 11px;
+  flex-wrap: wrap;
+}
+
+.rrPrepBackBtn {
+  padding: 6px 11px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(2, 6, 23, 0.85);
+  color: #e2e8f0;
+  font-size: 10.5px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.rrPrepTitleBlock span {
+  display: block;
+  font-size: 8px;
+  font-weight: 900;
+  color: #38bdf8;
+  letter-spacing: 0.08em;
+}
+
+.rrPrepTitleBlock h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 900;
+  color: #ffffff;
+}
+
+.rrPrepModeSwitch {
+  display: flex;
+  gap: 5px;
+}
+
+.rrPrepModeSwitch button {
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(2, 6, 23, 0.78);
+  color: #cbd5e1;
+  font-size: 10px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.rrPrepModeSwitch button.active {
+  border-color: #35e58a;
+  background: rgba(16, 185, 129, 0.25);
+  color: #ffffff;
+}
+
+.rrPrepGrid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 10px;
+  flex: 1 1 auto;
+}
+
+@media (max-width: 760px) {
+  .rrPrepGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.rrPrepMapCard,
+.rrPrepSubCard {
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  border-radius: 12px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rrPrepRightCol {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rrPrepCardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.rrPrepCardHead b {
+  font-size: 10.5px;
+  font-weight: 900;
+  color: #bae6fd;
+}
+
+.rrMiniLinkBtn {
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  background: rgba(2, 6, 23, 0.75);
+  color: #38bdf8;
+  border-radius: 6px;
+  padding: 2px 7px;
+  font-size: 9px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.rrPrepMapCanvasWrap {
+  width: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  background: #061324;
+}
+
+.rrPrepMapCanvasWrap canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.rrPrepRouteFacts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.rrPrepRouteFacts > div {
+  background: rgba(2, 6, 23, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 8px;
+  padding: 4px 6px;
+  text-align: center;
+}
+
+.rrPrepRouteFacts span {
+  display: block;
+  font-size: 7.5px;
+  color: #94a3b8;
+  font-weight: 800;
+}
+
+.rrPrepRouteFacts b {
+  font-size: 10.5px;
+  color: #ffffff;
+}
+
+.rrPrepGridDrivers {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rrPrepDriverRow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 7px;
+  border-radius: 8px;
+  background: rgba(2, 6, 23, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+.rrPrepDriverRow.is-you {
+  background: linear-gradient(90deg, rgba(16, 185, 129, 0.24), rgba(6, 78, 59, 0.45));
+  border-color: #35e58a;
+}
+
+.rrPrepGridPos {
+  font-size: 9px;
+  font-weight: 900;
+  color: #fde047;
+  min-width: 44px;
+}
+
+.rrPrepDriverRow img {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.rrPrepDriverCopy {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.rrPrepDriverCopy b {
+  display: block;
+  font-size: 10.5px;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rrPrepDriverCopy small {
+  display: block;
+  font-size: 8.5px;
+  color: #94a3b8;
+}
+
+.rrPrepRivalBadge {
+  font-size: 8.5px;
+  font-weight: 900;
+  padding: 2px 6px;
+  border-radius: 6px;
+  border: 1px solid currentColor;
+}
+
+.rrPrepQuickTuneGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 5px;
+}
+
+.rrPrepTuneBtn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(2, 6, 23, 0.75);
+  color: #cbd5e1;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rrPrepTuneBtn.can-buy {
+  border-color: #38bdf8;
+  background: rgba(14, 116, 144, 0.25);
+  color: #ffffff;
+}
+
+.rrPrepTuneBtn span {
+  font-size: 10px;
+}
+
+.rrPrepTuneBtn small {
+  font-size: 8px;
+  color: #fde047;
+}
+
+.rrPrepFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  flex-wrap: wrap;
+}
+
+.rrPrepCarSummary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rrPrepCarSummary img {
+  width: 54px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.rrPrepCarSummary b {
+  display: block;
+  font-size: 11.5px;
+  color: #fef08a;
+}
+
+.rrPrepCarSummary small {
+  font-size: 9px;
+  color: #94a3b8;
+}
+
+.rrLaunchRaceCta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding: 8px 20px;
+  border-radius: 12px;
+  border: 2px solid #86efac;
+  background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+  color: #ffffff;
+  cursor: pointer;
+  margin-left: auto;
+  box-shadow: 0 6px 18px rgba(34, 197, 94, 0.42);
+}
+
+.rrLaunchRaceCta span {
+  font-size: 8px;
+  font-weight: 900;
+  color: #dcfce7;
+  letter-spacing: 0.08em;
+}
+
+.rrLaunchRaceCta b {
+  font-size: 15px;
+  font-weight: 900;
+}
+
+/* ============================================================================
+   4. 3D CIRCUIT TRACK VIEWPORT, MINIMAP & HAMBURGER PAUSE MODAL
+   ============================================================================ */
+.rrCircuit3dViewport {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.rrCircuit3dViewport[hidden] {
+  display: none !important;
+}
+
+.rrCircuit3dWebgl {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+.rrCircuit3dMinimapCard {
+  position: absolute;
+  right: 8px;
+  bottom: 34px;
+  width: 136px;
+  height: 92px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1.5px solid rgba(56, 189, 248, 0.65);
+  background: rgba(4, 15, 28, 0.88);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+}
+
+.rrCircuit3dLabels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.rr3dCarTag {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(6, 18, 34, 0.92);
+  border: 1.5px solid var(--tag-color, #38bdf8);
+  color: #ffffff;
+  font-size: 8.5px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.rr3dCarTag.is-you {
+  background: rgba(6, 48, 32, 0.95);
+  border-color: #35e58a;
+  color: #fef08a;
+  font-size: 9.5px;
+}
+
+.rrHamburgerMenuBtn {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1.5px solid #facc15;
+  background: rgba(6, 19, 33, 0.94);
+  color: #fef08a;
+  font-size: 10.5px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+}
+
+.rrYouIdentityChip {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(6, 78, 59, 0.92);
+  border: 1.5px solid #35e58a;
+  color: #d1fae5;
+  font-size: 9.5px;
+  font-weight: 900;
+}
+
+.rrYouIdentityChip b {
+  color: #fef08a;
+}
+
+.rrModeSwitchInlineBtn {
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1.5px solid #38bdf8;
+  background: rgba(9, 25, 45, 0.92);
+  color: #bae6fd;
+  font-size: 9.5px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.rrPauseModalBackdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background: rgba(2, 6, 23, 0.84);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+
+.rrPauseModalBackdrop[hidden] {
+  display: none !important;
+}
+
+.rrPauseModalCard {
+  width: min(360px, 100%);
+  background: linear-gradient(180deg, #0f172a 0%, #071120 100%);
+  border: 2px solid #38bdf8;
+  border-radius: 16px;
+  padding: 14px;
+  color: #f8fafc;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.72);
+}
+
+.rrPauseModalHead {
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.rrPauseModalHead span {
+  display: block;
+  font-size: 8.5px;
+  font-weight: 900;
+  color: #facc15;
+  letter-spacing: 0.08em;
+}
+
+.rrPauseModalHead h3 {
+  margin: 3px 0;
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.rrPauseModalHead small {
+  font-size: 10px;
+  color: #94a3b8;
+}
+
+.rrPauseModalActions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rrPauseBtn {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.92);
+  color: #f8fafc;
+  font-size: 11.5px;
+  font-weight: 900;
+  cursor: pointer;
+  text-align: center;
+}
+
+.rrPauseBtn.resume {
+  background: linear-gradient(180deg, #22c55e, #15803d);
+  border-color: #86efac;
+  color: #ffffff;
+}
+
+.rrPauseBtn.mode {
+  border-color: #38bdf8;
+  color: #bae6fd;
+}
+
+.rrPauseBtn.quit {
+  border-color: #f87171;
+  background: rgba(127, 29, 29, 0.45);
+  color: #fecaca;
+}
+
+/* ============================================================================
+   5. UPGRADED CHAMPIONSHIP PODIUM & MAP TRACK PREVIEW BANNER
+   ============================================================================ */
+.rrChampionshipPodium {
+  max-height: 92dvh;
+  overflow-y: auto;
+}
+
+.rrPodiumTopMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+
+.rrPodiumModeBadge {
+  font-size: 9px;
+  font-weight: 900;
+  color: #7dd3fc;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(14, 116, 144, 0.28);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+}
+
+.rrPodiumSub {
+  margin: 4px 0 0;
+  font-size: 10px;
+  color: #cbd5e1;
+}
+
+.rrPodiumMissionsBox {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  justify-content: center;
+  margin-top: 6px;
+}
+
+.rrPodiumMissionChip {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(34, 197, 94, 0.22);
+  border: 1px solid #35e58a;
+  color: #bbf7d0;
+  font-size: 9px;
+  font-weight: 900;
+}
+
+.rrPodiumMidGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+@media (max-width: 640px) {
+  .rrPodiumMidGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.rrPodiumCarCard,
+.rrPodiumTrackCard {
+  background: rgba(9, 20, 36, 0.9);
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  border-radius: 12px;
+  padding: 8px;
+}
+
+.rrPodiumCarCardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 9px;
+  font-weight: 900;
+  color: #94a3b8;
+  margin-bottom: 4px;
+}
+
+.rrPodiumTrackCard canvas {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  display: block;
+}
+
+.rrPodiumSectionLabel {
+  font-size: 9px;
+  font-weight: 900;
+  color: #38bdf8;
+  letter-spacing: 0.06em;
+  margin-bottom: 4px;
+}
+
+.podiumPvpDriverCol {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+}
+
+.rrMapCircuitBanner {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 10px;
+  align-items: center;
+  padding: 10px;
+  margin-bottom: 10px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(7, 19, 36, 0.95), rgba(15, 23, 42, 0.95));
+  border: 1.5px solid rgba(56, 189, 248, 0.42);
+  color: #f8fafc;
+}
+
+@media (max-width: 640px) {
+  .rrMapCircuitBanner {
+    grid-template-columns: 1fr;
+  }
+}
+
+.rrMapCircuitCanvasBox {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.rrMapCircuitCanvasBox canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.rrMapCircuitInfo h4 {
+  margin: 2px 0 4px;
+  font-size: 14px;
+  color: #ffffff;
+}
+
+.rrMapCircuitInfo p {
+  margin: 0 0 8px;
+  font-size: 10.5px;
+  color: #cbd5e1;
+}
+
+.rrMapCircuitActions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ============================================================================
+   6. SUNSET CIRCUIT ARCADE UI KIT + VELOCITY RUSH / F1 MONACO LUXURY THEME
+   ============================================================================ */
+.rrUnityLobbyStage {
+  background:
+    radial-gradient(circle at 50% 36%, rgba(255, 107, 53, 0.22) 0%, rgba(14, 116, 144, 0.18) 38%, rgba(9, 13, 24, 0.96) 76%),
+    linear-gradient(180deg, #0b1120 0%, #090d18 100%) !important;
+  border: 1.5px solid rgba(255, 107, 53, 0.42) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 32px rgba(0, 0, 0, 0.65);
+}
+
+.rrUnityTopBar {
+  background: linear-gradient(90deg, rgba(9, 13, 24, 0.96), rgba(24, 16, 36, 0.92), rgba(9, 13, 24, 0.96)) !important;
+  border: 1.5px solid rgba(255, 107, 53, 0.45) !important;
+}
+
+.rrSunsetBadgeRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.rrSunsetModelCode {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 5px;
+  background: linear-gradient(135deg, rgba(255, 107, 53, 0.24), rgba(245, 158, 11, 0.18));
+  border: 1px solid #ff6b35;
+  color: #fed7aa;
+  font-size: 8.5px;
+  font-weight: 900;
+  letter-spacing: 0.07em;
+  transform: skewX(-10deg);
+}
+
+.rrShowroomClassBadge,
+.rrShowroomPrBadge {
+  transform: skewX(-10deg);
+  display: inline-block;
+}
+
+.rrShowroomCamBar {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  gap: 4px;
+  z-index: 4;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.rrCamPresetBtn {
+  padding: 3px 7px;
+  border-radius: 6px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(9, 13, 24, 0.86);
+  color: #cbd5e1;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transform: skewX(-8deg);
+  transition: all 0.14s ease;
+}
+
+.rrCamPresetBtn:hover,
+.rrCamPresetBtn.active {
+  border-color: #ff6b35;
+  background: linear-gradient(135deg, #ff6b35, #ea580c);
+  color: #ffffff;
+  box-shadow: 0 2px 10px rgba(255, 107, 53, 0.45);
+}
+
+.rrShowroomCamBar[hidden] {
+  display: none !important;
+}
+
+.rrStudioBlueprintOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px 24px;
+  border-radius: 12px;
+  background:
+    radial-gradient(ellipse at 50% 68%, rgba(56, 189, 248, 0.24) 0%, rgba(14, 116, 144, 0.14) 45%, rgba(6, 13, 25, 0.98) 85%),
+    linear-gradient(180deg, #0b1426 0%, #060b16 100%);
+  box-shadow: inset 0 0 28px rgba(56, 189, 248, 0.15);
+  overflow: hidden;
+}
+
+.rrStudioBlueprintOverlay[hidden] {
+  display: none !important;
+}
+
+.rrStudioBlueprintHeroImg {
+  max-width: 92%;
+  max-height: 150px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.82)) drop-shadow(0 0 14px rgba(56, 189, 248, 0.25));
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rrStudioBlueprintTag {
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(6, 15, 29, 0.9);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #bae6fd;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.rrStudioAngleStrip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 5px;
+  padding: 4px;
+  border-radius: 10px;
+  background: rgba(6, 13, 25, 0.9);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  flex-wrap: wrap;
+}
+
+.rrBlueprintAngleBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  border-radius: 7px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(15, 23, 42, 0.88);
+  color: #cbd5e1;
+  font-size: 8px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.rrBlueprintAngleBtn img {
+  width: 20px;
+  height: 13px;
+  object-fit: contain;
+  flex: 0 0 auto;
+}
+
+.rrBlueprintAngleBtn.active,
+.rrBlueprintAngleBtn:hover {
+  border-color: #38bdf8;
+  background: linear-gradient(135deg, rgba(14, 116, 144, 0.55), rgba(3, 105, 161, 0.75));
+  color: #ffffff;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
+}
+
+.rrShowroomCustomRow {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.rrShowroomLiveryBar,
+.rrShowroomRimBar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  padding: 4px 7px;
+  margin-top: 0;
+  border-radius: 9px;
+  background: rgba(9, 13, 24, 0.88);
+  border: 1px solid rgba(255, 107, 53, 0.28);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.rrShowroomLiveryBar::-webkit-scrollbar,
+.rrShowroomRimBar::-webkit-scrollbar {
+  display: none;
+}
+
+.rrLiveryBarLabel {
+  font-size: 8px;
+  font-weight: 900;
+  color: #fdba74;
+  letter-spacing: 0.05em;
+  margin-right: 2px;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+.rrLiverySwatchBtn,
+.rrRimSwatchBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.32);
+  background: rgba(15, 23, 42, 0.9);
+  color: #cbd5e1;
+  font-size: 7.8px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  flex: 0 0 auto;
+  transition: all 0.14s ease;
+}
+
+.rrLiverySwatchBtn i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--swatch-bg, #38bdf8);
+  border: 1px solid #ffffff;
+  display: inline-block;
+}
+
+.rrRimSwatchBtn img {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  object-fit: contain;
+  background: #060b16;
+}
+
+.rrLiverySwatchBtn.active,
+.rrRimSwatchBtn.active {
+  border-color: #ff6b35;
+  background: rgba(255, 107, 53, 0.24);
+  color: #ffffff;
+  box-shadow: 0 0 8px rgba(255, 107, 53, 0.35);
+}
+
+/* 4-Card 2x2 Illustrated 365 Motor Sales Building Hub Grid */
+.rrBuildingHubGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
+.rrBuildingCard {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 7px 9px !important;
+  border-radius: 12px !important;
+  background: linear-gradient(145deg, rgba(13, 23, 42, 0.95), rgba(7, 15, 30, 0.98)) !important;
+  border: 1.5px solid rgba(56, 189, 248, 0.38) !important;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.rrBuildingCardArt {
+  flex: 0 0 54px;
+  width: 54px;
+  height: 48px;
+  border-radius: 9px;
+  background: radial-gradient(circle at 50% 60%, rgba(56, 189, 248, 0.22), rgba(2, 6, 23, 0.85));
+  border: 1px solid rgba(125, 211, 252, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+}
+
+.rrBuildingCardArt img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.65));
+}
+
+.rrBuildingCardCopy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.rrBuildingCardCopy b {
+  font-size: 11.5px !important;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.rrBuildingCardCopy small {
+  font-size: 8.5px !important;
+  line-height: 1.15;
+  color: #94a3b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.rrLobbyModeQuestRow {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 8px;
+  width: 100%;
+}
+
+@media (max-width: 400px) {
+  .rrLobbyModeQuestRow {
+    grid-template-columns: 1fr;
+  }
+}
+
+.rrModePickBtnRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.rrQuestBannerCard {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 7px 9px !important;
+  min-width: 0;
+}
+
+.rrQuestBannerBldg {
+  width: 44px;
+  height: 40px;
+  object-fit: contain;
+  flex: 0 0 44px;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.6));
+}
+
+/* Dealership Multi-Angle Inspection Bar & Mini Thumbnails */
+.rrDealershipHeaderRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.rrDealershipAngleBar {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.rrCardMultiViewStrip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: 4px 0 6px;
+}
+
+.rrCardMiniViewBtn {
+  width: 34px;
+  height: 24px;
+  padding: 2px;
+  border-radius: 6px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(6, 13, 25, 0.85);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rrCardMiniViewBtn.active {
+  border-color: #38bdf8;
+  background: rgba(14, 116, 144, 0.35);
+}
+
+.rrCardMiniViewBtn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* 365 2-Bay Service & Dyno Tuning Header + Building Thumbs */
+.rrDynoCarPreview {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.rrDynoBldgArt {
+  width: 64px !important;
+  height: 54px !important;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6));
+}
+
+.rrDynoHeroCarArt {
+  width: 96px !important;
+  height: 60px !important;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.7));
+}
+
+.rrUpgradeBayThumb {
+  width: 44px;
+  height: 38px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: rgba(6, 15, 29, 0.85);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  padding: 2px;
+  flex: 0 0 44px;
+}
+
+/* World Tour Stage Progression Banner & Clean Route Cards */
+.worldStageProgressionBanner {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1.5px solid rgba(56, 189, 248, 0.45);
+  margin-bottom: 8px;
+  background: #061324;
+}
+
+.worldStageProgressionBanner img {
+  width: 100%;
+  height: 92px;
+  object-fit: cover;
+  display: block;
+}
+
+.worldStageBannerOverlay {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 4px 10px;
+  background: linear-gradient(180deg, rgba(6, 15, 29, 0) 0%, rgba(6, 15, 29, 0.92) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.worldStageBannerOverlay span {
+  font-size: 8px;
+  font-weight: 900;
+  color: #38bdf8;
+  letter-spacing: 0.08em;
+}
+
+.worldStageBannerOverlay b {
+  font-size: 10.5px;
+  font-weight: 900;
+  color: #fde047;
+}
+
+.worldCountry {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  padding: 0 !important;
+  overflow: hidden;
+  border-radius: 12px !important;
+}
+
+.worldCountryArt {
+  width: 100%;
+  height: 68px;
+  object-fit: cover;
+  display: block;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+}
+
+.worldCountryCopy {
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.rrUnityStartCta {
+  background: linear-gradient(135deg, #ff6b35 0%, #f59e0b 52%, #22c55e 100%) !important;
+  border-color: #fde047 !important;
+  color: #090d18 !important;
+  transform: skewX(-6deg);
+}
+
+.rrUnityStartCta span {
+  color: #090d18 !important;
+}
+
+.rrUnityStartCta b {
+  color: #ffffff !important;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+}
+
+.roadRunnerVehicleCard .vehicleThumb img.racerVehicleSprite {
+  width: 100%;
+  max-width: 220px;
+  height: 76px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.65));
+  transition: transform 0.18s ease;
+}
+
+.roadRunnerVehicleCard:hover .vehicleThumb img.racerVehicleSprite {
+  transform: scale(1.05);
+}
+
+/* ============================================================================
+   7. AAA NO-SCROLL SHOWROOM, SUB-TAB DOCK & ZERO-OVERLAP LAYOUT ENFORCEMENT
+   ============================================================================ */
+#screen-race .racerPages,
+#screen-race .racerPage.active,
+#screen-race .racerPage.active:not([data-rr-page="drive"]),
+.rrUnityLobbyStage,
+.rrPrepareStage {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+}
+
+.rrUnityLobbyStage {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  gap: 5px !important;
+  padding: 6px 8px !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  box-sizing: border-box !important;
+}
+
+.rrUnityStageCenter {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  gap: 5px !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+
+.rrUnityCenterBay {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  padding: 6px 8px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  gap: 4px !important;
+  overflow: hidden !important;
+}
+
+.rrUnityCarHeader {
+  position: relative !important;
+  z-index: 5 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+  flex: 0 0 auto !important;
+}
+
+.rrDriverCallsignChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px 2px 3px;
+  border-radius: 999px;
+  background: rgba(6, 15, 29, 0.92);
+  border: 1px solid rgba(53, 229, 138, 0.55);
+  color: #f8fafc;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+.rrDriverMiniAvatar {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid #35e58a;
+}
+
+.rrDriverCallsignCopy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1;
+}
+
+.rrDriverCallsignCopy small {
+  font-size: 6.5px;
+  font-weight: 900;
+  color: #35e58a;
+  letter-spacing: 0.05em;
+}
+
+.rrDriverCallsignCopy b {
+  font-size: 9px;
+  font-weight: 900;
+  color: #fef08a;
+}
+
+.rrUnity3dTurntableWrap {
+  position: relative !important;
+  flex: 1 1 auto !important;
+  min-height: 96px !important;
+  max-height: 165px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+}
+
+.rrLobby3dGarageHost {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 96px !important;
+  max-height: 160px !important;
+}
+
+.rrLobby3dGarageHost[hidden] {
+  display: none !important;
+}
+
+.rrStudioBlueprintHeroImg {
+  max-width: 86% !important;
+  max-height: 118px !important;
+}
+
+.rrStudioAngleStrip {
+  position: static !important;
+  inset: auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  margin-top: 2px !important;
+  padding: 3px 5px !important;
+  flex: 0 0 auto !important;
+  z-index: 4 !important;
+}
+
+/* Sub-Tab Bar (Tabs before Scrolling) */
+.rrLobbyDockWrap {
+  flex: 0 0 auto !important;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rrSubTabNav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 10px;
+  background: rgba(6, 13, 25, 0.94);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  flex: 0 0 auto;
+}
+
+.rrSubTabBtn {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 5px 6px;
+  border-radius: 7px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(15, 23, 42, 0.86);
+  color: #cbd5e1;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+  transition: all 0.14s ease;
+}
+
+.rrSubTabBtn.active {
+  background: linear-gradient(135deg, #ff6b35, #f59e0b) !important;
+  border-color: #fef08a !important;
+  color: #090d18 !important;
+  box-shadow: 0 2px 8px rgba(255, 107, 53, 0.38);
+}
+
+.rrLobbyDockPane {
+  min-height: 86px;
+  max-height: 104px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.rrLobbyDockPane[hidden],
+[data-rr-lobby-pane][hidden],
+[data-rr-prep-pane][hidden],
+[data-rr-podium-pane][hidden],
+.rrPrepMapCard[hidden],
+.rrPrepRightCol[hidden],
+.rrPodiumTabPane[hidden] {
+  display: none !important;
+}
+
+.rrBuildingHubGrid {
+  gap: 5px !important;
+}
+
+.rrBuildingCard {
+  padding: 4px 7px !important;
+  min-height: 42px !important;
+}
+
+.rrBuildingCardArt {
+  flex: 0 0 40px !important;
+  width: 40px !important;
+  height: 34px !important;
+}
+
+.rrBuildingCardCopy b {
+  font-size: 10px !important;
+}
+
+.rrBuildingCardCopy small {
+  font-size: 7.5px !important;
+}
+
+.rrUnityBottomBar {
+  position: static !important;
+  inset: auto !important;
+  flex: 0 0 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  padding: 5px 8px !important;
+  border-radius: 12px !important;
+  background: rgba(6, 15, 29, 0.96) !important;
+  border: 1px solid rgba(56, 189, 248, 0.35) !important;
+  flex-wrap: nowrap !important;
+  overflow: hidden !important;
+}
+
+.rrUnityModeQuickToggle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+.rrModeMiniPill {
+  padding: 5px 7px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(15, 23, 42, 0.9);
+  color: #cbd5e1;
+  font-size: 8.5px;
+  font-weight: 900;
+  cursor: pointer;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+.rrModeMiniPill.active {
+  border-color: #35e58a;
+  background: rgba(16, 185, 129, 0.25);
+  color: #ffffff;
+}
+
+.rrSynergyMiniBadge {
+  font-size: 7.5px;
+  font-weight: 900;
+  color: #35e58a;
+  padding: 3px 6px;
+  border-radius: 6px;
+  background: rgba(6, 78, 59, 0.55);
+  border: 1px solid rgba(53, 229, 138, 0.35);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 118px;
+}
+
+@media (max-width: 520px) {
+  .rrSynergyMiniBadge {
+    display: none !important;
+  }
+}
+
+.rrUnityStartBtnGroup {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  flex: 0 0 auto !important;
+  margin-left: auto !important;
+}
+
+.rrUnityQuickStartBtn {
+  padding: 6px 9px !important;
+  font-size: 9px !important;
+  white-space: nowrap;
+}
+
+.rrUnityStartCta {
+  padding: 5px 11px !important;
+  white-space: nowrap;
+  transform: none !important;
+}
+
+.rrUnityStartCta b {
+  font-size: 12px !important;
+}
+
+/* Prepare Stage Non-Scrolling Tab Host */
+.rrPrepareStage {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+  padding: 8px !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  box-sizing: border-box !important;
+}
+
+.rrPrepPaneHost {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.rrPrepSynergyBanner {
+  margin-top: 6px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: rgba(6, 78, 59, 0.45);
+  border: 1px solid rgba(53, 229, 138, 0.4);
+  font-size: 9.5px;
+  color: #d1fae5;
+  text-align: center;
+}
+
+/* Pager Strip & 2x2 Non-Scrolling Grids across Cars, Tune, Map, Rivals, Quests */
+.rrPagerStrip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 4px 8px;
+  border-radius: 10px;
+  background: rgba(6, 15, 29, 0.92);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+}
+
+.rrPagerBtn {
+  padding: 4px 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  background: rgba(15, 23, 42, 0.9);
+  color: #bae6fd;
+  font-size: 9px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.rrPagerIndicator {
+  font-size: 9px;
+  font-weight: 900;
+  color: #fde047;
+  letter-spacing: 0.05em;
+}
+
+.worldLadderTopMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 9px;
+  background: rgba(9, 20, 36, 0.88);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  font-size: 9.5px;
+  color: #bae6fd;
+}
+
+.worldLadderTopMeta b {
+  color: #fde047;
+}
+
+#screen-race .roadRunnerVehicleGrid,
+#screen-race .roadRunnerGarageGrid,
+#screen-race .roadRunnerRouteGrid,
+#screen-race .roadRunnerMissionGrid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+}
+
+#screen-race .roadRunnerVehicleCard,
+#screen-race .roadRunnerUpgradeCard,
+#screen-race .roadRunnerRouteCard,
+#screen-race .roadRunnerMissionCard {
+  padding: 6px 8px !important;
+  min-height: 0 !important;
+}
+
+#screen-race .roadRunnerVehicleCard .vehicleThumb img.racerVehicleSprite {
+  height: 50px !important;
+}
+
+/* ============================================================================
+   8. ZERO-SCROLL DRAG RACE VIEWPORT & 3-TAB AFTER-RACE CHAMPIONSHIP PODIUM
+   ============================================================================ */
+#screen-race .racerPage[data-rr-page="drive"].active,
+#screen-race .roadRunnerViewport,
+#screen-race .rrActiveRaceStage,
+#screen-race #roadRunnerGameHost {
+  overflow: hidden !important;
+  max-height: calc(100dvh - 104px) !important;
+  box-sizing: border-box !important;
+}
+
+#screen-race .roadRunnerEndPanel.rrPostRunPanel:not([hidden]) {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 45 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 6px !important;
+  overflow: hidden !important;
+  background: rgba(4, 10, 20, 0.92) !important;
+  backdrop-filter: blur(8px) !important;
+}
+
+#screen-race .roadRunnerEndPanel.rrPostRunPanel:not([hidden]) > .rrChampionshipPodium {
+  width: min(100%, 660px) !important;
+  height: 100% !important;
+  max-height: calc(100dvh - 116px) !important;
+  padding: 8px 10px !important;
+  margin: 0 !important;
+  border-radius: 14px !important;
+  background: linear-gradient(180deg, rgba(9, 18, 34, 0.98), rgba(5, 11, 22, 0.99)) !important;
+  border: 1.5px solid rgba(56, 189, 248, 0.45) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+
+.rrChampionshipPodium .podiumHead {
+  flex: 0 0 auto !important;
+  padding: 2px 4px !important;
+  margin: 0 !important;
+}
+
+.rrChampionshipPodium .rrPodiumTopMeta {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+  margin-bottom: 3px !important;
+  flex-wrap: nowrap !important;
+}
+
+.rrChampionshipPodium .podiumStars {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  margin: 0 !important;
+}
+
+.rrChampionshipPodium .rrPodiumStarItem {
+  padding: 1px 6px !important;
+  border-radius: 6px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 3px !important;
+}
+
+.rrChampionshipPodium .rrPodiumStarItem b {
+  font-size: 12px !important;
+}
+
+.rrChampionshipPodium .rrPodiumStarItem small {
+  display: none !important;
+}
+
+.rrPodiumHeroTitleRow {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  flex-wrap: wrap !important;
+}
+
+.rrChampionshipPodium .podiumTitle {
+  font-size: 14px !important;
+  font-weight: 900 !important;
+  margin: 0 !important;
+  color: #fde047 !important;
+}
+
+.rrChampionshipPodium .rrPodiumSub {
+  margin: 0 !important;
+  font-size: 9.5px !important;
+  color: #cbd5e1 !important;
+}
+
+.rrPodiumTabBar {
+  flex: 0 0 auto !important;
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 5px !important;
+  padding: 3px !important;
+  border-radius: 10px !important;
+  background: rgba(4, 11, 22, 0.94) !important;
+  border: 1px solid rgba(56, 189, 248, 0.3) !important;
+}
+
+.rrPodiumTabBtn {
+  padding: 5px 6px !important;
+  border-radius: 7px !important;
+  border: 1px solid rgba(148, 163, 184, 0.22) !important;
+  background: rgba(15, 23, 42, 0.85) !important;
+  color: #cbd5e1 !important;
+  font-size: 9px !important;
+  font-weight: 900 !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+.rrPodiumTabBtn.is-active {
+  background: linear-gradient(135deg, #ff6b35, #f59e0b) !important;
+  border-color: #fef08a !important;
+  color: #090d18 !important;
+}
+
+.rrPodiumTabBody {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+}
+
+.rrPodiumTabPane {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+}
+
+.rrChampionshipPodium .rrPodiumMidGrid {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 8px !important;
+  margin: 0 !important;
+  align-items: stretch !important;
+}
+
+.rrPodiumLootCard,
+.rrPodiumNavCard {
+  background: rgba(9, 20, 36, 0.9) !important;
+  border: 1px solid rgba(56, 189, 248, 0.32) !important;
+  border-radius: 12px !important;
+  padding: 8px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  gap: 5px !important;
+}
+
+.rrChampionshipPodium .podiumCar img {
+  max-height: 54px !important;
+  width: auto !important;
+  object-fit: contain !important;
+}
+
+.rrChampionshipPodium .podiumRewards {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 5px !important;
+  margin: 0 !important;
+}
+
+.rrChampionshipPodium .podiumRewards > div {
+  padding: 4px 5px !important;
+  border-radius: 8px !important;
+}
+
+.rrChampionshipPodium .podiumRewards b {
+  font-size: 12px !important;
+}
+
+.rrChampionshipPodium .podiumRewards span {
+  font-size: 7.5px !important;
+}
+
+.rrChampionshipPodium .podiumPvpTable {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+}
+
+.rrChampionshipPodium .podiumPvpRow {
+  padding: 4px 8px !important;
+  min-height: 0 !important;
+}
+
+.rrChampionshipPodium .podiumPvpAvatar {
+  width: 44px !important;
+  height: 26px !important;
+  object-fit: contain !important;
+}
+
+.rrChampionshipPodium .podiumBay {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 5px !important;
+  margin: 0 !important;
+}
+
+.rrChampionshipPodium .podiumGo {
+  padding: 6px 8px !important;
+  font-size: 9px !important;
+}
+
+.rrChampionshipPodium .rrPostRunActions {
+  flex: 0 0 auto !important;
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+  margin: 0 !important;
+  padding-top: 2px !important;
+}
+
+.rrChampionshipPodium .rrPostRunActions button {
+  padding: 7px 8px !important;
+  font-size: 10px !important;
+  font-weight: 900 !important;
+  border-radius: 9px !important;
+}
+
+
+
+
+
+

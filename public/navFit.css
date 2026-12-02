@@ -1052,3 +1052,402 @@ html.rrRaceViewport .cur span { font-size: 10px !important; }
   color: #6a3208 !important;
   border-color: #fff6d2 !important;
 }
+
+/* ============================================================================
+   AAA SINGLE-ROW 6-CURRENCY TOP HUD, NO-SCROLL SCREENS & ACTIVE 3D CAR CARDS
+   ============================================================================ */
+.screen.active,
+#screen-hub.active,
+#screen-garage.active,
+#screen-lines.active,
+#screen-race.active,
+#screen-race .roadRunnerShell[data-rr-active-tab="routes"] .racerPages,
+#screen-race [data-rr-page="routes"].active {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+}
+
+.topBar .currencyGrid,
+html.rrRaceViewport .currencyGrid,
+.currencyGrid {
+  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  gap: 3px !important;
+}
+
+.topBar .cur,
+.cur {
+  min-height: 24px !important;
+  height: 24px !important;
+  padding: 0 3px !important;
+  gap: 2px !important;
+  border-radius: 7px !important;
+}
+
+.topBar .curIcon,
+.curIcon {
+  width: 15px !important;
+  height: 15px !important;
+  flex: 0 0 15px !important;
+}
+
+.topBar .cur b,
+.cur b {
+  font-size: 10px !important;
+}
+
+.hubActiveCarCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  margin-bottom: 6px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(12, 34, 56, 0.96), rgba(6, 18, 32, 0.98));
+  border: 1.5px solid rgba(56, 189, 248, 0.42);
+}
+
+.hubActiveCarThumb {
+  width: 68px;
+  height: 40px;
+  object-fit: contain;
+  flex: 0 0 68px;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6));
+}
+
+.hubActiveCarCopy {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+
+.hubActiveCarCopy span {
+  font-size: 8px;
+  font-weight: 900;
+  color: #38bdf8;
+  letter-spacing: 0.06em;
+}
+
+.hubActiveCarCopy b {
+  font-size: 13px;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hubActiveCarCopy small {
+  font-size: 9.5px;
+  color: #fde047;
+}
+
+#screen-hub .homeTile {
+  min-height: 82px !important;
+  padding: 8px !important;
+}
+
+#screen-hub .homeTile img {
+  width: 44px !important;
+  height: 44px !important;
+}
+
+#screen-hub .homeVip {
+  min-height: 44px !important;
+  margin: 5px 0 !important;
+  padding: 6px 12px !important;
+}
+
+.garageHeroStageMini {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.garageHeroCarMini {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.garageHeroCarMini img {
+  width: 54px;
+  height: 32px;
+  object-fit: contain;
+  flex: 0 0 54px;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.6));
+}
+
+.garageHeroCarMini div {
+  display: grid;
+  min-width: 0;
+}
+
+.garageHeroCarMini b {
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.garageHeroCarMini span {
+  font-size: 9.5px;
+  color: #fde047;
+}
+
+.mergeActiveCarPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(6, 18, 32, 0.88);
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  min-width: 0;
+  max-width: 210px;
+}
+
+.mergeActiveCarPill img {
+  width: 36px;
+  height: 22px;
+  object-fit: contain;
+  flex: 0 0 36px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.65));
+}
+
+.mergeActiveCarPill span {
+  font-size: 10px;
+  font-weight: 800;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mergeActiveCarPill b {
+  font-size: 9.5px;
+  color: #facc15;
+  flex: 0 0 auto;
+}
+
+#screen-lines .capitalistList {
+  gap: 6px !important;
+}
+
+#screen-lines .adcapRow {
+  padding: 6px 8px !important;
+}
+
+
+/* Zero-Scroll Enforcement for Active Race & 3-Tab Post-Race Championship Podium */
+#screen-race .roadRunnerEndPanel.rrPostRunPanel:not([hidden]) {
+  position: absolute !important;
+  inset: 0 !important;
+  top: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  transform: none !important;
+  max-height: 100% !important;
+  padding: 6px !important;
+  overflow: hidden !important;
+  background: rgba(4, 10, 20, 0.92) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+#screen-race .roadRunnerEndPanel.rrPostRunPanel:not([hidden]) > .rrChampionshipPodium {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  overflow: hidden !important;
+  width: min(100%, 660px) !important;
+  height: 100% !important;
+  max-height: calc(100dvh - 116px) !important;
+}
+
+[hidden],
+[data-lines-tier-pane][hidden],
+[data-garage-wing-pane][hidden],
+.rrLobbyDockPane[hidden],
+[data-rr-lobby-pane][hidden],
+[data-rr-prep-pane][hidden],
+[data-rr-podium-pane][hidden],
+.rrPrepMapCard[hidden],
+.rrPrepRightCol[hidden],
+.rrPodiumTabPane[hidden] {
+  display: none !important;
+}
+
+/* ============================================================================
+   ZERO-SCROLL STAFF / LINES / PROFILE / VIP POLISH & ACTIVE VEHICLE HEADERS
+   ============================================================================ */
+#screen-staff.active,
+#screen-profile.active,
+#screen-vip.active,
+#screen-merge.active {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+}
+
+#screen-lines .linesHeaderStrip {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+  flex-wrap: nowrap !important;
+}
+
+#screen-lines .linesHeaderActions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+}
+
+#screen-staff .staffFrame {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden !important;
+}
+
+#screen-staff .staffTopBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+#screen-staff .staffTopActions {
+  display: flex;
+  gap: 6px;
+}
+
+#screen-staff .staffDeskTabs {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 5px !important;
+  margin-bottom: 6px !important;
+}
+
+#screen-staff .staffDeskTabs .rrSubTabBtn {
+  padding: 5px 4px !important;
+  font-size: 9.5px !important;
+}
+
+#screen-staff .assignDesk {
+  margin-bottom: 6px;
+  padding: 6px 8px !important;
+}
+
+#screen-staff .staffRosterToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+#screen-staff .staffFilterGroup,
+#screen-staff .staffPagerGroup {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+#screen-staff .staffFilterBtn,
+#screen-staff .staffPageBtn {
+  min-height: 26px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  background: rgba(15, 23, 42, 0.85);
+  color: #cbd5e1;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+#screen-staff .staffFilterBtn.active {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #090d18;
+  border-color: #fef08a;
+}
+
+#screen-staff .staffPagerGroup span {
+  font-size: 10px;
+  font-weight: 800;
+  color: #93c5fd;
+  padding: 0 4px;
+}
+
+#screen-staff .assignCard {
+  grid-template-rows: 94px auto !important;
+}
+
+#screen-staff .assignFace {
+  height: 94px !important;
+}
+
+#screen-staff .staffPop {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 40 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 10px !important;
+  background: rgba(3, 9, 18, 0.86) !important;
+  backdrop-filter: blur(6px);
+}
+
+#screen-staff .staffPopCard {
+  max-width: 440px !important;
+  max-height: 100% !important;
+  overflow: hidden !important;
+}
+
+#screen-profile .profileActiveCarCard {
+  margin: 2px 0;
+}
+
+#screen-profile .menuGoGrid button {
+  min-height: 52px !important;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  padding: 6px 10px;
+  text-align: left;
+  gap: 1px;
+}
+
+#screen-profile .menuGoGrid button b {
+  font-size: 13px;
+}
+
+#screen-profile .menuGoGrid button small {
+  font-size: 9.5px;
+  color: #93c5fd;
+  font-weight: 700;
+}
+
+#screen-profile .menuSetup {
+  overflow: hidden !important;
+}
+
+.vipTopRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.vipFrame .vipBack {
+  margin-bottom: 0 !important;
+}

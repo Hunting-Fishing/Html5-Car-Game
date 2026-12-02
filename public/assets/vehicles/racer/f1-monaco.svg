@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 144" width="360" height="144">
+  <defs>
+    <linearGradient id="paint_f1-monaco" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ef4444"/>
+      <stop offset="48%" stop-color="#dc2626"/>
+      <stop offset="54%" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="62%" stop-color="#dc2626"/>
+      <stop offset="100%" stop-color="#7f1d1d"/>
+    </linearGradient>
+    <linearGradient id="glass_f1-monaco" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="42%" stop-color="#1e293b"/>
+      <stop offset="52%" stop-color="#38bdf8" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </linearGradient>
+    <filter id="glow_f1-monaco" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#020617" flood-opacity="0.65"/>
+    </filter>
+  </defs>
+
+  <!-- Ground Contact Shadow -->
+  <ellipse cx="178" cy="128" rx="146" ry="9" fill="#020617" opacity="0.55"/>
+  <ellipse cx="178" cy="128" rx="124" ry="4.5" fill="#facc15" opacity="0.24"/>
+
+  <!-- Rear Aero Wing / Rack / Bed Hardware -->
+  <path d="M 18,52 L 12,30 L 46,32 L 48,54 M 308,86 L 348,84 L 348,98 L 306,98 Z" fill="#0f172a" stroke="#facc15" stroke-width="1.8" stroke-linejoin="round"/>
+
+  <!-- Sculpted Main Car Body with Metallic Clearcoat Gradient -->
+  <path d="M 18,96 L 22,52 L 52,52 L 58,66 L 112,34 L 154,34 L 176,58 L 232,64 L 328,78 L 344,90 L 344,98 L 302,98 A 31,31 0 0,0 242,98 L 110,98 A 32,32 0 0,0 46,98 Z" fill="url(#paint_f1-monaco)" stroke="#0f172a" stroke-width="2.4" stroke-linejoin="round" filter="url(#glow_f1-monaco)"/>
+
+  <!-- Specular Horizon Body Crease Highlight -->
+  <path d="M 46,66 Q 178,60 310,74" fill="none" stroke="#ffffff" stroke-width="1.8" opacity="0.45" stroke-linecap="round"/>
+
+  <!-- Tinted Aerodynamic Cabin Glass + Driver Silhouette -->
+  <path d="M 156,44 L 214,44 L 226,62 L 164,58 Z" fill="url(#glass_f1-monaco)" stroke="#334155" stroke-width="1.8" stroke-linejoin="round"/>
+  <circle cx="176" cy="51" r="6.5" fill="#f8fafc" opacity="0.85"/>
+  <path d="M 176,47 L 183,49 L 183,53 L 176,53 Z" fill="#38bdf8"/>
+  <path d="M 188,44 L 198,60" fill="none" stroke="#0f172a" stroke-width="3.2"/>
+
+  <!-- Custom Model Livery & Badges -->
+  
+      <!-- Sidepod sponsor & Monaco #16 / #365 livery -->
+      <path d="M 102,68 L 242,68 L 228,90 L 92,90 Z" fill="#0f172a" stroke="#facc15" stroke-width="1.5"/>
+      <circle cx="176" cy="52" r="7" fill="#facc15" stroke="#ffffff" stroke-width="1.5"/>
+      <text x="168" y="83" font-family="Arial Black, Impact, sans-serif" font-size="10.5" font-style="italic" fill="#ffffff" text-anchor="middle">MONACO GP</text>
+      <text x="36" y="45" font-family="Arial Black, sans-serif" font-size="8" fill="#ffffff" text-anchor="middle">365</text>
+    
+
+  <!-- Carbon Fiber Aero Splitters & Side Skirts -->
+  <path d="M 14,99 L 348,99" fill="none" stroke="#090d16" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M 14,99 L 348,99" fill="none" stroke="#facc15" stroke-width="1.3" stroke-linecap="round"/>
+
+  <!-- Projector LED Headlights & Signature Taillights -->
+  <path d="M 322,82 L 342,88 L 338,94 L 318,90 Z" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.5"/>
+  <path d="M 16,74 L 24,74 L 24,90 L 16,90 Z" fill="#ef4444" stroke="#fca5a5" stroke-width="1.4"/>
+
+  <!-- Deep Wheel Arch Cutouts & Multi-Spoke Alloy Wheels with Brembo Calipers -->
+  
+    <g class="wheel">
+      <!-- Outer rubber tire & tread shoulder -->
+      <circle cx="78" cy="102" r="28" fill="#0f172a" stroke="#020617" stroke-width="1.8"/>
+      <circle cx="78" cy="102" r="24.08" fill="none" stroke="#334155" stroke-width="1.2" stroke-dasharray="6 4"/>
+      <!-- Deep alloy barrel -->
+      <circle cx="78" cy="102" r="18.48" fill="#090d16" stroke="#ef4444" stroke-width="2.2"/>
+      <!-- Cross-drilled steel brake rotor -->
+      <circle cx="78" cy="102" r="12.88" fill="#475569" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3 2"/>
+      <!-- Brembo Brake Caliper -->
+      <path d="M66.2,94.9 A12.9,12.9 0 0,1 74.8,89.6 L76.1,94.5 L70.5,98.1 Z" fill="#facc15" stroke="#ffffff" stroke-width="0.6"/>
+      
+      <circle cx="78" cy="102" r="18.48" fill="#111827" stroke="#ef4444" stroke-width="2.4" stroke-dasharray="18 10"/>
+      <circle cx="78" cy="102" r="13.3056" fill="#1e293b" stroke="#38bdf8" stroke-width="1.2"/>
+      <circle cx="78" cy="102" r="5.795999999999999" fill="#ef4444" stroke="#f8fafc" stroke-width="1.2"/>
+    
+      <!-- Center lock / lug hub -->
+      <circle cx="78" cy="102" r="5.04" fill="#0f172a" stroke="#f8fafc" stroke-width="1.6"/>
+      <circle cx="78" cy="102" r="2.1168" fill="#facc15"/>
+    </g>
+  
+  
+    <g class="wheel">
+      <!-- Outer rubber tire & tread shoulder -->
+      <circle cx="272" cy="102" r="27" fill="#0f172a" stroke="#020617" stroke-width="1.8"/>
+      <circle cx="272" cy="102" r="23.22" fill="none" stroke="#334155" stroke-width="1.2" stroke-dasharray="6 4"/>
+      <!-- Deep alloy barrel -->
+      <circle cx="272" cy="102" r="17.82" fill="#090d16" stroke="#ef4444" stroke-width="2.2"/>
+      <!-- Cross-drilled steel brake rotor -->
+      <circle cx="272" cy="102" r="12.42" fill="#475569" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3 2"/>
+      <!-- Brembo Brake Caliper -->
+      <path d="M260.6,95.2 A12.4,12.4 0 0,1 268.9,90.1 L270.1,94.8 L264.8,98.3 Z" fill="#facc15" stroke="#ffffff" stroke-width="0.6"/>
+      
+      <circle cx="272" cy="102" r="17.82" fill="#111827" stroke="#ef4444" stroke-width="2.4" stroke-dasharray="18 10"/>
+      <circle cx="272" cy="102" r="12.8304" fill="#1e293b" stroke="#38bdf8" stroke-width="1.2"/>
+      <circle cx="272" cy="102" r="5.588999999999999" fill="#ef4444" stroke="#f8fafc" stroke-width="1.2"/>
+    
+      <!-- Center lock / lug hub -->
+      <circle cx="272" cy="102" r="4.859999999999999" fill="#0f172a" stroke="#f8fafc" stroke-width="1.6"/>
+      <circle cx="272" cy="102" r="2.0412" fill="#facc15"/>
+    </g>
+  
+</svg>

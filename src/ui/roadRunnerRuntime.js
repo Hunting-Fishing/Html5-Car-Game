@@ -2,6 +2,16 @@ import { publicAsset } from '../data/assetUrl.js';
 import { PH_LAND } from '../data/phLand.js';
 import { setEngineSound, stopEngineSound, setTireScreech, stopTireScreech } from './sfx.js';
 import {
+  mountLobby3dGarage,
+  stopLobby3dGarage,
+  drawAreaTrackMapCanvas,
+  ensure3dCircuitRaceMounted,
+  render3dCircuitFrame,
+  SHOWROOM_LIVERIES,
+  SHOWROOM_CAM_PRESETS,
+  getTrueVehicleSpec
+} from './roadRunner3dTrack.js';
+import {
   DAMAGE_SPEED_KMH,
   calculateHazardEffect,
   computeVehicleTelemetry,
@@ -19,7 +29,12 @@ import {
   saveGhostStore,
   upsertLocalBestGhost
 } from '../game/roadRunner/ghostModel.js';
-import { RACER_VEHICLE_ASSETS } from '../data/racerVehicleAssetMap.js';
+import {
+  RACER_VEHICLE_ASSETS,
+  RACER_VEHICLE_MULTIVIEW_ASSETS,
+  RACER_VEHICLE_WHEEL_META,
+  JDM_RIM_CATALOG
+} from '../data/racerVehicleAssetMap.js';
 import { COUNTRIES, COUNTRY_CONTINENTS } from '../data/countries.js';
 
 const SAVE_KEY = '365_canvas_road_runner_v4';
@@ -384,18 +399,30 @@ const RIVAL_LEADERBOARD_USERS = [
 ];
 
 const VEHICLES = {
-  hatchback: { label: 'JDM Kei Turbo Hatch', asset: 'hatchback', cls: 'starter', unlock: { coins: 0, parts: 0 }, speed: 1, accel: 1, fuel: 1, handling: 1, durability: 1, description: 'Agile Top Asian Market kei turbo hatchback.' },
-  greenCompact: { label: 'JDM GT-Apex Coupe', asset: 'greenCompact', cls: 'starter', unlock: { coins: 180, parts: 1 }, speed: 1.08, accel: 1.08, fuel: 0.96, handling: 1.05, durability: 0.95, description: 'Tuned Asian street performance coupe.' },
-  cityTaxi: { label: 'Metro Crown Cruiser', asset: 'cityTaxi', cls: 'utility', unlock: { coins: 260, parts: 2 }, speed: 1.0, accel: 1.0, fuel: 1.1, handling: 1.1, durability: 1.05, description: 'Iconic Asian urban fleet sedan.' },
-  pickup: { label: 'NA Crew-Cab 4x4 Pickup', asset: 'pickup', cls: 'utility', unlock: { coins: 420, parts: 4 }, speed: 0.96, accel: 0.95, fuel: 1.2, handling: 1.08, durability: 1.22, description: 'North American V8 utility & parts pickup.' },
-  rallyLite: { label: 'AWD Rally Spec-C', asset: 'rallyLite', cls: 'offroad', unlock: { coins: 640, parts: 6 }, speed: 1.05, accel: 1.05, fuel: 1.0, handling: 1.2, durability: 1.05, description: 'Asian AWD rally champion with gold rims.' },
-  serviceVan: { label: 'Hi-Ace Workshop Van', asset: 'serviceVan', cls: 'endurance', unlock: { coins: 820, parts: 8 }, speed: 0.92, accel: 0.90, fuel: 1.35, handling: 1.04, durability: 1.35, description: 'High-roof Asian mobile service van.' },
-  desertRunner: { label: 'Baja Trophy Pre-Runner', asset: 'desertRunner', cls: 'endurance', unlock: { coins: 1050, parts: 11 }, speed: 1.1, accel: 1.05, fuel: 1.15, handling: 1.25, durability: 1.3, description: 'North American long-travel desert truck.' },
-  offroad: { label: 'Baja Raptor 4x4 Rig', asset: 'offroad', cls: 'offroad', unlock: { coins: 1300, parts: 14 }, speed: 1, accel: 1, fuel: 1.18, handling: 1.32, durability: 1.45, description: 'Heavy North American lifted 4x4 truck.' },
-  exportVan: { label: '365 Heavy Fleet Hauler', asset: 'exportVan', cls: 'endurance', unlock: { coins: 1650, parts: 18 }, speed: 0.98, accel: 0.95, fuel: 1.45, handling: 1.1, durability: 1.5, description: 'Maximum range commercial logistics rig.' },
-  race: { label: 'Touge Drift Fastback', asset: 'race', cls: 'race', unlock: { coins: 2050, parts: 22 }, speed: 1.24, accel: 1.18, fuel: 0.90, handling: 1.08, durability: 0.85, description: 'Widebody Asian twin-turbo track fastback.' },
-  mountainCourier: { label: 'HD Dually Wrecker Rig', asset: 'mountainCourier', cls: 'offroad', unlock: { coins: 2600, parts: 28 }, speed: 1.12, accel: 1.1, fuel: 1.25, handling: 1.35, durability: 1.4, description: 'North American heavy-duty mountain hauler.' },
-  superCoupe: { label: 'NA Mid-Engine V8 Exotic', asset: 'superCoupe', cls: 'race', unlock: { coins: 3400, parts: 36 }, speed: 1.35, accel: 1.3, fuel: 0.85, handling: 1.15, durability: 0.9, description: 'Top-tier North American flagship supercar.' }
+  hatchback: { label: 'AE86 Sprinter Trueno GT-Apex', asset: 'hatchback', cls: 'starter', unlock: { coins: 0, parts: 0 }, speed: 1, accel: 1, fuel: 1, handling: 1, durability: 1, description: 'Panda two-tone 4A-GE touge hatchback with Watanabe 8-spoke rims.' },
+  greenCompact: { label: 'Silvia S15 / R33 Spec-R Aero', asset: 'greenCompact', cls: 'starter', unlock: { coins: 180, parts: 1 }, speed: 1.08, accel: 1.08, fuel: 0.96, handling: 1.05, durability: 0.95, description: 'Teal JDM street & drift coupe with widebody aero and 6-spoke alloys.' },
+  rx7Fc: { label: 'Savanna RX-7 FC3S Turbo II', asset: 'rx7Fc', cls: 'starter', unlock: { coins: 220, parts: 2 }, speed: 1.09, accel: 1.07, fuel: 0.96, handling: 1.08, durability: 0.96, description: 'Crystal White 13B rotary coupe with hood scoop and pop-up headlights.' },
+  cityTaxi: { label: 'Fairlady 240Z S30 Classic', asset: 'cityTaxi', cls: 'utility', unlock: { coins: 260, parts: 2 }, speed: 1.04, accel: 1.03, fuel: 1.1, handling: 1.12, durability: 1.05, description: 'British Racing Green L24 straight-six classic GT coupe.' },
+  mr2Sw20: { label: 'MR2 GT-S SW20 Mid-Engine', asset: 'mr2Sw20', cls: 'starter', unlock: { coins: 340, parts: 3 }, speed: 1.11, accel: 1.10, fuel: 0.98, handling: 1.14, durability: 0.97, description: 'Crimson Red 3S-GTE mid-engine turbo coupe with pop-up headlamps.' },
+  pickup: { label: 'F-150 XLT 4x4 Off-Road', asset: 'pickup', cls: 'utility', unlock: { coins: 420, parts: 4 }, speed: 0.96, accel: 0.95, fuel: 1.2, handling: 1.08, durability: 1.22, description: 'Classic single-cab lifted 4x4 pickup with mud-terrain beadlocks.' },
+  z33Orange: { label: 'Fairlady 350Z Z33 Track', asset: 'z33Orange', cls: 'race', unlock: { coins: 520, parts: 5 }, speed: 1.15, accel: 1.12, fuel: 0.95, handling: 1.14, durability: 1.0, description: 'Sunset Le Mans Orange VQ35DE coupe with forged 5-spoke rays.' },
+  rallyLite: { label: 'Impreza WRX STI WRC Blue', asset: 'rallyLite', cls: 'offroad', unlock: { coins: 640, parts: 6 }, speed: 1.12, accel: 1.14, fuel: 1.0, handling: 1.24, durability: 1.08, description: 'World Rally Blue AWD icon with hood scoop & gold 6-spoke rally rims.' },
+  serviceVan: { label: 'Silverado K1500 Fleet 4x4', asset: 'serviceVan', cls: 'endurance', unlock: { coins: 820, parts: 8 }, speed: 0.98, accel: 0.96, fuel: 1.35, handling: 1.08, durability: 1.35, description: 'Heavy-duty service & support 4x4 truck built for long-haul stages.' },
+  deltaIntegrale: { label: 'Delta HF Integrale Evo II', asset: 'deltaIntegrale', cls: 'offroad', unlock: { coins: 940, parts: 9 }, speed: 1.14, accel: 1.16, fuel: 1.02, handling: 1.28, durability: 1.12, description: 'Rosso Monza box-flare WRC legend with 6-time championship heritage.' },
+  desertRunner: { label: 'Tacoma TRD Pro Baja 4x4', asset: 'desertRunner', cls: 'endurance', unlock: { coins: 1050, parts: 11 }, speed: 1.12, accel: 1.08, fuel: 1.18, handling: 1.26, durability: 1.32, description: 'Long-travel desert trophy crew-cab with snorkel & skidplate.' },
+  celicaGt4: { label: 'Celica GT-Four ST205 WRC', asset: 'celicaGt4', cls: 'offroad', unlock: { coins: 1180, parts: 12 }, speed: 1.16, accel: 1.15, fuel: 1.02, handling: 1.27, durability: 1.14, description: 'Homologation AWD rally coupe with quad lamps & high-rise rear wing.' },
+  offroad: { label: 'Hilux RN80 Lifted 4x4 Rig', asset: 'offroad', cls: 'offroad', unlock: { coins: 1300, parts: 14 }, speed: 1.04, accel: 1.04, fuel: 1.22, handling: 1.32, durability: 1.45, description: 'Indestructible lifted 4x4 trail rig with heavy off-road tires.' },
+  focusWrc: { label: 'Focus RS WRC Rally Spec', asset: 'focusWrc', cls: 'offroad', unlock: { coins: 1480, parts: 16 }, speed: 1.18, accel: 1.18, fuel: 1.04, handling: 1.30, durability: 1.16, description: 'Lime Green widebody WRC rally hatch on white OZ Racing multi-spokes.' },
+  exportVan: { label: 'Ram W150 Power Wagon 4x4', asset: 'exportVan', cls: 'endurance', unlock: { coins: 1650, parts: 18 }, speed: 1.02, accel: 1.0, fuel: 1.45, handling: 1.14, durability: 1.5, description: 'Heavy-duty long-bed 4x4 hauler with high torque and massive range.' },
+  evoTme: { label: 'Lancer Evo VI Tommi Mäkinen', asset: 'evoTme', cls: 'race', unlock: { coins: 1820, parts: 20 }, speed: 1.22, accel: 1.21, fuel: 0.94, handling: 1.26, durability: 1.02, description: 'Passion Red CP9A 4G63 turbo AWD icon with twin-plane WRC wing.' },
+  gtrR32Gunmetal: { label: 'Skyline GT-R R32 Group-A', asset: 'gtrR32Gunmetal', cls: 'race', unlock: { coins: 1940, parts: 21 }, speed: 1.23, accel: 1.20, fuel: 0.92, handling: 1.20, durability: 0.98, description: 'Gunmetal Grey BNR32 RB26DETT Godzilla with forged 5-spoke alloys.' },
+  race: { label: 'Skyline GT-R R34 Midnight', asset: 'race', cls: 'race', unlock: { coins: 2050, parts: 22 }, speed: 1.26, accel: 1.22, fuel: 0.92, handling: 1.18, durability: 0.95, description: 'Midnight Purple ATTESA E-TS Pro twin-turbo widebody legend.' },
+  gtrR34Blue: { label: 'Skyline GT-R R34 Bayside Blue', asset: 'gtrR34Blue', cls: 'race', unlock: { coins: 2300, parts: 25 }, speed: 1.28, accel: 1.24, fuel: 0.92, handling: 1.22, durability: 0.96, description: 'Bayside Blue V-Spec II Nür with MFD telemetry and Nismo aero.' },
+  mountainCourier: { label: 'Hardbody D21 Mountain 4x4', asset: 'mountainCourier', cls: 'offroad', unlock: { coins: 2600, parts: 28 }, speed: 1.14, accel: 1.12, fuel: 1.25, handling: 1.35, durability: 1.42, description: 'Rugged V6 4x4 mountain runner built for steep passes & hazards.' },
+  quattroB2: { label: 'Sport Quattro S1 Group-B', asset: 'quattroB2', cls: 'offroad', unlock: { coins: 2950, parts: 32 }, speed: 1.30, accel: 1.28, fuel: 0.94, handling: 1.34, durability: 1.15, description: 'Short-wheelbase 5-cylinder turbo Group B rally monster.' },
+  rx7Fd: { label: 'Efini RX-7 FD3S Spirit-R', asset: 'rx7Fd', cls: 'race', unlock: { coins: 3180, parts: 34 }, speed: 1.32, accel: 1.27, fuel: 0.89, handling: 1.26, durability: 0.92, description: 'Vintage Red sequential twin-turbo 13B-REW time-attack coupe.' },
+  superCoupe: { label: 'NSX NA1 Type-R Formula Red', asset: 'superCoupe', cls: 'race', unlock: { coins: 3400, parts: 36 }, speed: 1.36, accel: 1.31, fuel: 0.88, handling: 1.28, durability: 0.94, description: 'All-aluminum mid-engine VTEC exotic with black canopy & pop-up lamps.' },
+  f1Monaco: { label: 'Supra RZ A80 Twin-Turbo GT', asset: 'f1Monaco', cls: 'race', unlock: { coins: 4200, parts: 42 }, speed: 1.44, accel: 1.40, fuel: 0.90, handling: 1.32, durability: 0.96, description: 'Lightning Yellow 2JZ-GTE top-secret highway & circuit flagship.' }
 };
 
 const UPGRADES = {
@@ -443,6 +470,12 @@ const WEEKLY_MISSION_POOL = [
 
 const ASSET_PATHS = {
   ...RACER_VEHICLE_ASSETS,
+  ...Object.fromEntries(
+    Object.entries(RACER_VEHICLE_MULTIVIEW_ASSETS).map(([k, mv]) => [`wheelOrtho_${k}`, mv.wheelOrtho])
+  ),
+  ...Object.fromEntries(
+    JDM_RIM_CATALOG.filter((r) => r.ortho).map((r) => [`rimOrtho_${r.key}`, r.ortho])
+  ),
   hatchback: RACER_VEHICLE_ASSETS.hatchback,
   legacyStarterCompact: publicAsset('/assets/race/cars/starter_compact.png'),
   ghostA: RACER_VEHICLE_ASSETS.greenCompact,
@@ -467,7 +500,24 @@ const ASSET_PATHS = {
   boostRing: publicAsset('/assets/race/fx/tap_boost_ring.png'),
   checkpointFlag: publicAsset('/assets/race/fx/checkpoint_flag.png'),
   warningPanel: publicAsset('/assets/race/fx/warning_panel.png'),
-  warningBadge: publicAsset('/assets/race/fx/warning_badge.png')
+  warningBadge: publicAsset('/assets/race/fx/warning_badge.png'),
+  kenneySkyscraperA: publicAsset('/assets/vendor/kenney/kenney_city-kit-commercial_2.1/Previews/building-skyscraper-a.png'),
+  kenneySkyscraperB: publicAsset('/assets/vendor/kenney/kenney_city-kit-commercial_2.1/Previews/building-skyscraper-b.png'),
+  kenneySkyscraperC: publicAsset('/assets/vendor/kenney/kenney_city-kit-commercial_2.1/Previews/building-skyscraper-c.png'),
+  kenneySkyscraperD: publicAsset('/assets/vendor/kenney/kenney_city-kit-commercial_2.1/Previews/building-skyscraper-d.png'),
+  kenneySkyscraperE: publicAsset('/assets/vendor/kenney/kenney_city-kit-commercial_2.1/Previews/building-skyscraper-e.png'),
+  kenneyBuildingA: publicAsset('/assets/vendor/kenney/kenney_city-kit-commercial_2.1/Previews/building-a.png'),
+  kenneyBuildingF: publicAsset('/assets/vendor/kenney/kenney_city-kit-commercial_2.1/Previews/building-f.png'),
+  kenneyBuildingL: publicAsset('/assets/vendor/kenney/kenney_city-kit-commercial_2.1/Previews/building-l.png'),
+  kenneyIndustrialA: publicAsset('/assets/vendor/kenney/kenney_city-kit-industrial_1.0/Previews/building-a.png'),
+  kenneyIndustrialG: publicAsset('/assets/vendor/kenney/kenney_city-kit-industrial_1.0/Previews/building-g.png'),
+  kenneyIndustrialP: publicAsset('/assets/vendor/kenney/kenney_city-kit-industrial_1.0/Previews/building-p.png'),
+  kenneyChimney: publicAsset('/assets/vendor/kenney/kenney_city-kit-industrial_1.0/Previews/chimney-large.png'),
+  kenneyCone: publicAsset('/assets/vendor/kenney/car-kit/Previews/cone.png'),
+  kenneyBox: publicAsset('/assets/vendor/kenney/car-kit/Previews/box.png'),
+  kenneyDebrisTire: publicAsset('/assets/vendor/kenney/car-kit/Previews/debris-tire.png'),
+  kenneyWheelRacing: publicAsset('/assets/vendor/kenney/car-kit/Previews/wheel-racing.png'),
+  pitCrewMechanic: publicAsset('/assets/World/people/crew/crew-012.png')
 };
 
 let canvas = null;
@@ -476,15 +526,33 @@ let frameId = 0;
 let mountedScreen = null;
 let activeRoute = 'track';
 let activeGhostMode = 'ghost2';
+let activeTab = 'drive';
+let activeVehicleFilter = 'all';
+let leaderboardSearch = '';
+let raceFlowState = 'lobby'; // 'lobby' | 'prepare' | 'racing'
+let activeRaceMode = 'circuit3d'; // 'circuit3d' | 'drag'
+let racePaused = false;
+let activeLivery = 'factory';
+let activeShowroomCam = 'front34';
+let activeRimKey = 'factory';
+let activeShowroomView = 'iso'; // 'iso' | 'side' | 'front' | 'rear' | 'top' | 'wheel'
+let activeLobbyBlueprintView = 'iso'; // 'iso' | '3d' | 'side' | 'front' | 'rear' | 'top' | 'wheel'
+let activeLobbyDock = 'hub'; // 'hub' | 'custom' | 'dyno'
+let activePrepTab = 'map'; // 'map' | 'grid'
+let activePodiumTab = 'summary'; // 'summary' | 'standings' | 'telemetry'
+let activeDealershipPage = 0;
+let activeTuneTab = 'powertrain'; // 'powertrain' | 'chassis'
+let activeQuestTab = 'career'; // 'career' | 'daily' | 'weekly'
+let activeRivalTab = 'picked'; // 'picked' | 'friends' | 'pro' | 'legends'
+let activeContinent = 'Asia';
+let activeContinentPage = 0;
 let ghostStore = loadGhostStore();
 let saveData = loadSave();
 let images = loadImages();
 let input = { gas: false, brake: false, boost: false };
 let game = null;
 let lastTime = 0;
-let activeTab = 'drive';
-let activeVehicleFilter = 'all';
-let leaderboardSearch = '';
+publishActiveVehicleGlobal();
 
 function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value));
@@ -540,8 +608,15 @@ function loadSave() {
       },
       missions: parsed.missions || null,
       stageProgress: normalizeStageProgress(parsed.stageProgress),
-      upgradedPart: Boolean(parsed.upgradedPart)
+      upgradedPart: Boolean(parsed.upgradedPart),
+      driverName: String(parsed.driverName || '').trim(),
+      preferredRaceMode: parsed.preferredRaceMode === 'drag' ? 'drag' : 'circuit3d',
+      selectedLivery: String(parsed.selectedLivery || 'factory'),
+      selectedRim: String(parsed.selectedRim || 'factory')
     };
+    activeRaceMode = result.preferredRaceMode;
+    activeLivery = result.selectedLivery || 'factory';
+    activeRimKey = result.selectedRim || 'factory';
     ensureMissionState(result);
     migrateLegacyBestTrail(result);
     const wallet = companionWallet();
@@ -572,18 +647,68 @@ function companionWallet() {
   }
 }
 
+function publishActiveVehicleGlobal() {
+  if (!saveData) return;
+  const key = saveData.selectedVehicle || 'hatchback';
+  const car = VEHICLES[key] || VEHICLES.hatchback;
+  const mv = RACER_VEHICLE_MULTIVIEW_ASSETS[car.asset] || RACER_VEHICLE_MULTIVIEW_ASSETS.greenCompact;
+  const spec3d = getTrueVehicleSpec(key);
+  const pr = computeVehiclePr(car);
+  const payload = {
+    key,
+    label: car.label,
+    cls: car.cls,
+    pr,
+    modelCode: spec3d.modelCode,
+    origin: spec3d.origin,
+    iso: mv?.iso || ASSET_PATHS[car.asset] || MAP_CAR,
+    side: mv?.side || ASSET_PATHS[car.asset] || MAP_CAR,
+    front: mv?.front || mv?.iso || MAP_CAR,
+    rear: mv?.rear || mv?.iso || MAP_CAR,
+    top: mv?.top || mv?.iso || MAP_CAR,
+    wheel: mv?.wheel || mv?.iso || MAP_CAR,
+    livery: activeLivery,
+    rim: activeRimKey
+  };
+  window.__active365Vehicle = payload;
+  window.get365ActiveVehicle = () => window.__active365Vehicle || payload;
+  document.querySelectorAll('.bottom-nav button[data-screen="race"] .bottom-nav__icon-img, [data-active-365-vehicle-img]').forEach((img) => {
+    if (img.getAttribute('src') !== payload.iso) {
+      img.setAttribute('src', payload.iso);
+    }
+    img.setAttribute('alt', payload.label);
+  });
+  document.querySelectorAll('[data-active-365-vehicle-label]').forEach((el) => {
+    el.textContent = payload.label;
+  });
+  document.querySelectorAll('[data-active-365-vehicle-pr]').forEach((el) => {
+    el.textContent = `⚡ PR ${payload.pr}`;
+  });
+  document.querySelectorAll('[data-active-365-vehicle-code]').forEach((el) => {
+    el.textContent = `${payload.cls.toUpperCase()} · ${payload.modelCode}`;
+  });
+  window.dispatchEvent(new CustomEvent('365VehicleChanged', { detail: payload }));
+}
+
 function saveGameData() {
   localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));
   try {
     const raw = localStorage.getItem(COMPANION_SAVE_KEY);
-    if (!raw) return;
-    const state = JSON.parse(raw);
-    state.currencies = state.currencies || {};
-    state.currencies.coins = saveData.coins;
-    state.currencies.parts = saveData.parts;
-    state.currencies.tools = saveData.tools || 0;
-    localStorage.setItem(COMPANION_SAVE_KEY, JSON.stringify(state));
+    if (raw) {
+      const state = JSON.parse(raw);
+      state.currencies = state.currencies || {};
+      state.currencies.coins = saveData.coins;
+      state.currencies.parts = saveData.parts;
+      state.currencies.tools = saveData.tools || 0;
+      localStorage.setItem(COMPANION_SAVE_KEY, JSON.stringify(state));
+    }
   } catch {}
+  window.syncCompanionWallet?.({
+    coins: saveData.coins,
+    parts: saveData.parts,
+    tools: saveData.tools || 0
+  });
+  publishActiveVehicleGlobal();
 }
 
 function companionProfile() {
@@ -603,8 +728,32 @@ function currentGhostStage() {
 }
 
 function currentPlayerName() {
-  return companionProfile().playerName;
+  if (saveData?.driverName && String(saveData.driverName).trim()) {
+    return String(saveData.driverName).trim();
+  }
+  const comp = companionProfile().playerName;
+  return comp && comp !== 'Garage Rookie' ? comp : 'Apex Driver #365';
 }
+
+window.rrEditDriverName = () => {
+  const current = currentPlayerName();
+  const next = typeof window.prompt === 'function'
+    ? window.prompt('Enter your Racing Driver Callsign / Name:', current)
+    : current;
+  if (next && String(next).trim()) {
+    saveData.driverName = String(next).trim().slice(0, 22);
+    try {
+      const raw = localStorage.getItem(COMPANION_SAVE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        parsed.playerName = saveData.driverName;
+        localStorage.setItem(COMPANION_SAVE_KEY, JSON.stringify(parsed));
+      }
+    } catch {}
+    saveGameData();
+    mountRoadRunner(true);
+  }
+};
 
 function migrateLegacyBestTrail(data) {
   if (!Array.isArray(data.bestTrail) || data.bestTrail.length <= 5 || !data.bestDistance) return;
@@ -870,9 +1019,16 @@ function routeY(route, x, height) {
   return clamp(base + sampledTerrainOffset(route, x) * 0.42, 168, height - 64);
 }
 
+function laneOffsetAt(laneIndex = PVP_PLAYER_LANE) {
+  const clamped = clamp(Number(laneIndex) || 0, 0, 3);
+  const low = Math.floor(clamped);
+  const high = Math.min(3, low + 1);
+  const frac = clamped - low;
+  return PVP_LANE_OFFSETS[low] + (PVP_LANE_OFFSETS[high] - PVP_LANE_OFFSETS[low]) * frac;
+}
+
 function laneY(route, x, height, laneIndex = PVP_PLAYER_LANE) {
-  const offset = PVP_LANE_OFFSETS[clamp(laneIndex, 0, 3)] || 0;
-  return routeY(route, x, height) + offset;
+  return routeY(route, x, height) + laneOffsetAt(laneIndex);
 }
 
 function routeAngle(route, x, height) {
@@ -1069,15 +1225,20 @@ function seededNoise(x, seed) {
 
 function addCoinFormation(pickups, route, startX, formationIndex) {
   const roll = seededNoise(startX + formationIndex * 41, route.seed + 31);
-  const count = 3 + Math.floor(roll * 4);
-  const spacing = 35 + Math.floor(seededNoise(startX + 11, route.seed) * 14);
-  const arch = roll > 0.56;
+  const count = 4 + Math.floor(roll * 4);
+  const spacing = 36 + Math.floor(seededNoise(startX + 11, route.seed) * 12);
+  const baseLane = Math.floor(seededNoise(startX + 19, route.seed + 7) * 4);
+  const sweep = roll > 0.52;
   for (let i = 0; i < count; i += 1) {
     const center = (count - 1) / 2;
-    const yOffset = arch ? -Math.sin((i / Math.max(1, count - 1)) * Math.PI) * (24 + route.difficulty * 16) : (i % 2) * -12;
-    const value = Math.max(1, Math.round((2 + Math.abs(i - center) * 0.25) * route.reward));
+    const laneIndex = sweep
+      ? clamp(baseLane + (i >= count / 2 ? (baseLane < 2 ? 1 : -1) : 0), 0, 3)
+      : baseLane;
+    const yOffset = -4;
+    const value = Math.max(2, Math.round((2.5 + Math.abs(i - center) * 0.35) * route.reward));
     pickups.push({
       x: startX + i * spacing,
+      laneIndex,
       yOffset,
       value,
       type: 'coin',
@@ -1089,17 +1250,18 @@ function addCoinFormation(pickups, route, startX, formationIndex) {
 
 function makePickups(route) {
   const pickups = [];
-  const coinGap = route.profile === 'track' ? 360 : route.profile === 'mountain' ? 460 : 400;
+  const coinGap = route.profile === 'track' ? 340 : route.profile === 'mountain' ? 430 : 380;
   let formation = 0;
-  for (let x = 330; x < route.length - 360; x += coinGap + seededNoise(x, route.seed + 5) * 170) {
+  for (let x = 330; x < route.length - 360; x += coinGap + seededNoise(x, route.seed + 5) * 160) {
     addCoinFormation(pickups, route, x, formation);
     formation += 1;
   }
-  const specialGap = route.profile === 'track' ? 760 : route.profile === 'mountain' ? 940 : 860;
-  for (let x = 620; x < route.length - 400; x += specialGap + seededNoise(x + 75, route.seed) * 260) {
+  const specialGap = route.profile === 'track' ? 720 : route.profile === 'mountain' ? 880 : 800;
+  for (let x = 580; x < route.length - 400; x += specialGap + seededNoise(x + 75, route.seed) * 240) {
     const roll = seededNoise(x, route.seed + 17);
-    const type = roll > 0.88 ? 'tools' : roll > 0.66 ? 'parts' : 'fuel';
-    pickups.push({ x, yOffset: type === 'fuel' ? -4 : -16, value: 1, type, collected: false });
+    const type = roll > 0.86 ? 'tools' : roll > 0.62 ? 'parts' : 'fuel';
+    const laneIndex = Math.floor(seededNoise(x + 53, route.seed + 29) * 4);
+    pickups.push({ x, laneIndex, yOffset: -6, value: 1, type, collected: false });
   }
   return pickups.sort((a, b) => a.x - b.x);
 }
@@ -1112,16 +1274,26 @@ function makeDirector(route) {
   while (fuelX < route.length - 620) {
     const jitter = (seededNoise(fuelX, route.seed) - 0.5) * 760 * route.difficulty;
     fuelX += baseFuelGap + jitter;
-    if (fuelX < route.length - 520) checkpoints.push({ x: fuelX, type: 'fuelStation', used: false });
+    if (fuelX < route.length - 520) checkpoints.push({ x: fuelX, type: 'fuelStation', pitLane: 0, used: false });
   }
-  for (let x = 1350; x < route.length - 700; x += 2600 + seededNoise(x, route.seed) * 500) checkpoints.push({ x, type: 'partsStore', used: false });
-  for (let x = 1950; x < route.length - 800; x += 3100 + seededNoise(x, route.seed) * 650) checkpoints.push({ x, type: 'mechanicShop', used: false });
-  for (let x = 850; x < route.length - 600; x += 1500 + seededNoise(x, route.seed) * 600) checkpoints.push({ x, type: 'wreck', used: false });
+  for (let x = 1350; x < route.length - 700; x += 2600 + seededNoise(x, route.seed) * 500) checkpoints.push({ x, type: 'partsStore', pitLane: 0, used: false });
+  for (let x = 1950; x < route.length - 800; x += 3100 + seededNoise(x, route.seed) * 650) checkpoints.push({ x, type: 'mechanicShop', pitLane: 0, used: false });
+  for (let x = 850; x < route.length - 600; x += 1500 + seededNoise(x, route.seed) * 600) checkpoints.push({ x, type: 'wreck', pitLane: 3, used: false });
   const hazardTypes = ['pothole', 'mud', 'gravel', 'rough'];
+  const lanePairs = [
+    [1, 2],
+    [0, 1],
+    [2, 3],
+    [0, 2],
+    [1, 3]
+  ];
+  let hIdx = 0;
   for (let x = 720; x < route.length - 500; x += 620 + seededNoise(x, route.seed) * 520) {
     const type = hazardTypes[Math.floor(seededNoise(x + 33, route.seed) * hazardTypes.length)];
-    const length = type === 'rough' ? 260 : type === 'mud' ? 210 : type === 'gravel' ? 230 : 80;
-    hazards.push({ x, type, length, hit: false });
+    const length = type === 'rough' ? 240 : type === 'mud' ? 200 : type === 'gravel' ? 215 : 92;
+    const lanes = lanePairs[Math.floor(seededNoise(x + 71, route.seed + hIdx) * lanePairs.length)] || [1, 2];
+    hazards.push({ x, type, length, lanes, hit: false, resolved: false });
+    hIdx += 1;
   }
   return { checkpoints: checkpoints.sort((a, b) => a.x - b.x), hazards: hazards.sort((a, b) => a.x - b.x) };
 }
@@ -1151,17 +1323,32 @@ function computeTelemetry(dt = 0, speed = game?.speed || 0) {
     vehicleClass: game.stats.vehicleClass,
     engineLevel: game.stats.engineLevel,
     transmissionLevel: game.stats.transmissionLevel,
-    currentGear: game.telemetry?.gear,
+    currentGear: Math.max(game.telemetry?.gear || 1, game.manualGear || 1),
     throttle: input.gas,
     braking: input.brake
   });
-  if (!game.telemetry || dt <= 0) return target;
+  if (input.brake || speed < 15 || (target.gear || 1) < (game.manualGear || 1) - 1) {
+    game.manualGear = target.gear || 1;
+  } else if ((target.gear || 1) > (game.manualGear || 1)) {
+    game.manualGear = target.gear || 1;
+  }
+  const effectiveGear = target.gearLabel === 'R' ? 0 : Math.max(target.gear || 1, game.manualGear || 1);
+  const effectiveLabel = target.gearLabel === 'R' ? 'R' : `G${effectiveGear}`;
+  if (!game.telemetry || dt <= 0) {
+    return {
+      ...target,
+      gear: effectiveGear || 1,
+      gearLabel: effectiveLabel
+    };
+  }
 
   const rpmRate = target.rpm >= game.telemetry.rpm ? 1.45 : 2.35;
   const rpmAlpha = 1 - Math.exp(-rpmRate * dt);
   const rpm = Math.round(game.telemetry.rpm + (target.rpm - game.telemetry.rpm) * rpmAlpha);
   return {
     ...target,
+    gear: effectiveGear || 1,
+    gearLabel: effectiveLabel,
     rpm,
     rpmPct: clamp(
       (rpm - target.idleRpm) / Math.max(1, target.redlineRpm - target.idleRpm),
@@ -1314,49 +1501,57 @@ function createLiveRivals(route, stage) {
   const gridStartX = [184, 144, 114];
   const skillPaces = [0.97, 1.01, 0.94];
   const defaultColors = ['#22c55e', '#a855f7', '#f59e0b'];
-  return roster.slice(0, 3).map((cand, idx) => ({
-    id: cand.id,
-    ghostId: cand.ghost?.ghostId || `pvp_${cand.id}`,
-    name: cand.name,
-    shortName: cand.shortName || cand.name.split(' ')[0].toUpperCase(),
-    group: cand.group || 'PvP Rival',
-    badge: cand.badge || `PR ${430 + idx * 25}`,
-    pr: cand.pr || (430 + idx * 25),
-    color: cand.color || defaultColors[idx] || '#22c55e',
-    avatar: cand.avatar || PLAYER_AVATAR,
-    carKey: cand.carKey || (idx === 0 ? 'greenCompact' : idx === 1 ? 'race' : 'pickup'),
-    laneIndex: PVP_RIVAL_LANES[idx] ?? idx,
-    startX: gridStartX[idx] || 96,
-    x: gridStartX[idx] || 96,
-    speed: 0,
-    kmh: 0,
-    gear: 1,
-    pitch: 0,
-    skillMult: skillPaces[idx] || 0.98,
-    boostActive: false,
-    boostTimer: 0,
-    boostCooldown: 2.2 + idx * 1.4,
-    brakeActive: false
-  }));
+  return roster.slice(0, 3).map((cand, idx) => {
+    const startLane = PVP_RIVAL_LANES[idx] ?? idx;
+    return {
+      id: cand.id,
+      ghostId: cand.ghost?.ghostId || `pvp_${cand.id}`,
+      name: cand.name,
+      shortName: cand.shortName || cand.name.split(' ')[0].toUpperCase(),
+      group: cand.group || 'PvP Rival',
+      badge: cand.badge || `PR ${430 + idx * 25}`,
+      pr: cand.pr || (430 + idx * 25),
+      color: cand.color || defaultColors[idx] || '#22c55e',
+      avatar: cand.avatar || PLAYER_AVATAR,
+      carKey: cand.carKey || (idx === 0 ? 'greenCompact' : idx === 1 ? 'race' : 'pickup'),
+      laneIndex: startLane,
+      targetLane: startLane,
+      lanePos: startLane,
+      laneCooldown: 1.5 + idx * 0.9,
+      startX: gridStartX[idx] || 96,
+      x: gridStartX[idx] || 96,
+      speed: 0,
+      kmh: 0,
+      gear: 1,
+      pitch: 0,
+      skillMult: skillPaces[idx] || 0.98,
+      boostActive: false,
+      boostTimer: 0,
+      boostCooldown: 2.2 + idx * 1.4,
+      brakeActive: false
+    };
+  });
 }
 
 function getPvpStandings() {
   if (!game) return [];
   const car = selectedVehicle();
+  const pName = currentPlayerName();
   const racers = [
     {
       id: 'player_you',
-      name: currentPlayerName() || 'YOU',
-      shortName: 'YOU',
+      name: `★ YOU · ${pName}`,
+      shortName: `★ YOU (${pName})`,
       isPlayer: true,
-      laneIndex: PVP_PLAYER_LANE,
+      laneIndex: Math.round(game.playerLanePos ?? game.playerLane ?? PVP_PLAYER_LANE),
+      lanePos: game.playerLanePos ?? game.playerLane ?? PVP_PLAYER_LANE,
       x: game.x,
       distanceM: game.distanceM,
       kmh: Math.round(game.telemetry?.kmh || 0),
       gearLabel: game.telemetry?.gearLabel || 'G1',
       carKey: saveData.selectedVehicle,
       carLabel: car.label,
-      color: '#38bdf8',
+      color: '#35e58a',
       avatar: PLAYER_AVATAR,
       boostActive: Boolean(game.boostActive)
     },
@@ -1365,7 +1560,8 @@ function getPvpStandings() {
       name: rival.name,
       shortName: rival.shortName,
       isPlayer: false,
-      laneIndex: rival.laneIndex,
+      laneIndex: Math.round(rival.lanePos ?? rival.laneIndex),
+      lanePos: rival.lanePos ?? rival.laneIndex,
       x: rival.x,
       distanceM: routeMeters(game.route, Math.max(0, rival.x - 80)),
       kmh: Math.round(rival.kmh || 0),
@@ -1467,6 +1663,21 @@ function resetRun() {
     boostActive: false,
     boostBurstTimer: 0,
     prevGear: 1,
+    manualGear: 1,
+    shiftBoostTimer: 0,
+    shiftCooldown: 0,
+    perfectShifts: 0,
+    playerLane: PVP_PLAYER_LANE,
+    playerLanePos: PVP_PLAYER_LANE,
+    steerTilt: 0,
+    draftingRival: null,
+    draftCharge: 0,
+    slingshotTimer: 0,
+    slingshots: 0,
+    laneDodges: 0,
+    pitStops: 0,
+    pitServiceTimer: 0,
+    pitServiceLabel: '',
     crestCooldown: 0,
     cleanBrakes: 0,
     airtimeCount: 0,
@@ -1477,14 +1688,85 @@ function resetRun() {
     usedRepair: false,
     activeGhosts,
     liveRivals,
-    ghostColors: ['#22c55e', '#a855f7', '#f59e0b']
+    ghostColors: ['#22c55e', '#a855f7', '#f59e0b'],
+    raceMode: activeRaceMode,
+    selectedVehicleKey: saveData.selectedVehicle
   };
   game.telemetry = computeTelemetry();
+  racePaused = false;
   hidePostRunPanel();
   updateHud();
+  syncRaceViewportLock();
+  requestAnimationFrame(() => renderLobbyAndPrepareCanvases());
+}
+
+function syncRaceViewportLock() {
+  const isRaceScreen = Boolean(document.querySelector('#screen-race.active'));
+  const inActiveMatch = isRaceScreen && activeTab === 'drive' && raceFlowState === 'racing' && (!game || !game.finished);
+  document.documentElement.classList.toggle('rrActiveMatchLock', inActiveMatch);
+  const shell = document.querySelector('.roadRunnerShell');
+  if (shell) {
+    shell.setAttribute('data-rr-flow-state', raceFlowState);
+    shell.setAttribute('data-rr-race-mode', activeRaceMode);
+  }
+  const lobbyEl = document.querySelector('[data-rr-lobby-view]');
+  const prepEl = document.querySelector('[data-rr-prepare-view]');
+  const raceEl = document.querySelector('[data-rr-racing-view]');
+  if (lobbyEl) lobbyEl.hidden = raceFlowState !== 'lobby';
+  if (prepEl) prepEl.hidden = raceFlowState !== 'prepare';
+  if (raceEl) raceEl.hidden = raceFlowState !== 'racing';
+}
+
+function renderLobbyAndPrepareCanvases() {
+  const garageHost = document.querySelector('#rrLobby3dGarageHost');
+  if (activeTab === 'drive' && raceFlowState === 'lobby' && activeLobbyBlueprintView === '3d') {
+    if (garageHost) {
+      garageHost.hidden = false;
+      mountLobby3dGarage(garageHost, saveData.selectedVehicle, activeLivery, activeShowroomCam, activeRimKey);
+    }
+  } else if (garageHost) {
+    stopLobby3dGarage(garageHost);
+    garageHost.hidden = true;
+  }
+  if (activeTab === 'drive' && raceFlowState === 'prepare' && activePrepTab === 'map') {
+    const mapCanvas = document.querySelector('#rrPrepareMapCanvas');
+    const stg = currentStage();
+    const route = ROUTES[activeRoute] || ROUTES.track;
+    if (mapCanvas) {
+      drawAreaTrackMapCanvas(mapCanvas, {
+        routeKey: activeRoute,
+        routeLabel: `${stg.step || ''} ${stg.name || route.label}`.trim(),
+        stageName: stg.landmark || stg.name || 'Metro Circuit',
+        playerProgress: 0.04,
+        standings: getPvpStandings().map((r, idx) => ({
+          ...r,
+          progressRatio: r.isPlayer ? 0.04 : 0.07 + idx * 0.03
+        })),
+        compact: false
+      });
+    }
+  }
+}
+
+function renderQuickTuneButtonsHtml() {
+  const keys = ['engine', 'tires', 'fuelTank', 'transmission'];
+  const icons = { engine: '🔥', tires: '🛞', fuelTank: '⛽', transmission: '⚙️' };
+  const shortLabels = { engine: 'Engine', tires: 'Tires', fuelTank: 'Fuel', transmission: 'Gearbox' };
+  return keys.map((key) => {
+    const item = UPGRADES[key];
+    const lv = saveData.upgrades[key] || 1;
+    const maxed = lv >= item.max;
+    const cost = upgradeCost(key, lv);
+    const canBuy = !maxed && saveData.coins >= cost.coins && saveData.parts >= cost.parts;
+    return `<button type="button" class="rrPrepTuneBtn ${canBuy ? 'can-buy' : ''}" ${canBuy ? '' : 'disabled'} onclick="window.buyRoadRunnerUpgrade?.('${key}')">
+      <span>${icons[key]} <b>${shortLabels[key]} Lv.${lv}</b></span>
+      <small>${maxed ? '★ MAXED' : canBuy ? `▲ Upgrade (${formatSmall(cost.coins)}C · ${cost.parts}P)` : `Need ${formatSmall(cost.coins)}C · ${cost.parts}P`}</small>
+    </button>`;
+  }).join('');
 }
 
 function shellHtml() {
+  publishActiveVehicleGlobal();
   const tabs = [
     ['drive', 'Drive', '🏁'],
     ['routes', 'Map', '🗺️'],
@@ -1494,75 +1776,420 @@ function shellHtml() {
     ['missions', 'Quests', '📋']
   ];
   const car = selectedVehicle();
+  const spec3d = getTrueVehicleSpec(saveData.selectedVehicle);
+  const stats = vehicleStats();
+  const pr = computeVehiclePr(car);
   const buffs = getWorldTycoonRaceBuffs();
-  return `<section class="card roadRunnerShell GamePanel" data-component="GamePanel" data-rr-active-tab="${activeTab}">
+  const stg = currentStage();
+  const routeObj = ROUTES[activeRoute] || ROUTES.track;
+  const pName = currentPlayerName();
+  const carImg = ASSET_PATHS[car.asset] || MAP_CAR;
+  const rivals = selectedRivalCandidates(activeRoute, currentGhostStage());
+  const upgradeSum = raceUpgradeSummary();
+  const spdPct = clamp(Math.round((stats.topSpeed / 260) * 100), 22, 100);
+  const accPct = clamp(Math.round((stats.acceleration / 85) * 100), 22, 100);
+  const grpPct = clamp(Math.round((stats.grip / 1.35) * 100), 22, 100);
+  const armPct = clamp(Math.round((stats.wearLimit / 260) * 100), 22, 100);
+  const liverySwatchesHtml = SHOWROOM_LIVERIES.map((liv) => `
+    <button type="button" class="rrLiverySwatchBtn ${activeLivery === liv.key ? 'active' : ''}" onclick="window.rrSetCarLivery?.('${liv.key}')" title="Paint: ${escapeAttr(liv.label)}" style="--swatch-bg:${liv.swatch}">
+      <i></i><span>${escapeHtml(liv.label)}</span>
+    </button>
+  `).join('');
+  const mv = RACER_VEHICLE_MULTIVIEW_ASSETS[car.asset] || RACER_VEHICLE_MULTIVIEW_ASSETS.greenCompact;
+  const heroIsoImg = mv?.iso || carImg;
+  const rimSwatchesHtml = [
+    `<button type="button" class="rrRimSwatchBtn ${activeRimKey === 'factory' ? 'active' : ''}" onclick="window.rrSetCarRim?.('factory')" title="OEM Factory Spec Wheel">
+      <img src="${mv?.wheelOrtho || mv?.wheel || heroIsoImg}" alt="OEM" draggable="false"><span>OEM Spec</span>
+    </button>`,
+    ...JDM_RIM_CATALOG.filter((rim) => Boolean(rim.ortho)).map((rim) => `
+      <button type="button" class="rrRimSwatchBtn ${activeRimKey === rim.key ? 'active' : ''}" onclick="window.rrSetCarRim?.('${rim.key}')" title="${escapeAttr(rim.label)}">
+        <img src="${rim.ortho}" alt="${escapeAttr(rim.label)}" draggable="false"><span>${escapeHtml(rim.label.replace(/^JDM\s+/i, ''))}</span>
+      </button>
+    `)
+  ].join('');
+  const blueprintViews = [
+    ['3d', '🔄 3D', ''],
+    ['iso', '📐 3/4', heroIsoImg],
+    ['side', '🏎️ SIDE', mv?.side || carImg],
+    ['front', '🚘 FRONT', mv?.front || heroIsoImg],
+    ['rear', '🚨 REAR', mv?.rear || heroIsoImg],
+    ['top', '🛰️ TOP', mv?.top || heroIsoImg],
+    ['wheel', '🛞 WHEEL', activeRimKey !== 'factory' ? (JDM_RIM_CATALOG.find((r) => r.key === activeRimKey)?.iso || mv?.wheel) : (mv?.wheel || heroIsoImg)]
+  ];
+  const blueprintButtonsHtml = blueprintViews.map(([vKey, vLabel, vSrc]) => `
+    <button type="button" class="rrBlueprintAngleBtn ${activeLobbyBlueprintView === vKey ? 'active' : ''}" onclick="window.rrSetLobbyBlueprintView?.('${vKey}')">
+      ${vSrc ? `<img src="${vSrc}" alt="" draggable="false">` : ''}<span>${vLabel}</span>
+    </button>
+  `).join('');
+  const activeBlueprintObj = blueprintViews.find(([k]) => k === activeLobbyBlueprintView);
+  const camButtonsHtml = Object.entries(SHOWROOM_CAM_PRESETS).map(([cKey, cObj]) => `
+    <button type="button" class="rrCamPresetBtn ${activeShowroomCam === cKey && activeLobbyBlueprintView === '3d' ? 'active' : ''}" onclick="window.rrSetShowroomCam?.('${cKey}')">${escapeHtml(cObj.label)}</button>
+  `).join('');
+
+  return `<section class="card roadRunnerShell GamePanel" data-component="GamePanel" data-rr-active-tab="${activeTab}" data-rr-flow-state="${raceFlowState}" data-rr-race-mode="${activeRaceMode}">
     <div class="roadRunnerHud"><div class="roadRunnerStat"><b data-rr-speed>0</b><span>KM/H</span></div><div class="tach" aria-label="RPM gauge"><svg viewBox="0 0 120 72"><path d="M14 62 A46 46 0 0 1 106 62" fill="none" stroke="#243140" stroke-width="8"/><path d="M86 24 A46 46 0 0 1 106 62" fill="none" stroke="#dc2626" stroke-width="8"/><line class="tachNeedle" data-rr-needle x1="60" y1="62" x2="60" y2="22" stroke="#f8fafc" stroke-width="2"/><circle cx="60" cy="62" r="4" fill="#e2e8f0"/></svg><b data-rr-rpm>825</b><span>RPM</span></div><div class="roadRunnerStat"><b data-rr-gear>G1</b><span>Gear</span></div><div class="roadRunnerStat"><b data-rr-distance>0m</b><span>Distance</span></div><div class="roadRunnerStat"><b data-rr-fuel>100%</b><span>Fuel</span></div></div>
     <nav class="racerInnerNav" data-rr-tabs>${tabs.map(([key, label, icon]) => `<button class="${activeTab === key ? 'active' : ''}" data-rr-tab="${key}" ${key === 'leaderboard' ? 'data-guide-target="previewGhostRace"' : ''} onclick="window.rrSetTab?.('${key}')"><i class="rrTabEmoji">${icon}</i><b>${label}</b></button>`).join('')}</nav>
     <div class="racerPages">
       <section class="racerPage ${activeTab === 'drive' ? 'active' : ''}" data-rr-page="drive">
-        <div class="roadRunnerGameFrame">
-          <div id="roadRunnerGameHost"><canvas id="roadRunnerCanvas"></canvas></div>
-          <div class="roadRunnerOverlay">
-            <div class="roadRunnerBadge" data-rr-route>${currentStage().name || currentStage().id}</div>
-            <div class="rrLiveRankBadge" data-rr-rank-pill>🏆 P4/4</div>
-            <button class="rrVsRivalsButton" type="button" onclick="window.rrSetTab?.('leaderboard')" title="Choose PvP Rivals">⚔️ VS</button>
-            <button class="rrRestartRunButton" onclick="window.restartHillRoute?.()" aria-label="Restart run" title="Restart run">↻</button>
-          </div>
-          <div class="rrPvpStandingsStrip" data-rr-pvp-standings aria-label="Live PvP Race Standings"></div>
-          <div class="rrRouteProgressBar" aria-label="Route progress">
-            <div class="rrRouteTrack">
-              <div class="rrRouteFill" data-rr-progress-fill style="width:0%"></div>
-              <div class="rrRouteRivals" data-rr-progress-rivals></div>
-              <div class="rrRoutePlayerDot" data-rr-progress-car style="left:0%">🏎️</div>
-              <div class="rrRouteFinishFlag">🏁</div>
+
+        <!-- ================================================================== -->
+        <!-- STEP 1: AAA MOBILE 3D GARAGE SHOWROOM LOBBY (ZERO SCROLL / TABS)   -->
+        <!-- ================================================================== -->
+        <div class="rrUnityLobbyStage" data-rr-lobby-view ${raceFlowState === 'lobby' ? '' : 'hidden'}>
+          <div class="rrUnityMainGrid">
+            <!-- Hero Centerpiece: Single-Renderer 3D Studio Stage -->
+            <div class="rrUnityCenterBay">
+              <div class="rrUnityCarHeader">
+                <button type="button" class="rrCarCycleBtn" onclick="window.rrCycleOwnedCar?.(-1)" title="Previous True Car Model">◀</button>
+                <div class="rrUnityCarTitle">
+                  <div class="rrSunsetBadgeRow">
+                    <span class="rrShowroomClassBadge">${escapeHtml(car.cls.toUpperCase())}-CLASS</span>
+                    <span class="rrSunsetModelCode">${escapeHtml(spec3d.modelCode)} · ${escapeHtml(spec3d.origin)}</span>
+                    <span class="rrShowroomPrBadge">⚡ PR ${pr}</span>
+                    <button type="button" class="rrDriverCallsignChip" onclick="window.rrEditDriverName?.()" title="Edit Driver Callsign">★ <span data-rr-driver-name>${escapeHtml(pName)}</span> ✏️</button>
+                  </div>
+                  <h3>${escapeHtml(car.label)}</h3>
+                </div>
+                <button type="button" class="rrCarCycleBtn" onclick="window.rrCycleOwnedCar?.(1)" title="Next True Car Model">▶</button>
+              </div>
+
+              <div class="rrUnity3dTurntableWrap">
+                <div id="rrLobby3dGarageHost" class="rrLobby3dGarageHost" ${activeLobbyBlueprintView === '3d' ? '' : 'hidden'}></div>
+                <div class="rrStudioBlueprintOverlay" data-rr-blueprint-overlay ${activeLobbyBlueprintView === '3d' ? 'hidden' : ''}>
+                  <img class="rrStudioBlueprintHeroImg" data-rr-blueprint-img src="${activeBlueprintObj?.[2] || heroIsoImg}" alt="${escapeAttr(car.label)}" draggable="false">
+                  <span class="rrStudioBlueprintTag" data-rr-blueprint-tag>365 STUDIO SHOWROOM · ${escapeHtml(activeBlueprintObj?.[1] || '3/4 STUDIO')}</span>
+                </div>
+                <div class="rrShowroomCamBar" role="group" aria-label="3D Studio Camera Presets" ${activeLobbyBlueprintView === '3d' ? '' : 'hidden'}>
+                  ${camButtonsHtml}
+                </div>
+              </div>
+
+              <div class="rrStudioAngleStrip" role="group" aria-label="Multi-Angle Vehicle Turnaround Studio">
+                ${blueprintButtonsHtml}
+              </div>
             </div>
-            <div class="rrRouteMetaRow">
-              <span data-rr-progress-label>0m / 360m (0%)</span>
-              <span class="rrLootStrip">🪙 <b data-rr-run-coins>0</b> · ⚙️ <b data-rr-run-parts>0</b> · 🧰 <b data-rr-run-tools>0</b></span>
+
+            <!-- Docked 3-Tab Sub-Panel ("Tabs Before Scrolling") -->
+            <div class="rrLobbyDockWrap">
+              <div class="rrSubTabNav" role="tablist" aria-label="Showroom Dock Tabs">
+                <button type="button" class="rrSubTabBtn ${activeLobbyDock === 'hub' ? 'active' : ''}" data-rr-lobby-dock="hub" onclick="window.rrSetLobbyDock?.('hub')">🏢 365 HUB</button>
+                <button type="button" class="rrSubTabBtn ${activeLobbyDock === 'custom' ? 'active' : ''}" data-rr-lobby-dock="custom" onclick="window.rrSetLobbyDock?.('custom')">🎨 PAINT &amp; RIMS</button>
+                <button type="button" class="rrSubTabBtn ${activeLobbyDock === 'dyno' ? 'active' : ''}" data-rr-lobby-dock="dyno" onclick="window.rrSetLobbyDock?.('dyno')">📊 DYNO &amp; MODE</button>
+              </div>
+
+              <!-- DOCK TAB 1: 4-Panel 365 Motor Sales 3D Building Hub Grid (2x2) -->
+              <div class="rrLobbyDockPane" data-rr-lobby-pane="hub" ${activeLobbyDock === 'hub' ? '' : 'hidden'}>
+                <div class="rrBuildingHubGrid" role="navigation" aria-label="365 Motor Sales Campus Facilities">
+                  <button type="button" class="rrUnityActionCard store rrBuildingCard" onclick="window.rrSetTab?.('vehicles')">
+                    <div class="rrBuildingCardArt">
+                      <img src="${publicAsset('assets/Buildings/365-dealership-3bay.png')}" alt="365 Motor Sales Dealership" loading="lazy" draggable="false">
+                    </div>
+                    <div class="rrBuildingCardCopy">
+                      <span class="rrUnityCardTag">365 DEALERSHIP</span>
+                      <b>🏎️ STORE · CARS</b>
+                      <small>${saveData.unlockedVehicles.length}/${Object.keys(VEHICLES).length} Owned</small>
+                    </div>
+                  </button>
+
+                  <button type="button" class="rrUnityActionCard garage rrBuildingCard" onclick="window.rrSetTab?.('garage')">
+                    <div class="rrBuildingCardArt">
+                      <img src="${publicAsset('assets/Buildings/365-service-2bay.png')}" alt="365 2-Bay Service & Dyno" loading="lazy" draggable="false">
+                    </div>
+                    <div class="rrBuildingCardCopy">
+                      <span class="rrUnityCardTag">2-BAY SERVICE</span>
+                      <b>🔧 SETUP MY CAR</b>
+                      <small>Mastery ${upgradeSum.pct}% · Dyno</small>
+                    </div>
+                  </button>
+
+                  <button type="button" class="rrUnityActionCard map rrBuildingCard" onclick="window.rrSetTab?.('routes')">
+                    <div class="rrBuildingCardArt">
+                      <img src="${publicAsset('assets/Buildings/365-raceway-complex.png')}" alt="365 Motor Sales Raceway" loading="lazy" draggable="false">
+                    </div>
+                    <div class="rrBuildingCardCopy">
+                      <span class="rrUnityCardTag">365 RACEWAY</span>
+                      <b>🗺️ ${escapeHtml(stg.name || routeObj.label)}</b>
+                      <small>${stg.targetM || routeObj.meters}m · ${escapeHtml(stg.level || 'Pro')}</small>
+                    </div>
+                  </button>
+
+                  <button type="button" class="rrUnityActionCard rivals rrBuildingCard" onclick="window.rrSetTab?.('leaderboard')">
+                    <div class="rrBuildingCardArt">
+                      <img src="${publicAsset('assets/Buildings/365-tow-dispatch.png')}" alt="365 Race Dispatch & Rivals" loading="lazy" draggable="false">
+                    </div>
+                    <div class="rrBuildingCardCopy">
+                      <span class="rrUnityCardTag">MATCHMAKING GRID</span>
+                      <b>⚔️ ${rivals.length} LIVE RIVALS</b>
+                      <small>VS ${rivals.map((r) => escapeHtml(r.shortName)).join(', ') || 'Solo'}</small>
+                    </div>
+                  </button>
+                </div>
+              </div>
+
+              <!-- DOCK TAB 2: Paint Liveries & Custom JDM Alloy Rims -->
+              <div class="rrLobbyDockPane" data-rr-lobby-pane="custom" ${activeLobbyDock === 'custom' ? '' : 'hidden'}>
+                <div class="rrShowroomCustomRow">
+                  <div class="rrShowroomLiveryBar" role="group" aria-label="Showroom Clearcoat Paint Swatches">
+                    <span class="rrLiveryBarLabel">🎨 PAINT:</span>
+                    ${liverySwatchesHtml}
+                  </div>
+                  <div class="rrShowroomRimBar" role="group" aria-label="Custom JDM Alloy Rims">
+                    <span class="rrLiveryBarLabel">🛞 RIMS:</span>
+                    ${rimSwatchesHtml}
+                  </div>
+                </div>
+              </div>
+
+              <!-- DOCK TAB 3: Dyno Telemetry & Race Mode / Contracts -->
+              <div class="rrLobbyDockPane" data-rr-lobby-pane="dyno" ${activeLobbyDock === 'dyno' ? '' : 'hidden'}>
+                <div class="rrUnityTelemetryStrip">
+                  <div><span>TOP SPEED</span><i style="--bar-w:${spdPct}%"></i><b>${Math.round(stats.topSpeed)} KM/H</b></div>
+                  <div><span>0-100 ACCEL</span><i style="--bar-w:${accPct}%"></i><b>${Math.round(stats.acceleration)} PWR</b></div>
+                  <div><span>AERO GRIP</span><i style="--bar-w:${grpPct}%"></i><b>${Math.round(stats.grip * 100)}% GRIP</b></div>
+                  <div><span>CHASSIS HP</span><i style="--bar-w:${armPct}%"></i><b>${Math.round(stats.wearLimit)} HP</b></div>
+                </div>
+                <div class="rrLobbyModeQuestRow">
+                  <div class="rrUnityModeCard">
+                    <span class="rrUnityCardTag">RACE MODE</span>
+                    <div class="rrModePickBtnRow">
+                      <button type="button" class="rrModePickBtn ${activeRaceMode === 'circuit3d' ? 'active' : ''}" onclick="window.rrSetRaceMode?.('circuit3d')">
+                        <b>🏎️ 3D CIRCUIT</b>
+                      </button>
+                      <button type="button" class="rrModePickBtn ${activeRaceMode === 'drag' ? 'active' : ''}" onclick="window.rrSetRaceMode?.('drag')">
+                        <b>🏁 DRAG SPRINT</b>
+                      </button>
+                    </div>
+                  </div>
+                  <button type="button" class="rrUnityActionCard quests rrQuestBannerCard" onclick="window.rrSetTab?.('missions')">
+                    <img class="rrQuestBannerBldg" src="${publicAsset('assets/Buildings/365-parts-counter.png')}" alt="" loading="lazy" draggable="false">
+                    <div>
+                      <span class="rrUnityCardTag">CONTRACTS</span>
+                      <b>📋 DAILY QUESTS</b>
+                      <small>${escapeHtml(currentProgressionMission()?.label || 'Active')}</small>
+                    </div>
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
+
+          <footer class="rrUnityBottomBar">
+            <div class="rrUnityModeQuickToggle">
+              <button type="button" class="rrModeMiniPill ${activeRaceMode === 'circuit3d' ? 'active' : ''}" onclick="window.rrSetRaceMode?.('circuit3d')" title="3D Winding Circuit Track">🏎️ 3D Circuit</button>
+              <button type="button" class="rrModeMiniPill ${activeRaceMode === 'drag' ? 'active' : ''}" onclick="window.rrSetRaceMode?.('drag')" title="4-Lane Highway Drag">🏁 Drag</button>
+              <span class="rrSynergyMiniBadge" title="${escapeAttr(buffs.summary)}">⚡ ${escapeHtml(buffs.summary)}</span>
+            </div>
+            <div class="rrUnityStartBtnGroup">
+              <button type="button" class="rrUnityQuickStartBtn" onclick="window.rrStartRaceMatch?.()" title="Skip briefing and launch race immediately">
+                ⚡ INSTANT
+              </button>
+              <button type="button" class="rrUnityStartCta" onclick="window.rrOpenPrepareScreen?.()">
+                <span>PREPARE TO RACE</span>
+                <b>START ▶</b>
+              </button>
+            </div>
+          </footer>
         </div>
-        <div class="racePedalRow">
-          <button class="raceGasPedal raceBrakePedal" type="button" data-rr-control="brake" aria-label="Brake pedal">
-            <span class="raceGasHinge"></span>
-            <span class="racePedalPressure"><i data-rr-brake-bar style="height:0%"></i></span>
-            <span class="raceGasPad">
-              <small class="racePedalSub" data-rr-brake-hint>ABS · REV</small>
-              <b>BRAKE</b>
-              <em class="racePedalKey">◀ HOLD</em>
-            </span>
-          </button>
-          <div class="rrCockpitCenter">
-            <div class="rrShiftStrip">
-              <div class="rrShiftLeds" data-rr-shift-lights>
-                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+
+        <!-- ================================================================== -->
+        <!-- STEP 2: PREPARE TO RACE SCREEN (TABBED · ZERO VERTICAL SCROLL)     -->
+        <!-- ================================================================== -->
+        <div class="rrPrepareStage" data-rr-prepare-view ${raceFlowState === 'prepare' ? '' : 'hidden'}>
+          <header class="rrPrepHeader">
+            <button type="button" class="rrPrepBackBtn" onclick="window.rrReturnToLobby?.()">◀ GARAGE</button>
+            <div class="rrPrepTitleBlock">
+              <span>PRE-RACE TELEMETRY &amp; ROUTE BRIEFING</span>
+              <h3>🗺️ ${escapeHtml(stg.step || '')} ${escapeHtml(stg.name || routeObj.label)} · ${stg.targetM || routeObj.meters}M</h3>
+            </div>
+            <div class="rrPrepModeSwitch">
+              <button type="button" class="${activeRaceMode === 'circuit3d' ? 'active' : ''}" onclick="window.rrSetRaceMode?.('circuit3d')">🏎️ 3D Circuit</button>
+              <button type="button" class="${activeRaceMode === 'drag' ? 'active' : ''}" onclick="window.rrSetRaceMode?.('drag')">🏁 Drag</button>
+            </div>
+          </header>
+
+          <div class="rrSubTabNav" role="tablist" aria-label="Pre-Race Briefing Tabs">
+            <button type="button" class="rrSubTabBtn ${activePrepTab === 'map' ? 'active' : ''}" onclick="window.rrSetPrepTab?.('map')">🗺️ CIRCUIT GPS &amp; ROUTE</button>
+            <button type="button" class="rrSubTabBtn ${activePrepTab === 'grid' ? 'active' : ''}" onclick="window.rrSetPrepTab?.('grid')">🏁 STARTING GRID &amp; PIT TUNE</button>
+          </div>
+
+          <div class="rrPrepGrid">
+            <!-- PREP TAB 1: Regional Area Map with Winding Track Spline -->
+            <div class="rrPrepMapCard" data-rr-prep-pane="map" ${activePrepTab === 'map' ? '' : 'hidden'}>
+              <div class="rrPrepCardHead">
+                <b>📍 AREA CIRCUIT GPS · WINDING TRACK THROUGH REGION</b>
+                <button type="button" class="rrMiniLinkBtn" onclick="window.rrSetTab?.('routes')">Change Area Map ▶</button>
               </div>
-              <div class="rrCockpitReadout">
-                <b class="rrCockpitGear" data-rr-cockpit-gear>G1</b>
-                <span data-rr-cockpit-telemetry>0 KM/H · 100% GRIP</span>
+              <div class="rrPrepMapCanvasWrap">
+                <canvas id="rrPrepareMapCanvas" width="460" height="190"></canvas>
+              </div>
+              <div class="rrPrepRouteFacts">
+                <div><span>DISTANCE</span><b>${stg.targetM || routeObj.meters}m</b></div>
+                <div><span>DIFFICULTY</span><b>${escapeHtml(stg.level || 'Medium')}</b></div>
+                <div><span>REWARD MULT</span><b>x${(routeObj.reward || 1).toFixed(2)}</b></div>
+                <div><span>RACE MODE</span><b>${activeRaceMode === 'circuit3d' ? '3D Circuit' : '4-Lane Drag'}</b></div>
               </div>
             </div>
-            <button class="rrNitroButton" type="button" data-rr-control="boost" aria-label="Activate Nitro Boost">
-              <span class="rrNitroFill" data-rr-boost-fill style="width:45%"></span>
-              <span class="rrNitroCopy">
-                <b>⚡ NITRO BOOST</b>
-                <small data-rr-boost-pct>45% READY</small>
+
+            <!-- PREP TAB 2: Starting Grid (★ YOU vs 3 Rivals) + Quick Pit Dyno -->
+            <div class="rrPrepRightCol" data-rr-prep-pane="grid" ${activePrepTab === 'grid' ? '' : 'hidden'}>
+              <div class="rrPrepSubCard">
+                <div class="rrPrepCardHead">
+                  <b>🏁 STARTING GRID · YOUR 3D VEHICLE &amp; RIVALS</b>
+                  <button type="button" class="rrMiniLinkBtn" onclick="window.rrSetTab?.('leaderboard')">Edit Rivals ▶</button>
+                </div>
+                <div class="rrPrepGridDrivers">
+                  <div class="rrPrepDriverRow is-you">
+                    <span class="rrPrepGridPos">P1 · YOU</span>
+                    <img src="${heroIsoImg}" alt="" draggable="false">
+                    <div class="rrPrepDriverCopy">
+                      <b>★ YOU: ${escapeHtml(pName)}</b>
+                      <small>${escapeHtml(car.label)} · Lane 3</small>
+                    </div>
+                    <span class="rrShowroomPrBadge">PR ${pr}</span>
+                  </div>
+                  ${(game?.liveRivals || []).map((rv, idx) => {
+                    const rvAsset = VEHICLES[rv.carKey]?.asset || rv.carKey;
+                    const rvIso = RACER_VEHICLE_MULTIVIEW_ASSETS[rvAsset]?.iso || ASSET_PATHS[rvAsset] || rv.avatar;
+                    return `
+                    <div class="rrPrepDriverRow">
+                      <span class="rrPrepGridPos">P${idx + 2}</span>
+                      <img src="${rvIso}" alt="" draggable="false">
+                      <div class="rrPrepDriverCopy">
+                        <b>${escapeHtml(rv.name)}</b>
+                        <small>${escapeHtml(VEHICLES[rv.carKey]?.label || rv.carKey)} · Lane ${rv.laneIndex + 1}</small>
+                      </div>
+                      <span class="rrPrepRivalBadge" style="border-color:${rv.color};color:${rv.color}">${escapeHtml(rv.badge)}</span>
+                    </div>
+                  `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <div class="rrPrepSubCard">
+                <div class="rrPrepCardHead">
+                  <b>🔧 QUICK CAR SETUP · PIT DYNO</b>
+                  <button type="button" class="rrMiniLinkBtn" onclick="window.rrSetTab?.('garage')">Full Garage ▶</button>
+                </div>
+                <div class="rrPrepQuickTuneGrid">
+                  ${renderQuickTuneButtonsHtml()}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <footer class="rrPrepFooter">
+            <div class="rrPrepCarSummary">
+              <img src="${heroIsoImg}" alt="${escapeAttr(car.label)}" draggable="false">
+              <div>
+                <b>★ YOU (${escapeHtml(pName)}) · ${escapeHtml(car.label)}</b>
+                <small>Top ${Math.round(stats.topSpeed)} km/h · Fuel ${Math.round(stats.maxFuel)}L · ${activeRaceMode === 'circuit3d' ? '🏎️ 3D Circuit Track' : '🏁 4-Lane Drag Highway'}</small>
+              </div>
+            </div>
+            <button type="button" class="rrLaunchRaceCta" onclick="window.rrStartRaceMatch?.()">
+              <span>ALL SYSTEMS GO · LOCK COCKPIT</span>
+              <b>🟢 LAUNCH RACE NOW ▶</b>
+            </button>
+          </footer>
+        </div>
+
+        <!-- ================================================================== -->
+        <!-- STEP 3: ACTIVE RACE VIEWPORT (TOP & BOTTOM NAV HIDDEN + ☰ MENU)    -->
+        <!-- ================================================================== -->
+        <div class="rrActiveRaceStage" data-rr-racing-view ${raceFlowState === 'racing' ? '' : 'hidden'}>
+          <div class="roadRunnerGameFrame">
+            <div id="roadRunnerGameHost"><canvas id="roadRunnerCanvas"></canvas></div>
+            <div class="roadRunnerOverlay">
+              <button class="rrHamburgerMenuBtn" type="button" onclick="window.rrTogglePauseMenu?.(true)" aria-label="Pause and open race menu" title="Pause / Quit Menu">☰ MENU</button>
+              <div class="roadRunnerBadge" data-rr-route>${currentStage().name || currentStage().id}</div>
+              <div class="rrYouIdentityChip" title="Your Driver Identity">★ YOU: <b data-rr-you-hud>${escapeHtml(pName)}</b></div>
+              <button class="rrModeSwitchInlineBtn" type="button" onclick="window.rrToggleRaceModeInMatch?.()" title="Switch between 3D Circuit Track and 2D Drag Sprint">
+                ${activeRaceMode === 'circuit3d' ? '🏎️ 3D CIRCUIT' : '🏁 DRAG SPRINT'}
+              </button>
+              <div class="rrLiveRankBadge" data-rr-rank-pill>🏆 P4/4</div>
+              <button class="rrRestartRunButton" onclick="window.restartHillRoute?.()" aria-label="Restart run" title="Restart run">↻</button>
+            </div>
+            <div class="rrPvpStandingsStrip" data-rr-pvp-standings aria-label="Live PvP Race Standings"></div>
+            <div class="rrRouteProgressBar" aria-label="Route progress">
+              <div class="rrRouteTrack">
+                <div class="rrRouteFill" data-rr-progress-fill style="width:0%"></div>
+                <div class="rrRouteRivals" data-rr-progress-rivals></div>
+                <div class="rrRoutePlayerDot" data-rr-progress-car style="left:0%">🏎️</div>
+                <div class="rrRouteFinishFlag">🏁</div>
+              </div>
+              <div class="rrRouteMetaRow">
+                <span data-rr-progress-label>0m / 360m (0%)</span>
+                <span class="rrLootStrip">🪙 <b data-rr-run-coins>0</b> · ⚙️ <b data-rr-run-parts>0</b> · 🧰 <b data-rr-run-tools>0</b></span>
+              </div>
+            </div>
+
+            <!-- Hamburger In-Race Pause & Quit Modal (Prevents Accidental Touch Exit) -->
+            <div class="rrPauseModalBackdrop" data-rr-pause-modal hidden>
+              <div class="rrPauseModalCard" role="dialog" aria-label="Race Paused Menu">
+                <div class="rrPauseModalHead">
+                  <span>RACE PAUSED · COCKPIT LOCKED</span>
+                  <h3>☰ IN-RACE COMMAND MENU</h3>
+                  <small>Driver: <b>★ YOU (${escapeHtml(pName)})</b> · ${escapeHtml(car.label)}</small>
+                </div>
+                <div class="rrPauseModalActions">
+                  <button type="button" class="rrPauseBtn resume" onclick="window.rrTogglePauseMenu?.(false)">▶ RESUME RACE</button>
+                  <button type="button" class="rrPauseBtn mode" onclick="window.rrToggleRaceModeInMatch?.()">
+                    🔄 SWITCH MODE (NOW: ${activeRaceMode === 'circuit3d' ? '3D CIRCUIT TRACK' : 'DRAG HIGHWAY SPRINT'})
+                  </button>
+                  <button type="button" class="rrPauseBtn restart" onclick="window.rrPauseRestart?.()">↻ RESTART RACE</button>
+                  <button type="button" class="rrPauseBtn prep" onclick="window.rrOpenPrepareScreen?.()">🗺️ PREPARE / AREA TRACK BRIEFING</button>
+                  <button type="button" class="rrPauseBtn garage" onclick="window.rrQuitToTab?.('garage')">🔧 SETUP MY CAR (GARAGE DYNO)</button>
+                  <button type="button" class="rrPauseBtn quit" onclick="window.rrReturnToLobby?.()">🚪 QUIT MATCH TO MAIN MENU</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="racePedalRow">
+            <button class="raceGasPedal raceBrakePedal" type="button" data-rr-control="brake" aria-label="Brake pedal">
+              <span class="raceGasHinge"></span>
+              <span class="racePedalPressure"><i data-rr-brake-bar style="height:0%"></i></span>
+              <span class="raceGasPad">
+                <small class="racePedalSub" data-rr-brake-hint>ABS · REV</small>
+                <b>BRAKE</b>
+                <em class="racePedalKey">◀ HOLD</em>
               </span>
             </button>
-            <div class="rrWorldSynergyPill" title="Active bonuses from your 365 Auto World city & crew">
-              <span>🏙️ ${escapeHtml(car.label)}</span>
-              <b data-rr-world-buff>${escapeHtml(buffs.summary)}</b>
+            <div class="rrCockpitCenter">
+              <div class="rrShiftStrip">
+                <div class="rrShiftLeds" data-rr-shift-lights>
+                  <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                </div>
+                <div class="rrCockpitReadout">
+                  <b class="rrCockpitGear" data-rr-cockpit-gear>G1</b>
+                  <span data-rr-cockpit-telemetry>0 KM/H · L3 · 100% GRIP</span>
+                </div>
+              </div>
+              <div class="rrTacticalRow">
+                <button class="rrLaneBtn" type="button" data-rr-control="lane-up" title="Steer Lane Up (W / Up)">▲ LANE</button>
+                <button class="rrShiftActionBtn" type="button" data-rr-control="shift" data-rr-shift-btn title="Manual Upshift in Sweet-Spot (E / Shift)">⚙️ SHIFT ▲</button>
+                <button class="rrLaneBtn" type="button" data-rr-control="lane-down" title="Steer Lane Down (S / Down)">▼ LANE</button>
+              </div>
+              <button class="rrNitroButton" type="button" data-rr-control="boost" aria-label="Activate Nitro Boost">
+                <span class="rrNitroFill" data-rr-boost-fill style="width:45%"></span>
+                <span class="rrNitroCopy">
+                  <b>⚡ NITRO BOOST</b>
+                  <small data-rr-boost-pct>45% READY</small>
+                </span>
+              </button>
+              <div class="rrWorldSynergyPill" title="Active bonuses from your 365 Auto World city & crew">
+                <span>★ YOU · ${escapeHtml(car.label)}</span>
+                <b data-rr-world-buff>${escapeHtml(buffs.summary)}</b>
+              </div>
             </div>
+            <button class="raceGasPedal" type="button" data-rr-control="gas" data-guide-target="raceBoost" aria-label="Gas pedal">
+              <span class="raceGasHinge"></span>
+              <span class="racePedalPressure"><i data-rr-gas-bar style="height:0%"></i></span>
+              <span class="raceGasPad">
+                <small class="racePedalSub" data-rr-gas-hint>THROTTLE</small>
+                <b>GAS</b>
+                <em class="racePedalKey">HOLD ▶</em>
+              </span>
+            </button>
           </div>
-          <button class="raceGasPedal" type="button" data-rr-control="gas" data-guide-target="raceBoost" aria-label="Gas pedal">
-            <span class="raceGasHinge"></span>
-            <span class="racePedalPressure"><i data-rr-gas-bar style="height:0%"></i></span>
-            <span class="raceGasPad">
-              <small class="racePedalSub" data-rr-gas-hint>THROTTLE</small>
-              <b>GAS</b>
-              <em class="racePedalKey">HOLD ▶</em>
-            </span>
-          </button>
         </div>
       </section>
       <div class="roadRunnerEndPanel rrPostRunPanel" hidden data-rr-end-panel></div>
@@ -1604,9 +2231,9 @@ function updateHud() {
   }
   setText('[data-rr-gear]', game.telemetry.gearLabel || 'G1');
   setText('[data-rr-cockpit-gear]', game.telemetry.gearLabel || 'G1');
-  const gradeDeg = Math.round((-game.pitch * 180) / Math.PI);
-  const gradeStr = gradeDeg > 2 ? `▲+${gradeDeg}°` : gradeDeg < -2 ? `▼${gradeDeg}°` : 'FLAT';
-  setText('[data-rr-cockpit-telemetry]', `${kmh} KM/H · ${gradeStr} · ${Math.round((game.traction || 1) * 100)}% GRIP`);
+  const laneNum = Math.round(game.playerLane ?? PVP_PLAYER_LANE) + 1;
+  const draftTag = game.draftingRival ? `💨 DRAFT ${Math.round(game.draftCharge || 0)}%` : `LANE ${laneNum}`;
+  setText('[data-rr-cockpit-telemetry]', `${kmh} KM/H · ${draftTag} · ${Math.round((game.traction || 1) * 100)}% GRIP`);
   setText('[data-rr-distance]', `${Math.floor(game.distanceM)}m`);
   setText('[data-rr-fuel]', `${fuelPct}% · ${nextFuel}m`);
   setText('[data-rr-wear]', `${wearPct}%`);
@@ -1617,6 +2244,15 @@ function updateHud() {
   setText('[data-rr-run-coins]', `${game.coins}`);
   setText('[data-rr-run-parts]', `${game.parts}`);
   setText('[data-rr-run-tools]', `${game.tools}`);
+
+  // Shift button sweet-spot state
+  const shiftBtn = document.querySelector('[data-rr-shift-btn]');
+  const canShiftUp = (game.telemetry?.gear || 1) < 5;
+  const inSweetSpot = canShiftUp && sweep >= 0.72 && sweep <= 0.93;
+  if (shiftBtn) {
+    shiftBtn.classList.toggle('sweet-spot', inSweetSpot);
+    shiftBtn.textContent = inSweetSpot ? '🟢 SHIFT NOW! ▲' : canShiftUp ? `⚙️ SHIFT G${(game.telemetry?.gear || 1) + 1} ▲` : '⚙️ MAX GEAR';
+  }
 
   // Route progress bar & live 4-Player PvP Standings
   const routeLen = Math.max(1, game.route?.length || 2400);
@@ -1680,15 +2316,17 @@ function updateHud() {
   const brakeBar = document.querySelector('[data-rr-brake-bar]');
   if (brakeBar) brakeBar.style.height = `${input.brake ? 100 : 0}%`;
 
+  const playerLaneRound = Math.round(game.playerLanePos ?? PVP_PLAYER_LANE);
   const upcomingHazard = game.hazards?.find((h) => h.x + h.length > game.x && h.x - game.x < 340);
-  if (upcomingHazard && kmh >= DAMAGE_SPEED_KMH) {
-    setText('[data-rr-brake-hint]', '⚠️ BRAKE NOW!');
+  const inHazardLane = Boolean(upcomingHazard && (!upcomingHazard.lanes || upcomingHazard.lanes.includes(playerLaneRound)));
+  if (upcomingHazard && inHazardLane && kmh >= DAMAGE_SPEED_KMH) {
+    setText('[data-rr-brake-hint]', '⚠️ BRAKE / STEER!');
   } else if (input.brake && game.speed < -1) {
     setText('[data-rr-brake-hint]', '◀ REVERSE');
   } else {
     setText('[data-rr-brake-hint]', 'ABS · REV');
   }
-  setText('[data-rr-gas-hint]', game.boostActive ? '🔥 OVERDRIVE' : input.gas ? `PULL ${game.telemetry.gearLabel}` : 'THROTTLE');
+  setText('[data-rr-gas-hint]', game.boostActive ? '🔥 OVERDRIVE' : inSweetSpot ? '🟢 SHIFT NOW!' : input.gas ? `PULL ${game.telemetry.gearLabel}` : 'THROTTLE');
 
   // Nitro boost button state
   const boostCharge = clamp(Math.round(game.boostCharge || 0), 0, 100);
@@ -1722,7 +2360,9 @@ function updateHud() {
     boostCharge,
     boostActive: Boolean(game.boostActive),
     liveRank: game.liveRank,
-    totalRacers: game.totalRacers
+    totalRacers: game.totalRacers,
+    playerLane: Math.round(game.playerLane ?? PVP_PLAYER_LANE),
+    draftCharge: Math.round(game.draftCharge || 0)
   };
 }
 
@@ -1748,20 +2388,58 @@ function nextFuelTarget() {
   return checkpoint || pickup || null;
 }
 
+function computeVehiclePr(vehicle = selectedVehicle(), upgrades = saveData.upgrades) {
+  const u = normalizeUpgrades(upgrades);
+  const upgradeSum = Object.values(u).reduce((a, b) => a + Number(b || 1), 0) - 8;
+  const baseScore = (vehicle.speed * 135) + (vehicle.accel * 110) + (vehicle.handling * 75) + (vehicle.fuel * 45) + (vehicle.durability * 55);
+  return Math.round(baseScore + upgradeSum * 3.8);
+}
+
 function renderMissionPanel() {
   const panel = document.querySelector('[data-road-runner-missions]');
   if (!panel) return;
+  const completedCount = (saveData.completedMissions || []).length;
+  const totalProg = PROGRESSION_MISSIONS.length;
+  const driverRank = completedCount >= 8 ? 'Apex Legend' : completedCount >= 5 ? 'Pro Tour Racer' : completedCount >= 2 ? 'Street Contender' : 'Club Rookie';
   const prog = currentProgressionMission();
+  const progPct = prog && game
+    ? clamp(Math.round((prog.target ? (game.distanceM / prog.target) : prog.targetParts ? (game.parts / prog.targetParts) : prog.targetHazards ? (game.hazardsCleared / prog.targetHazards) : (game.earnedProgression ? 1 : 0.25)) * 100), 0, 100)
+    : 100;
+  const progReady = Boolean(prog && game && game.mission && game.mission.key === prog.key && (game.earnedProgression || missionRunMatches(prog)));
   const progHtml = prog
-    ? `<div class="racerHubCard"><h4>${prog.label}</h4><p>${prog.description}</p><p>Reward: ${prog.rewardCoins} coins / ${prog.rewardParts} parts</p><p>Status: ${game && game.mission && game.mission.key === prog.key && (game.earnedProgression || missionRunMatches(prog)) ? 'Ready - finish run to collect' : 'In progress'}</p></div>`
-    : `<div class="racerHubCard"><h4>All Progression Missions Complete</h4><p>You have completed every progression contract.</p></div>`;
+    ? `<div class="racerHubCard rrQuestCard ${progReady ? 'ready' : ''}">
+        <div class="rrQuestCardHead">
+          <span class="rrQuestBadge gold">CAREER CONTRACT ${completedCount + 1}/${totalProg}</span>
+          <span class="rrQuestRewardPill">🪙 +${prog.rewardCoins} · ⚙️ +${prog.rewardParts}</span>
+        </div>
+        <h4>${prog.label}</h4>
+        <p>${prog.description}</p>
+        <div class="rrQuestProgressTrack"><div class="rrQuestProgressFill" style="width:${progReady ? 100 : progPct}%"></div></div>
+        <div class="rrQuestMetaRow">
+          <span>${progReady ? '✓ Ready — Finish Run to Claim!' : `Live Run Progress: ${progPct}%`}</span>
+          <button class="btn small primary" onclick="window.rrSetTab?.('drive')">Drive Now ▶</button>
+        </div>
+      </div>`
+    : `<div class="racerHubCard rrQuestCard done"><h4>🏆 All Career Contracts Complete!</h4><p>You have conquered every progression contract in the 365 Cup.</p></div>`;
+
   const dailyCards = saveData.missions.daily.map((key) => {
     const mission = DAILY_MISSION_POOL.find((m) => m.key === key);
     if (!mission) return '';
     const done = saveData.missions.dailyDone.includes(key);
     const earned = !done && game && game.earnedDaily.has(key);
-    return `<div class="racerHubCard"><h4>${mission.label}</h4><p>${mission.description}</p><p>Reward: ${mission.rewardCoins} coins / ${mission.rewardParts} parts</p><p>Status: ${done ? 'Completed' : earned ? 'Ready - finish run to collect' : 'In progress'}</p></div>`;
+    const pct = done || earned ? 100 : (game && mission.target ? clamp(Math.round((game.distanceM / mission.target) * 100), 0, 99) : 0);
+    return `<div class="racerHubCard rrQuestCard ${done ? 'done' : earned ? 'ready' : ''}">
+      <div class="rrQuestCardHead">
+        <span class="rrQuestBadge">${done ? '✓ COMPLETED' : 'DAILY SPRINT'}</span>
+        <span class="rrQuestRewardPill">🪙 +${mission.rewardCoins}${mission.rewardParts ? ` · ⚙️ +${mission.rewardParts}` : ''}</span>
+      </div>
+      <h4>${mission.label}</h4>
+      <p>${mission.description}</p>
+      <div class="rrQuestProgressTrack"><div class="rrQuestProgressFill" style="width:${pct}%"></div></div>
+      <div class="rrQuestMetaRow"><span>${done ? 'Reward Collected' : earned ? 'Ready — Finish Run' : `${pct}% in current run`}</span></div>
+    </div>`;
   }).join('');
+
   const weeklyCards = saveData.missions.weekly.map((key) => {
     const mission = WEEKLY_MISSION_POOL.find((m) => m.key === key);
     if (!mission) return '';
@@ -1769,9 +2447,40 @@ function renderMissionPanel() {
     const base = saveData.missions.weeklyBaseline[mission.lifetimeKey] || 0;
     const current = saveData.lifetime[mission.lifetimeKey] || 0;
     const progress = Math.min(mission.target, Math.max(0, current - base));
-    return `<div class="racerHubCard"><h4>${mission.label}</h4><p>${mission.description}</p><p>Reward: ${mission.rewardCoins} coins / ${mission.rewardParts} parts</p><p>Status: ${done ? 'Completed' : `${progress} / ${mission.target}`}</p></div>`;
+    const pct = done ? 100 : clamp(Math.round((progress / Math.max(1, mission.target)) * 100), 0, 100);
+    return `<div class="racerHubCard rrQuestCard ${done ? 'done' : ''}">
+      <div class="rrQuestCardHead">
+        <span class="rrQuestBadge purple">${done ? '✓ COMPLETED' : 'WEEKLY TOUR'}</span>
+        <span class="rrQuestRewardPill">🪙 +${mission.rewardCoins}${mission.rewardParts ? ` · ⚙️ +${mission.rewardParts}` : ''}</span>
+      </div>
+      <h4>${mission.label}</h4>
+      <p>${mission.description}</p>
+      <div class="rrQuestProgressTrack"><div class="rrQuestProgressFill" style="width:${pct}%"></div></div>
+      <div class="rrQuestMetaRow"><span>${done ? 'Reward Collected' : `${formatSmall(progress)} / ${formatSmall(mission.target)} (${pct}%)`}</span></div>
+    </div>`;
   }).join('');
-  panel.innerHTML = `<h3 class="racerPageTitle">Progression</h3><div class="racerHubCards">${progHtml}</div><h3 class="racerPageTitle">Daily Missions - resets in ${formatTimeRemaining(nextDailyResetAt())}</h3><div class="racerHubCards">${dailyCards}</div><h3 class="racerPageTitle">Weekly Missions - resets in ${formatTimeRemaining(nextWeeklyResetAt())}</h3><div class="racerHubCards">${weeklyCards}</div>`;
+
+  panel.innerHTML = `
+    <div class="rrDriverLicenseBanner">
+      <div>
+        <span class="rrQuestBadge gold">DRIVER LICENSE · ${driverRank.toUpperCase()}</span>
+        <h4>Career Telemetry &amp; Race Contracts</h4>
+      </div>
+      <div class="rrDriverLicenseStats">
+        <div><b>${formatSmall(saveData.lifetime?.distance || 0)}m</b><small>Driven</small></div>
+        <div><b>${saveData.lifetime?.runs || 0}</b><small>Races</small></div>
+        <div><b>${completedCount}/${totalProg}</b><small>Contracts</small></div>
+      </div>
+    </div>
+    <div class="rrSubTabNav" role="tablist" aria-label="Contract Categories">
+      <button type="button" class="rrSubTabBtn ${activeQuestTab === 'career' ? 'active' : ''}" onclick="window.rrSetQuestTab?.('career')">🏆 CAREER CUP (${completedCount}/${totalProg})</button>
+      <button type="button" class="rrSubTabBtn ${activeQuestTab === 'daily' ? 'active' : ''}" onclick="window.rrSetQuestTab?.('daily')">⚡ DAILY (${formatTimeRemaining(nextDailyResetAt())})</button>
+      <button type="button" class="rrSubTabBtn ${activeQuestTab === 'weekly' ? 'active' : ''}" onclick="window.rrSetQuestTab?.('weekly')">🌍 WEEKLY (${formatTimeRemaining(nextWeeklyResetAt())})</button>
+    </div>
+    <div class="racerHubCards rrTabbedQuestDeck">
+      ${activeQuestTab === 'career' ? progHtml : activeQuestTab === 'daily' ? dailyCards : weeklyCards}
+    </div>
+  `;
 }
 
 function renderLeaderboardPanel() {
@@ -1782,55 +2491,76 @@ function renderLeaderboardPanel() {
   const allCandidates = leaderboardCandidates(activeRoute, stage);
   const selectedCandidates = selectedRivalCandidates(activeRoute, stage);
   const selectedIds = selectedCandidates.map((candidate) => candidate.id);
-  const filtered = allCandidates.filter((candidate) => {
+  const playerPr = computeVehiclePr();
+  const searched = allCandidates.filter((candidate) => {
     if (!query) return true;
     return `${candidate.name} ${candidate.group} ${candidate.badge}`.toLowerCase().includes(query);
   });
+  let tabFiltered = searched;
+  if (!query) {
+    if (activeRivalTab === 'picked') {
+      tabFiltered = searched.filter((c) => selectedIds.includes(c.id));
+      if (!tabFiltered.length) tabFiltered = searched.slice(0, 4);
+    } else if (activeRivalTab === 'friends') {
+      tabFiltered = searched.filter((c) => /friend|club|local/i.test(`${c.id} ${c.group}`)).slice(0, 4);
+    } else if (activeRivalTab === 'pro') {
+      tabFiltered = searched.filter((c) => !/friend|club|local/i.test(`${c.id} ${c.group}`)).slice(0, 4);
+    } else {
+      tabFiltered = searched.slice(-4);
+    }
+  } else {
+    tabFiltered = searched.slice(0, 4);
+  }
   const selectedHtml = selectedCandidates.length
-    ? selectedCandidates.map((candidate) => `<span class="rrSelectedRivalChip"><b>${escapeHtml(candidate.name)}</b><small>${formatRaceTime(candidate.bestTimeMs)}</small></span>`).join('')
-    : '<span class="rrSelectedRivalChip empty"><b>Solo</b><small>Pick up to 3 users</small></span>';
+    ? selectedCandidates.map((candidate) => `<span class="rrSelectedRivalChip"><b>${escapeHtml(candidate.name)}</b><small>${formatRaceTime(candidate.bestTimeMs)} · +15C</small></span>`).join('')
+    : '<span class="rrSelectedRivalChip empty"><b>Solo Time Trial</b><small>Pick up to 3 PvP rivals for +45C Win Bounty</small></span>';
 
   panel.innerHTML = `
     <div class="rrLeaderboardPanel">
       <div class="rrLeaderboardHeader">
         <div>
-          <h3 class="racerPageTitle">Leaderboard</h3>
-          <p>Search users, friends, or best players. Pick up to ${MAX_SELECTED_RIVALS} rivals for this route.</p>
+          <h3 class="racerPageTitle">4-Lane PvP Rivals &amp; Matchmaking (PR ${playerPr})</h3>
         </div>
-        <span class="pill">${selectedCandidates.length}/${MAX_SELECTED_RIVALS} selected</span>
+        <div class="rrLeaderboardTools">
+          <button class="btn small primary" onclick="window.setHillGhosts?.('ghost4')">⚔️ Full 3-Rival Grid</button>
+          <button class="btn small ${selectedCandidates.length ? 'ghost' : 'gold'}" onclick="window.rrClearRivals?.()" ${selectedCandidates.length ? '' : 'disabled'}>⏱️ Solo</button>
+          <button class="btn small gold" onclick="window.rrSetTab?.('drive')">🏁 Race ▶</button>
+        </div>
       </div>
-      <label class="rrLeaderboardSearch">
-        <span>Search Users</span>
-        <input type="search" value="${escapeAttr(leaderboardSearch)}" placeholder="Search friends or best players" oninput="window.rrSearchLeaderboard?.(this.value)">
-      </label>
       <div class="rrSelectedRivals">${selectedHtml}</div>
-      <div class="rrLeaderboardTools">
-        <button class="btn small ${selectedCandidates.length ? 'ghost' : 'primary'}" onclick="window.rrClearRivals?.()" ${selectedCandidates.length ? '' : 'disabled'}>Clear</button>
-        <button class="btn small primary" onclick="window.rrSetTab?.('drive')">Back to Drive</button>
+      <div class="rrSubTabNav" role="tablist" aria-label="Rival Tiers">
+        <button type="button" class="rrSubTabBtn ${activeRivalTab === 'picked' ? 'active' : ''}" onclick="window.rrSetRivalTab?.('picked')">★ ACTIVE GRID (${selectedCandidates.length}/3)</button>
+        <button type="button" class="rrSubTabBtn ${activeRivalTab === 'friends' ? 'active' : ''}" onclick="window.rrSetRivalTab?.('friends')">👥 CLUB RIVALS</button>
+        <button type="button" class="rrSubTabBtn ${activeRivalTab === 'pro' ? 'active' : ''}" onclick="window.rrSetRivalTab?.('pro')">🏆 PRO CIRCUIT</button>
+        <button type="button" class="rrSubTabBtn ${activeRivalTab === 'legends' ? 'active' : ''}" onclick="window.rrSetRivalTab?.('legends')">🔥 APEX LEGENDS</button>
       </div>
       <div class="rrLeaderboardList">
-        ${filtered.map((candidate, index) => renderLeaderboardCandidate(candidate, index, selectedIds)).join('')}
+        ${tabFiltered.slice(0, 4).map((candidate, index) => renderLeaderboardCandidate(candidate, index, selectedIds, playerPr)).join('')}
       </div>
     </div>
   `;
 }
 
-function renderLeaderboardCandidate(candidate, index, selectedIds) {
+function renderLeaderboardCandidate(candidate, index, selectedIds, playerPr = 430) {
   const selected = selectedIds.includes(candidate.id);
   const atLimit = !selected && selectedIds.length >= MAX_SELECTED_RIVALS;
   const vehicle = VEHICLES[candidate.carKey]?.label || candidate.carKey;
-  const carImg = ASSET_PATHS[candidate.carKey] || ASSET_PATHS.greenCompact;
+  const assetKey = VEHICLES[candidate.carKey]?.asset || candidate.carKey;
+  const carImg = RACER_VEHICLE_MULTIVIEW_ASSETS[assetKey]?.iso || ASSET_PATHS[assetKey] || ASSET_PATHS.greenCompact;
   const rank = index + 1;
+  const rivalPr = candidate.pr || 430;
+  const diff = playerPr - rivalPr;
+  const matchupTag = diff >= 15 ? '🟢 Favored' : diff <= -15 ? '🔥 High Bounty' : '⚖️ Even Match';
   return `
     <article class="rrLeaderboardRow ${selected ? 'selected' : ''}">
       <div class="rrLeaderboardRank">#${rank}</div>
-      <img class="rrLeaderboardAvatar" src="${candidate.avatar || PLAYER_AVATAR}" alt="" draggable="false">
+      <img class="rrLeaderboardAvatar" src="${carImg}" alt="" draggable="false">
       <div class="rrLeaderboardCopy">
-        <div class="rrLeaderboardName"><b>${escapeHtml(candidate.name)}</b><span>${escapeHtml(candidate.group)}</span></div>
-        <small><img class="rrLeaderboardCarMini" src="${carImg}" alt="" draggable="false"> ${escapeHtml(vehicle)} · ${escapeHtml(candidate.badge)}</small>
+        <div class="rrLeaderboardName"><b>${escapeHtml(candidate.name)}</b><span>${escapeHtml(candidate.group)} · ${matchupTag}</span></div>
+        <small>${escapeHtml(vehicle)} · ${escapeHtml(candidate.badge)}</small>
       </div>
-      <div class="rrLeaderboardTime"><b>${formatRaceTime(candidate.bestTimeMs)}</b><span>${escapeHtml(candidate.badge)}</span></div>
-      <button class="btn small ${selected ? 'gold' : atLimit ? 'ghost' : 'primary'}" onclick="window.rrToggleRival?.('${candidate.id}')" ${atLimit ? 'disabled' : ''}>${selected ? 'Picked' : atLimit ? 'Max 3' : 'Race VS'}</button>
+      <div class="rrLeaderboardTime"><b>${formatRaceTime(candidate.bestTimeMs)}</b><span>🪙 +15C Bounty</span></div>
+      <button class="btn small ${selected ? 'gold' : atLimit ? 'ghost' : 'primary'}" onclick="window.rrToggleRival?.('${candidate.id}')" ${atLimit ? 'disabled' : ''}>${selected ? '✓ Picked' : atLimit ? 'Max 3' : 'Race VS'}</button>
     </article>
   `;
 }
@@ -1838,9 +2568,38 @@ function renderLeaderboardCandidate(candidate, index, selectedIds) {
 function renderVehiclePanel() {
   const panel = document.querySelector('[data-road-runner-vehicles]');
   if (!panel) return;
-  const filterBar = VEHICLE_FILTERS.map((key) => `<button class="btn ${activeVehicleFilter === key ? 'primary' : 'ghost'}" onclick="window.rrSetVehicleFilter?.('${key}')">${key === 'all' ? 'All' : key.charAt(0).toUpperCase() + key.slice(1)}</button>`).join('');
-  const cards = Object.entries(VEHICLES).filter(([, item]) => activeVehicleFilter === 'all' || item.cls === activeVehicleFilter).map(([key, item]) => vehicleCard(key, item)).join('');
-  panel.innerHTML = `<h3 class="racerPageTitle">Vehicles</h3><div class="roadRunnerModeGrid">${filterBar}</div><div class="roadRunnerVehicleGrid">${cards}</div>`;
+  const filterBar = VEHICLE_FILTERS.map((key) => `<button class="btn ${activeVehicleFilter === key ? 'primary' : 'ghost'}" onclick="window.rrSetVehicleFilter?.('${key}')">${key === 'all' ? 'All (24)' : key.charAt(0).toUpperCase() + key.slice(1)}</button>`).join('');
+  const viewModes = [
+    ['iso', '📐 3/4'],
+    ['side', '🏎️ Side'],
+    ['front', '🚘 Front'],
+    ['rear', '🚨 Rear'],
+    ['top', '🛰️ Top'],
+    ['wheel', '🛞 Wheel']
+  ];
+  const viewBar = viewModes.map(([vKey, vLabel]) => `<button type="button" class="btn small ${activeShowroomView === vKey ? 'gold' : 'ghost'}" onclick="window.rrSetShowroomView?.('${vKey}')">${vLabel}</button>`).join('');
+  const filteredEntries = Object.entries(VEHICLES).filter(([, item]) => activeVehicleFilter === 'all' || item.cls === activeVehicleFilter);
+  const pageSize = 4;
+  const totalPages = Math.max(1, Math.ceil(filteredEntries.length / pageSize));
+  activeDealershipPage = clamp(activeDealershipPage, 0, totalPages - 1);
+  const pageSlice = filteredEntries.slice(activeDealershipPage * pageSize, (activeDealershipPage + 1) * pageSize);
+  const cards = pageSlice.map(([key, item]) => vehicleCard(key, item)).join('');
+  const pagerHtml = totalPages > 1 ? `
+    <div class="rrPagerStrip">
+      <button type="button" class="rrPagerBtn" onclick="window.rrStepDealershipPage?.(-1)">◀ PREV</button>
+      <span class="rrPagerIndicator">BAY ${activeDealershipPage + 1} / ${totalPages}</span>
+      <button type="button" class="rrPagerBtn" onclick="window.rrStepDealershipPage?.(1)">NEXT ▶</button>
+    </div>
+  ` : '';
+  panel.innerHTML = `
+    <div class="rrDealershipHeaderRow">
+      <h3 class="racerPageTitle">365 Dealership (${saveData.unlockedVehicles.length}/${Object.keys(VEHICLES).length} Owned)</h3>
+      <div class="rrDealershipAngleBar" role="group" aria-label="Showroom Inspection Angle">${viewBar}</div>
+      ${pagerHtml}
+    </div>
+    <div class="roadRunnerModeGrid">${filterBar}</div>
+    <div class="roadRunnerVehicleGrid">${cards}</div>
+  `;
 }
 
 function vehicleCard(key, item) {
@@ -1848,8 +2607,29 @@ function vehicleCard(key, item) {
   const selected = saveData.selectedVehicle === key;
   const canUnlock = saveData.coins >= item.unlock.coins && saveData.parts >= item.unlock.parts;
   const action = unlocked ? `window.selectRoadRunnerVehicle?.('${key}')` : `window.unlockRoadRunnerVehicle?.('${key}')`;
-  const img = ASSET_PATHS[item.asset];
-  return `<div class="roadRunnerVehicleCard ${selected ? 'selected' : ''}"><div class="vehicleThumb">${img ? `<img class="racerVehicleSprite" src="${img}" alt="${item.label}" loading="lazy" draggable="false">` : ''}</div><h4>${item.label}</h4><p>${item.description}</p><div class="vehicleStats">SPD ${item.speed.toFixed(2)} • FUEL ${item.fuel.toFixed(2)} • DUR ${item.durability.toFixed(2)}</div><button class="btn ${selected ? 'gold' : unlocked || canUnlock ? 'primary' : 'ghost'}" ${selected || (!unlocked && !canUnlock) ? 'disabled' : ''} onclick="${action}">${selected ? 'Selected' : unlocked ? 'Select' : canUnlock ? `Unlock ${formatSmall(item.unlock.coins)}C / ${item.unlock.parts}P` : `Locked ${formatSmall(item.unlock.coins)}C / ${item.unlock.parts}P`}</button></div>`;
+  const mv = RACER_VEHICLE_MULTIVIEW_ASSETS[item.asset];
+  const heroImg = mv?.[activeShowroomView] || mv?.iso || ASSET_PATHS[item.asset];
+  const spec3d = getTrueVehicleSpec(key);
+  const pr = computeVehiclePr(item);
+  const spdPct = clamp(Math.round((item.speed / 1.48) * 100), 25, 100);
+  const accPct = clamp(Math.round((item.accel / 1.42) * 100), 25, 100);
+  const hndPct = clamp(Math.round((item.handling / 1.42) * 100), 25, 100);
+  const durPct = clamp(Math.round((item.durability / 1.55) * 100), 25, 100);
+  return `<div class="roadRunnerVehicleCard ${selected ? 'selected' : ''}" data-view-mode="${activeShowroomView}">
+    <div class="rrShowroomCardTop">
+      <span class="rrShowroomClassBadge">${item.cls.toUpperCase()} · ${escapeHtml(spec3d.modelCode)}</span>
+      <span class="rrShowroomPrBadge">PR ${pr}</span>
+    </div>
+    <div class="vehicleThumb">${heroImg ? `<img class="racerVehicleSprite view-${activeShowroomView}" src="${heroImg}" alt="${escapeAttr(item.label)}" loading="lazy" draggable="false">` : ''}</div>
+    <h4>${item.label}</h4>
+    <div class="rrShowroomBars">
+      <div><span>SPD</span><i style="--bar-w:${spdPct}%"></i><b>${Math.round(item.speed * 165)}</b></div>
+      <div><span>ACC</span><i style="--bar-w:${accPct}%"></i><b>${item.accel.toFixed(2)}x</b></div>
+      <div><span>GRP</span><i style="--bar-w:${hndPct}%"></i><b>${item.handling.toFixed(2)}x</b></div>
+      <div><span>DUR</span><i style="--bar-w:${durPct}%"></i><b>${item.durability.toFixed(2)}x</b></div>
+    </div>
+    <button class="btn ${selected ? 'gold' : unlocked || canUnlock ? 'primary' : 'ghost'}" ${selected || (!unlocked && !canUnlock) ? 'disabled' : ''} onclick="${action}">${selected ? '✓ Active Car' : unlocked ? 'Select Car' : canUnlock ? `Unlock ${formatSmall(item.unlock.coins)}C · ${item.unlock.parts}P` : `Locked (${formatSmall(item.unlock.coins)}C · ${item.unlock.parts}P)`}</button>
+  </div>`;
 }
 
 let mapLayer = 'countries';
@@ -2397,31 +3177,83 @@ function philippinesCleared() {
 function renderCountryLadder() {
   const cleared = philippinesCleared();
   const nextId = COUNTRIES[1]?.id;
-  const groups = COUNTRY_CONTINENTS.map((continent) => {
-    const list = COUNTRIES.filter((country) => country.continent === continent);
-    const cards = list.map((country) => {
-      const open = country.id === 'PH';
-      const next = !open && cleared && country.id === nextId;
-      const status = open ? 'Open' : next ? 'Next map' : 'Locked';
-      return `<button type="button" class="worldCountry ${open ? 'open' : ''}" onclick="window.openCountryMap?.('${country.id}')"><b>${country.name}</b><small>${country.region} · ${status}</small></button>`;
-    }).join('');
-    return `<section class="worldContinent"><h3>${continent}</h3><div class="worldCountryGrid">${cards}</div></section>`;
+  if (!COUNTRY_CONTINENTS.includes(activeContinent)) {
+    activeContinent = COUNTRY_CONTINENTS[0] || 'Asia';
+  }
+  const continentTabs = COUNTRY_CONTINENTS.map((cont) => `
+    <button type="button" class="rrSubTabBtn ${activeContinent === cont ? 'active' : ''}" onclick="window.rrSetContinent?.('${cont}')">${cont}</button>
+  `).join('');
+  const list = COUNTRIES.filter((country) => country.continent === activeContinent);
+  const pageSize = 4;
+  const totalPages = Math.max(1, Math.ceil(list.length / pageSize));
+  activeContinentPage = clamp(activeContinentPage, 0, totalPages - 1);
+  const pageItems = list.slice(activeContinentPage * pageSize, (activeContinentPage + 1) * pageSize);
+  const cards = pageItems.map((country) => {
+    const open = country.id === 'PH';
+    const next = !open && cleared && country.id === nextId;
+    const status = open ? '✓ Open' : next ? 'Next Map' : 'Locked';
+    const cardImg = publicAsset(`assets/race/routes-world/${country.id.toLowerCase()}.png`);
+    return `<button type="button" class="worldCountry ${open ? 'open' : ''}" onclick="window.openCountryMap?.('${country.id}')"><img class="worldCountryArt" src="${cardImg}" alt="${escapeAttr(country.name)}" loading="lazy" draggable="false"><div class="worldCountryCopy"><b>${country.name}</b><small>${country.region} · ${status}</small></div></button>`;
   }).join('');
-  return `<div class="worldLadder"><p class="worldLadderNote" data-world-note>${COUNTRIES.length} countries. The Philippines is map 1. Each later country is the next map.</p>${groups}</div>`;
+  const pagerHtml = totalPages > 1 ? `
+    <div class="rrPagerStrip">
+      <button type="button" class="rrPagerBtn" onclick="window.rrStepContinentPage?.(-1)">◀</button>
+      <span class="rrPagerIndicator">${activeContinent} ${activeContinentPage + 1}/${totalPages}</span>
+      <button type="button" class="rrPagerBtn" onclick="window.rrStepContinentPage?.(1)">▶</button>
+    </div>
+  ` : '';
+  return `<div class="worldLadder">
+    <div class="rrSubTabNav" role="tablist" aria-label="World Tour Continents">${continentTabs}</div>
+    <div class="worldLadderTopMeta">
+      <p class="worldLadderNote" data-world-note>${activeContinent} Tour (${list.length} Routes) · Philippines is Map 1.</p>
+      ${pagerHtml}
+    </div>
+    <div class="worldCountryGrid">${cards}</div>
+  </div>`;
 }
 
 function renderRoutesPanel() {
   const panel = document.querySelector('[data-road-runner-routes]');
   if (!panel) return;
+  const stg = currentStage();
+  const routeObj = ROUTES[activeRoute] || ROUTES.track;
   const onCountries = mapLayer === 'countries';
-  const switcher = `<div class="mapSwitch"><button type="button" class="${onCountries ? 'active' : ''}" onclick="window.rrMapLayer?.('countries')">Countries</button><button type="button" class="${onCountries ? '' : 'active'}" onclick="window.rrMapLayer?.('cities')">Philippines</button></div>`;
+  const trackBanner = `
+    <div class="rrMapCircuitBanner">
+      <div class="rrMapCircuitCanvasBox">
+        <canvas id="rrRoutesTrackPreviewCanvas" width="260" height="96"></canvas>
+      </div>
+      <div class="rrMapCircuitInfo">
+        <span class="rrUnityCardTag">ACTIVE CIRCUIT · ${stg.targetM || routeObj.meters}M · ${escapeHtml(stg.level || 'Medium')}</span>
+        <h4>🗺️ ${escapeHtml(stg.step || '')} ${escapeHtml(stg.name || routeObj.label)}</h4>
+        <div class="rrMapCircuitActions">
+          <button type="button" class="btn small primary" onclick="window.rrOpenPrepareScreen?.()">🏁 Prepare &amp; Race ▶</button>
+          <button type="button" class="btn small ghost" onclick="window.rrSetRaceMode?.('${activeRaceMode === 'circuit3d' ? 'drag' : 'circuit3d'}')">${activeRaceMode === 'circuit3d' ? '🏎️ 3D Circuit' : '🏁 Drag Sprint'}</button>
+        </div>
+      </div>
+    </div>
+  `;
+  const switcher = `<div class="mapSwitch"><button type="button" class="${onCountries ? 'active' : ''}" onclick="window.rrMapLayer?.('countries')">🌏 World Tour</button><button type="button" class="${mapLayer === 'cities' ? 'active' : ''}" onclick="window.rrMapLayer?.('cities')">🇵🇭 Philippines</button><button type="button" class="${mapLayer === 'manila' ? 'active' : ''}" onclick="window.rrMapLayer?.('manila')">🏙️ Manila Grid</button></div>`;
   let body = renderCountryLadder();
   if (mapLayer === 'cities') body = renderPhilippinesMap();
   if (mapLayer === 'manila') body = renderManilaMap();
   if (mapLayer === 'city') body = renderCityMissions(selectedCityId);
-  panel.innerHTML = `${switcher}${body}`;
+  panel.innerHTML = `${trackBanner}${switcher}${body}`;
   bindMapZoom(panel);
   setText('[data-rr-route]', game?.route?.label || currentStage().name || currentStage().id);
+  requestAnimationFrame(() => {
+    const c = document.querySelector('#rrRoutesTrackPreviewCanvas');
+    if (c) {
+      drawAreaTrackMapCanvas(c, {
+        routeKey: activeRoute,
+        routeLabel: `${stg.step || ''} ${stg.name || routeObj.label}`.trim(),
+        stageName: stg.landmark || stg.name || 'Metro Circuit',
+        playerProgress: 0.15,
+        standings: getPvpStandings(),
+        compact: true
+      });
+    }
+  });
 }
 
 window.rrMapLayer = (layer) => {
@@ -2739,7 +3571,46 @@ function routeCard(key, route) {
 function renderGaragePanel() {
   const panel = document.querySelector('[data-road-runner-garage]');
   if (!panel) return;
-  panel.innerHTML = `<h3 class="racerPageTitle">Garage Upgrades</h3><div class="roadRunnerWalletRow"><div class="roadRunnerWalletPill">Coins: ${formatSmall(saveData.coins)}</div><div class="roadRunnerWalletPill">Parts: ${formatSmall(saveData.parts)}</div><div class="roadRunnerWalletPill">Tools: ${formatSmall(saveData.tools || 0)}</div></div><div class="roadRunnerGarageGrid">${Object.entries(UPGRADES).map(([key, item]) => upgradeCard(key, item)).join('')}</div>`;
+  const car = selectedVehicle();
+  const stats = vehicleStats();
+  const pr = computeVehiclePr(car, true);
+  const summary = raceUpgradeSummary();
+  const mv = RACER_VEHICLE_MULTIVIEW_ASSETS[car.asset];
+  const src = mv?.iso || ASSET_PATHS[car.asset] || MAP_CAR;
+  const shopBldg = publicAsset('assets/Buildings/365-service-2bay.png');
+  const powertrainKeys = ['engine', 'transmission', 'tires', 'fuelTank'];
+  const chassisKeys = ['suspension', 'durability', 'brakes', 'repairKit'];
+  const visibleKeys = activeTuneTab === 'chassis' ? chassisKeys : powertrainKeys;
+  const cardsHtml = visibleKeys
+    .filter((k) => Boolean(UPGRADES[k]))
+    .map((key) => upgradeCard(key, UPGRADES[key]))
+    .join('');
+
+  panel.innerHTML = `
+    <div class="rrDynoHeader">
+      <div class="rrDynoCarPreview">
+        <img class="rrDynoBldgArt" src="${shopBldg}" alt="365 2-Bay Service" loading="lazy" draggable="false">
+        <img class="rrDynoHeroCarArt" src="${src}" alt="${escapeAttr(car.label)}" draggable="false">
+        <span class="rrShowroomClassBadge">${escapeHtml(car.cls)}-CLASS</span>
+      </div>
+      <div class="rrDynoStats">
+        <div class="rrDynoTitleRow">
+          <b>${escapeHtml(car.label)}</b>
+          <span class="rrShowroomPrBadge">⚡ PR ${pr}</span>
+        </div>
+        <div class="rrDynoTelemetryGrid">
+          <div><b>${Math.round(stats.topSpeed)}</b><span>Top km/h</span></div>
+          <div><b>${Math.round(stats.acceleration)}</b><span>Launch</span></div>
+          <div><b>${Math.round(stats.maxFuel)}L</b><span>Fuel Cap</span></div>
+          <div><b>${summary.pct}%</b><span>Mastery</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="rrSubTabNav" role="tablist" aria-label="Dyno Engineering Systems">
+      <button type="button" class="rrSubTabBtn ${activeTuneTab === 'powertrain' ? 'active' : ''}" onclick="window.rrSetTuneTab?.('powertrain')">🔥 POWERTRAIN &amp; TIRES (4)</button>
+      <button type="button" class="rrSubTabBtn ${activeTuneTab === 'chassis' ? 'active' : ''}" onclick="window.rrSetTuneTab?.('chassis')">🛡️ CHASSIS &amp; PIT CREW (4)</button>
+    </div>
+    <div class="roadRunnerGarageGrid">${cardsHtml}</div>`;
 }
 
 function upgradeCard(key, item) {
@@ -2747,63 +3618,240 @@ function upgradeCard(key, item) {
   const maxed = level >= item.max;
   const cost = upgradeCost(key, level);
   const canBuy = !maxed && saveData.coins >= cost.coins && saveData.parts >= cost.parts;
-  return `<div class="roadRunnerUpgradeCard"><h4>${item.label} Lv.${level}</h4><p>${item.description}</p><div class="roadRunnerUpgradeMeta"><span>${maxed ? 'Max' : `Next Lv.${level + 1}`}</span><span>${maxed ? 'MAX' : `${formatSmall(cost.coins)} coins - ${cost.parts} parts`}</span></div><button class="btn ${canBuy ? 'primary' : 'ghost'}" ${canBuy ? '' : 'disabled'} onclick="window.buyRoadRunnerUpgrade?.('${key}')">${maxed ? 'Maxed' : 'Upgrade'}</button></div>`;
+  const pct = Math.round((level / Math.max(1, item.max)) * 100);
+  const starsFilled = Math.min(5, Math.ceil((level / Math.max(1, item.max)) * 5));
+  const starsHtml = [1, 2, 3, 4, 5].map((i) => `<i class="${i <= starsFilled ? 'on' : ''}">★</i>`).join('');
+  const icons = {
+    engine: '🔥',
+    tires: '🛞',
+    fuelTank: '⛽',
+    suspension: '🔩',
+    durability: '🛡️',
+    transmission: '⚙️',
+    brakes: '🛑',
+    repairKit: '🧰'
+  };
+  const bayBuildings = {
+    engine: 'assets/Buildings/365-service-2bay.png',
+    tires: 'assets/Buildings/365-tire-repair.png',
+    fuelTank: 'assets/Buildings/365-fuel-station.png',
+    suspension: 'assets/Buildings/365-lift-garage.png',
+    durability: 'assets/Buildings/365-salvage-crusher.png',
+    transmission: 'assets/Buildings/365-ac-tuning-shop.png',
+    brakes: 'assets/Buildings/365-auto-repair.png',
+    repairKit: 'assets/Buildings/365-parts-counter.png'
+  };
+  const deltas = {
+    engine: '+2.7 Accel · +2.1 km/h',
+    tires: '+6.4 km/h · +2.6% Grip',
+    fuelTank: '+25L Cap · -3% Burn',
+    suspension: '+1.8 Handling · Smooth Ride',
+    durability: '+13 Max Armor · -11% Wear',
+    transmission: '+7.5% Hill Pull · Faster Shift',
+    brakes: '+6.0 Brake Force · Clean Stop',
+    repairKit: '+2.2 Repair Power per Tool'
+  };
+  const bayImg = publicAsset(bayBuildings[key] || 'assets/Buildings/365-service-2bay.png');
+  return `
+    <div class="roadRunnerUpgradeCard ${maxed ? 'is-maxed' : canBuy ? 'can-buy' : ''}">
+      <div class="rrUpgradeHead">
+        <img class="rrUpgradeBayThumb" src="${bayImg}" alt="${escapeAttr(item.label)}" loading="lazy" draggable="false">
+        <div class="rrUpgradeTitleBlock">
+          <h4>${icons[key] || '🔧'} ${item.label} <span class="rrUpgradeLv">Lv.${level}/${item.max}</span></h4>
+          <div class="rrUpgradeStars">${starsHtml}</div>
+        </div>
+      </div>
+      <div class="rrUpgradeDeltaPill">${maxed ? '★ MAXIMUM DYNO SPEC' : `▲ ${deltas[key] || '+Stat Boost'}`}</div>
+      <div class="rrQuestBar"><i style="width:${pct}%"></i></div>
+      <div class="roadRunnerUpgradeMeta">
+        <span>${maxed ? 'Maxed Out' : `Lv.${level} → Lv.${level + 1}`}</span>
+        <span>${maxed ? 'MAX' : `🪙 ${formatSmall(cost.coins)} · ⚙️ ${cost.parts}`}</span>
+      </div>
+      <button class="btn ${canBuy ? 'primary' : maxed ? 'gold' : 'ghost'}" ${canBuy ? '' : 'disabled'} onclick="window.buyRoadRunnerUpgrade?.('${key}')">${maxed ? '★ Maxed' : canBuy ? 'Upgrade Now' : 'Need Resources'}</button>
+    </div>`;
 }
+
+function renderPodiumTelemetryCanvas(standings) {
+  const trackCanvas = document.querySelector('#rrPodiumTrackCanvas');
+  if (trackCanvas && game) {
+    const routeLen = Math.max(1, game.route?.length || 2400);
+    drawAreaTrackMapCanvas(trackCanvas, {
+      routeKey: game.routeKey || activeRoute,
+      routeLabel: game.route?.label || '365 Circuit',
+      stageName: game.stageCode || 'Manila',
+      playerProgress: clamp(game.distancePx / routeLen, 0.05, 1),
+      standings: (standings || getPvpStandings()).map((r) => ({
+        ...r,
+        progressRatio: clamp((r.x - 80) / routeLen, 0.02, 1)
+      })),
+      compact: true
+    });
+  }
+}
+
+window.rrSetPodiumTab = (tabKey = 'summary') => {
+  activePodiumTab = ['summary', 'standings', 'telemetry'].includes(tabKey) ? tabKey : 'summary';
+  document.querySelectorAll('[data-rr-podium-tab]').forEach((btn) => {
+    btn.classList.toggle('is-active', btn.getAttribute('data-rr-podium-tab') === activePodiumTab);
+  });
+  document.querySelectorAll('[data-rr-podium-pane]').forEach((pane) => {
+    pane.hidden = pane.getAttribute('data-rr-podium-pane') !== activePodiumTab;
+  });
+  if (activePodiumTab === 'telemetry') {
+    requestAnimationFrame(() => renderPodiumTelemetryCanvas());
+  }
+};
 
 function showPostRunPanel(completed, reason, bonus, missionRewards) {
   const panel = document.querySelector('[data-rr-end-panel]');
   if (!panel || !game) return;
   input.gas = false;
   input.brake = false;
+  racePaused = false;
+  activePodiumTab = 'summary';
   stopEngineSound();
   stopTireScreech();
+  document.documentElement.classList.remove('rrActiveMatchLock');
+
   const wearPct = Math.floor(Math.min(100, game.wear / game.stats.wearLimit * 100));
   const standings = getPvpStandings();
   const playerRank = standings.find((r) => r.isPlayer)?.rank || 1;
   const stars = completed && playerRank === 1 ? 3 : completed && playerRank <= 2 ? 2 : completed || wearPct < 75 ? 2 : 1;
-  const ord = playerRank === 1 ? '1st Place Victory!' : playerRank === 2 ? '2nd Place Podium!' : playerRank === 3 ? '3rd Place Podium!' : '4th Place Finish';
-  const title = completed ? ord : reason === 'wear' ? 'Vehicle Worn Out' : 'Out of Fuel';
+  const ord = playerRank === 1 ? '🏆 1ST PLACE VICTORY!' : playerRank === 2 ? '🥈 2ND PLACE PODIUM!' : playerRank === 3 ? '🥉 3RD PLACE PODIUM!' : '🏁 4TH PLACE FINISH';
+  const title = completed ? ord : reason === 'wear' ? '⚠️ CHASSIS WORN OUT' : '⛽ OUT OF FUEL';
   const car = selectedVehicle();
-  const src = ASSET_PATHS[car.asset] || MAP_CAR;
-  const starHtml = [1, 2, 3].map((n) => `<div><b>${n <= stars ? '★' : '☆'}</b><small>Level ${n}</small></div>`).join('');
-  const medals = ['🥇 1st', '🥈 2nd', '🥉 3rd', '4th'];
-  const standingsRows = standings.map((racer, idx) => `
+  const spec3d = getTrueVehicleSpec(saveData.selectedVehicle);
+  const pr = computeVehiclePr(car);
+  const pName = currentPlayerName();
+  const mv = RACER_VEHICLE_MULTIVIEW_ASSETS[car.asset];
+  const src = mv?.iso || ASSET_PATHS[car.asset] || MAP_CAR;
+  const starHtml = [1, 2, 3].map((n) => `<div class="rrPodiumStarItem ${n <= stars ? 'earned' : ''}"><b>${n <= stars ? '★' : '☆'}</b><small>Star ${n}</small></div>`).join('');
+  const medals = ['🥇 1ST', '🥈 2ND', '🥉 3RD', '4TH'];
+  const standingsRows = standings.map((racer, idx) => {
+    const rAsset = VEHICLES[racer.carKey]?.asset || racer.carKey;
+    const rIso = RACER_VEHICLE_MULTIVIEW_ASSETS[rAsset]?.iso || ASSET_PATHS[rAsset] || racer.avatar;
+    return `
     <div class="podiumPvpRow ${racer.isPlayer ? 'is-player' : ''}">
-      <span class="podiumPvpRank">${medals[idx] || `${idx + 1}th`}</span>
-      <img class="podiumPvpAvatar" src="${racer.avatar}" alt="" draggable="false">
-      <b class="podiumPvpName">${escapeHtml(racer.name)}</b>
-      <small class="podiumPvpCar">${escapeHtml(racer.carLabel)}</small>
-      <span class="podiumPvpDist">${Math.floor(racer.distanceM)}m</span>
+      <span class="podiumPvpRank">${medals[idx] || `${idx + 1}TH`}</span>
+      <img class="podiumPvpAvatar" src="${rIso}" alt="" draggable="false">
+      <div class="podiumPvpDriverCol">
+        <b class="podiumPvpName">${escapeHtml(racer.name)}</b>
+        <small class="podiumPvpCar">${escapeHtml(racer.carLabel)} · ${racer.gearLabel || 'G5'}</small>
+      </div>
+      <span class="podiumPvpDist">${Math.floor(racer.distanceM)}m · ${escapeHtml(racer.gapLabel)}</span>
     </div>
-  `).join('');
-  panel.innerHTML = `<div class="podium">
+  `;
+  }).join('');
+  const skillPills = [
+    game.perfectShifts ? `⚡ ${game.perfectShifts} Perfect Shifts` : '',
+    game.laneDodges ? `🛞 ${game.laneDodges} Lane Dodges` : '',
+    game.slingshots ? `🚀 ${game.slingshots} Slingshots` : '',
+    game.cleanBrakes ? `✨ ${game.cleanBrakes} Clean Brakes` : ''
+  ].filter(Boolean).map((txt) => `<span class="rrPodiumSkillBadge">${txt}</span>`).join('');
+  const missionHtml = Array.isArray(missionRewards) && missionRewards.length
+    ? `<div class="rrPodiumMissionsBox">${missionRewards.map((m) => `<span class="rrPodiumMissionChip">✓ ${escapeHtml(m.kind)}: ${escapeHtml(m.label)} (+${m.rewardCoins}C)</span>`).join('')}</div>`
+    : '';
+  const totalCoinsWon = (game.coins || 0) + (bonus || 0);
+  const pctDone = Math.round(clamp((game.distancePx / Math.max(1, game.route?.length || 2400)) * 100, 0, 100));
+
+  panel.innerHTML = `<div class="podium rrChampionshipPodium">
     <div class="podiumHead">
-      <div class="podiumStars">${starHtml}</div>
-      <div class="podiumTitle">${title} · ${stars}/3</div>
-      ${game.foundPart ? '<div class="podiumPart">Found Upgraded Part</div>' : ''}
+      <div class="rrPodiumTopMeta">
+        <span class="rrYouPill">★ DRIVER: ${escapeHtml(pName)}</span>
+        <div class="podiumStars">${starHtml}</div>
+        <span class="rrPodiumModeBadge">${game.raceMode === 'circuit3d' ? '🏎️ 3D CIRCUIT' : '🏁 DRAG SPRINT'} · ${escapeHtml(game.route?.label || 'Stage')}</span>
+      </div>
+      <div class="rrPodiumHeroTitleRow">
+        <div class="podiumTitle">${title}</div>
+        <p class="rrPodiumSub">⏱️ <b>${formatRaceTime(game.elapsed * 1000)}</b> · 🚀 <b>${Math.round(game.maxKmh)} km/h</b> · 🛡️ <b>${100 - wearPct}%</b></p>
+      </div>
     </div>
-    <div class="podiumPvpTable">${standingsRows}</div>
-    <div class="podiumRewards">
-      <div><b>+${formatSmall(game.coins)}</b><span>Coins</span></div>
-      <div><b>+${formatSmall(bonus)}</b><span>Bonus</span></div>
-      <div class="parts"><b>+${formatSmall(game.parts)}</b><span>Parts</span></div>
+
+    <div class="rrPodiumTabBar" role="tablist" aria-label="Post Race Podium Views">
+      <button type="button" class="rrPodiumTabBtn is-active" data-rr-podium-tab="summary" onclick="window.rrSetPodiumTab?.('summary')">🏆 PODIUM & LOOT</button>
+      <button type="button" class="rrPodiumTabBtn" data-rr-podium-tab="standings" onclick="window.rrSetPodiumTab?.('standings')">⚔️ 4P STANDINGS</button>
+      <button type="button" class="rrPodiumTabBtn" data-rr-podium-tab="telemetry" onclick="window.rrSetPodiumTab?.('telemetry')">🗺️ TELEMETRY & HUB</button>
     </div>
-    <div class="podiumBay">
-      <button type="button" class="podiumGo ranks" onclick="window.rrEndMatch?.('leaderboard')">Rivals</button>
-      <button type="button" class="podiumGo map" onclick="window.rrEndMatch?.('routes')">Map</button>
-      <div class="podiumCar"><img draggable="false" alt="" src="${src}"><b>${car.label}</b></div>
-      <button type="button" class="podiumGo cars" onclick="window.rrEndMatch?.('vehicles')">Vehicles</button>
-      <button type="button" class="podiumGo garage" onclick="window.rrEndMatch?.('garage')">Garage</button>
+
+    <div class="rrPodiumTabBody">
+      <!-- TAB 1: PODIUM VEHICLE & LOOT -->
+      <div class="rrPodiumTabPane" data-rr-podium-pane="summary">
+        <div class="rrPodiumMidGrid">
+          <div class="rrPodiumCarCard">
+            <div class="rrPodiumCarCardHead">
+              <span>${escapeHtml(spec3d.modelCode)}</span>
+              <b class="rrShowroomPrBadge">⚡ PR ${pr}</b>
+            </div>
+            <div class="podiumCar"><img draggable="false" alt="" src="${src}"><b>${escapeHtml(car.label)}</b></div>
+            <div class="podiumStats">
+              <div><b>${Math.floor(game.distanceM)}m</b><span>Driven</span></div>
+              <div><b>${Math.round(game.maxKmh)}</b><span>Peak km/h</span></div>
+              <div><b>${wearPct}%</b><span>Wear</span></div>
+              <div><b>${formatSmall(saveData.bestDistance)}m</b><span>Record</span></div>
+            </div>
+          </div>
+
+          <div class="rrPodiumLootCard">
+            <div class="rrPodiumCarCardHead">
+              <span>💰 RACE PAYOUT & SKILL BONUS</span>
+              <small>${medals[playerRank - 1] || 'FINISH'}</small>
+            </div>
+            <div class="podiumRewards">
+              <div><b>+${formatSmall(totalCoinsWon)}</b><span>Coins (+${formatSmall(bonus)})</span></div>
+              <div class="parts"><b>+${formatSmall(game.parts)}</b><span>Parts</span></div>
+              <div><b>+${formatSmall(game.tools || 0)}</b><span>Tools</span></div>
+            </div>
+            ${game.foundPart ? '<div class="podiumPart">🎁 Found Rare Upgraded Part (+8 Parts)</div>' : ''}
+            ${skillPills ? `<div class="rrPodiumSkillRow">${skillPills}</div>` : '<div class="rrPodiumSkillRow"><span class="rrPodiumSkillBadge">🏁 Clean Finish Bonus</span></div>'}
+            ${missionHtml}
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: 4-PLAYER STANDINGS -->
+      <div class="rrPodiumTabPane" data-rr-podium-pane="standings" hidden>
+        <div class="podiumPvpTable">
+          <div class="rrPodiumSectionLabel">FINAL 4-RACER CHAMPIONSHIP STANDINGS</div>
+          ${standingsRows}
+        </div>
+      </div>
+
+      <!-- TAB 3: TELEMETRY MAP & HUB SHORTCUTS -->
+      <div class="rrPodiumTabPane" data-rr-podium-pane="telemetry" hidden>
+        <div class="rrPodiumMidGrid">
+          <div class="rrPodiumTrackCard">
+            <div class="rrPodiumCarCardHead">
+              <span>🗺️ CIRCUIT TELEMETRY TRACE</span>
+              <small>${pctDone}% Completed</small>
+            </div>
+            <canvas id="rrPodiumTrackCanvas" width="260" height="122"></canvas>
+          </div>
+          <div class="rrPodiumNavCard">
+            <div class="rrPodiumCarCardHead">
+              <span>🧭 365 RACE OPERATIONS</span>
+              <small>Quick Jump</small>
+            </div>
+            <div class="podiumBay">
+              <button type="button" class="podiumGo garage" onclick="window.rrReturnToLobby?.()">🏠 Showroom</button>
+              <button type="button" class="podiumGo garage" onclick="window.rrEndMatch?.('garage')">🔧 Tune Bay</button>
+              <button type="button" class="podiumGo map" onclick="window.rrEndMatch?.('routes')">🗺️ World Map</button>
+              <button type="button" class="podiumGo cars" onclick="window.rrEndMatch?.('vehicles')">🏎️ Dealership</button>
+              <button type="button" class="podiumGo ranks" onclick="window.rrEndMatch?.('leaderboard')">⚔️ Rivals</button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
-    <div class="podiumStats">
-      <div><b>${Math.floor(game.distanceM)}m</b><span>Distance</span></div>
-      <div><b>${Math.round(game.maxKmh)}</b><span>km/h</span></div>
-      <div><b>${wearPct}%</b><span>Wear</span></div>
-      <div><b>${formatSmall(saveData.bestDistance)}m</b><span>Best</span></div>
+
+    <div class="rrPostRunActions">
+      <button type="button" onclick="window.restartHillRoute?.()">↻ REMATCH</button>
+      <button type="button" class="rrPrepBtn" onclick="window.rrOpenPrepareScreen?.()">📋 PREPARE / TUNE</button>
+      <button type="button" class="primary" onclick="window.nextHillRace?.()">🟢 NEXT RACE ▶</button>
     </div>
-    <div class="rrPostRunActions"><button type="button" onclick="window.restartHillRoute?.()">Rematch</button><button type="button" class="primary" onclick="window.nextHillRace?.()">Next Race</button></div>
   </div>`;
   panel.hidden = false;
+
+  requestAnimationFrame(() => renderPodiumTelemetryCanvas(standings));
 }
 
 window.rrEndMatch = (tab) => {
@@ -2822,6 +3870,19 @@ function hidePostRunPanel() {
 
 function draw() {
   if (!canvas || !ctx || !game) return;
+  const host = document.querySelector('#roadRunnerGameHost');
+  game.raceMode = activeRaceMode;
+  game.selectedVehicleKey = saveData.selectedVehicle;
+  game.selectedRimKey = activeRimKey;
+  if (host) {
+    if (activeRaceMode === 'circuit3d' && raceFlowState === 'racing') {
+      canvas.style.visibility = 'hidden';
+      render3dCircuitFrame(host, game, getPvpStandings(), currentPlayerName(), activeLivery, activeRimKey);
+      return;
+    }
+    canvas.style.visibility = 'visible';
+    ensure3dCircuitRaceMounted(host, { ...game, raceMode: 'drag' }, saveData.selectedVehicle, activeLivery, activeRimKey);
+  }
   const width = canvas.width;
   const height = canvas.height;
   const route = game.route;
@@ -2844,40 +3905,193 @@ function draw() {
   drawRunMeters(width, height);
 }
 
+let panoramaCacheCanvas = null;
+let panoramaCacheKey = '';
+
+function getContinuousPanoramaCanvas(route) {
+  const nextKey = `seamless_v2_${route?.profile || 'track'}_${route?.seed || 1}`;
+  if (panoramaCacheCanvas && panoramaCacheKey === nextKey) {
+    return panoramaCacheCanvas;
+  }
+
+  const W = 4200;
+  const H = 360;
+  const off = panoramaCacheCanvas || document.createElement('canvas');
+  off.width = W;
+  off.height = H;
+  const pctx = off.getContext('2d');
+  if (!pctx) return null;
+
+  // 1. 100% Unified, Unbroken Atmospheric Sunset-to-Coastal Sky across all 4200px (Zero hard seams or split images!)
+  const vertSky = pctx.createLinearGradient(0, 0, 0, H);
+  vertSky.addColorStop(0.0, '#071124');
+  vertSky.addColorStop(0.28, '#132a4a');
+  vertSky.addColorStop(0.54, '#244b6b');
+  vertSky.addColorStop(0.74, '#d97706');
+  vertSky.addColorStop(0.84, '#f59e0b');
+  vertSky.addColorStop(0.90, '#14532d');
+  vertSky.addColorStop(1.0, '#064e3b');
+  pctx.fillStyle = vertSky;
+  pctx.fillRect(0, 0, W, H);
+
+  // Subtle horizontal warm atmospheric wash that flows smoothly from start to finish
+  const horizWash = pctx.createLinearGradient(0, 0, W, 0);
+  horizWash.addColorStop(0.0, 'rgba(56, 189, 248, 0.14)');
+  horizWash.addColorStop(0.35, 'rgba(251, 146, 60, 0.18)');
+  horizWash.addColorStop(0.70, 'rgba(168, 85, 247, 0.16)');
+  horizWash.addColorStop(1.0, 'rgba(56, 189, 248, 0.14)');
+  pctx.fillStyle = horizWash;
+  pctx.fillRect(0, 0, W, H);
+
+  // 2. Continuous High-Altitude Stratocumulus Cloud Ribbon (Unbroken across 0..4200px)
+  const cloudGrad = pctx.createLinearGradient(0, 28, 0, 150);
+  cloudGrad.addColorStop(0, 'rgba(254, 243, 199, 0.18)');
+  cloudGrad.addColorStop(1, 'rgba(251, 146, 60, 0.03)');
+  pctx.fillStyle = cloudGrad;
+  pctx.beginPath();
+  pctx.moveTo(0, 140);
+  for (let x = 0; x <= W; x += 24) {
+    const cy = 68
+      + Math.sin(x * 0.0022) * 18
+      + Math.cos(x * 0.0055 + 0.8) * 11
+      + Math.sin(x * 0.011) * 5;
+    pctx.lineTo(x, cy);
+  }
+  pctx.lineTo(W, 145);
+  pctx.closePath();
+  pctx.fill();
+
+  // 3. Layer 1: Continuous Distant Cordillera Mountain Range (0..4200px, zero breaks)
+  const farMtnGrad = pctx.createLinearGradient(0, 105, 0, 268);
+  farMtnGrad.addColorStop(0, '#1e293b');
+  farMtnGrad.addColorStop(1, '#0f172a');
+  pctx.fillStyle = farMtnGrad;
+  pctx.beginPath();
+  pctx.moveTo(0, H);
+  for (let x = 0; x <= W; x += 20) {
+    const my = 176
+      - Math.sin(x * 0.0016 + 0.3) * 48
+      - Math.sin(x * 0.0041 + 1.1) * 24
+      - Math.cos(x * 0.0079) * 12;
+    pctx.lineTo(x, my);
+  }
+  pctx.lineTo(W, H);
+  pctx.closePath();
+  pctx.fill();
+
+  // 4. Layer 2: Continuous Midground Coastal Ridge & Connected Skyline Silhouette (0..4200px)
+  const horizonY = 266;
+  pctx.fillStyle = '#091526';
+  pctx.beginPath();
+  pctx.moveTo(0, horizonY);
+  for (let x = 0; x <= W; x += 16) {
+    const ridgeY = 222
+      - Math.sin(x * 0.0024 + 1.8) * 26
+      - Math.cos(x * 0.0062) * 12;
+    pctx.lineTo(x, ridgeY);
+  }
+  pctx.lineTo(W, horizonY);
+  pctx.closePath();
+  pctx.fill();
+
+  // 5. Continuous Connected Metropolitan & Coastal Horizon Skyline (Flows organically across all 4200px)
+  for (let x = 20, idx = 0; x < W - 40; x += 52, idx += 1) {
+    // Smooth envelope so skyline rises and falls organically like a real connected city bay
+    const envelope = 0.55 + 0.45 * Math.sin(x * 0.0021 - 0.6);
+    const bh = Math.round((28 + ((idx * 17) % 54)) * envelope);
+    const bw = 38 + (idx % 3) * 8;
+    const by = horizonY - 14 - bh;
+
+    pctx.fillStyle = idx % 2 === 0 ? '#0d1b2a' : '#16263b';
+    pctx.fillRect(x, by, bw, bh + 14);
+
+    // Subtle warm lit window strips that unify the skyline
+    pctx.fillStyle = idx % 3 === 0 ? 'rgba(56, 189, 248, 0.32)' : 'rgba(253, 224, 71, 0.32)';
+    for (let wy = by + 6; wy < horizonY - 18; wy += 9) {
+      pctx.fillRect(x + 5, wy, bw - 10, 2.5);
+    }
+  }
+
+  // 6. Continuous Unbroken Coastal Bay & Expressway Viaduct Ribbon from 0 to 4200px (Connects the entire world!)
+  const waterGrad = pctx.createLinearGradient(0, horizonY - 18, 0, horizonY + 4);
+  waterGrad.addColorStop(0, '#0284c7');
+  waterGrad.addColorStop(0.5, '#0369a1');
+  waterGrad.addColorStop(1, '#0f172a');
+  pctx.fillStyle = waterGrad;
+  pctx.fillRect(0, horizonY - 16, W, 18);
+
+  // Continuous golden water shimmer lines across all 4200px
+  pctx.fillStyle = 'rgba(253, 224, 71, 0.28)';
+  for (let wx = 0; wx < W; wx += 48) {
+    pctx.fillRect(wx, horizonY - 11 + (wx % 3), 26, 1.8);
+  }
+
+  // Continuous suspension/viaduct cable & deck ribbon spanning the entire 4200px
+  pctx.fillStyle = '#1e293b';
+  pctx.fillRect(0, horizonY - 22, W, 4);
+  pctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+  pctx.lineWidth = 1.5;
+  pctx.beginPath();
+  pctx.moveTo(0, horizonY - 21);
+  pctx.lineTo(W, horizonY - 21);
+  pctx.stroke();
+
+  // 7. Continuous Emerald Coastal Parkway Verge & Connected Tree Canopy (0..4200px)
+  const vergeGrad = pctx.createLinearGradient(0, horizonY - 4, 0, H);
+  vergeGrad.addColorStop(0, '#14532d');
+  vergeGrad.addColorStop(0.45, '#166534');
+  vergeGrad.addColorStop(1, '#064e3b');
+  pctx.fillStyle = vergeGrad;
+  pctx.fillRect(0, horizonY - 4, W, H - horizonY + 4);
+
+  // Connected overlapping tree canopy wave along the entire 4200px parkway
+  pctx.fillStyle = '#064e3b';
+  pctx.beginPath();
+  pctx.moveTo(0, horizonY + 4);
+  for (let tx = 0; tx <= W; tx += 18) {
+    const ty = horizonY - 5 - Math.abs(Math.sin(tx * 0.045)) * 9 - Math.cos(tx * 0.015) * 3;
+    pctx.lineTo(tx, ty);
+  }
+  pctx.lineTo(W, horizonY + 4);
+  pctx.closePath();
+  pctx.fill();
+
+  panoramaCacheCanvas = off;
+  panoramaCacheKey = nextKey;
+  return off;
+}
+
 function drawBackground(width, height, route, cameraX) {
   drawCityBackdrop(width, height, route, cameraX);
 }
 
 function drawCityBackdrop(width, height, route, cameraX) {
-  const vista = images.pvpSpeedwayVista;
-  const backdropH = Math.round(height * 0.68);
-  if (vista && vista.ready && vista.naturalWidth > 0) {
-    const aspect = vista.naturalWidth / Math.max(1, vista.naturalHeight);
-    const tileW = Math.max(width, Math.round(backdropH * aspect));
-    const scrollX = ((cameraX * 0.22) % tileW + tileW) % tileW;
-    ctx.drawImage(vista, -scrollX, 0, tileW, backdropH);
-    if (tileW - scrollX < width) {
-      ctx.drawImage(vista, tileW - scrollX, 0, tileW, backdropH);
-    }
-    // Subtle atmospheric horizon blend into the 4-lane track
-    const blend = ctx.createLinearGradient(0, backdropH - 36, 0, height);
-    blend.addColorStop(0, 'rgba(15, 23, 42, 0)');
-    blend.addColorStop(0.35, 'rgba(20, 83, 45, 0.85)');
+  const backdropH = Math.round(height * 0.72);
+  const pano = getContinuousPanoramaCanvas(route);
+  if (pano) {
+    const maxCamera = Math.max(1, route.length - width + 260);
+    const u = clamp(cameraX / maxCamera, 0, 1);
+    const srcW = Math.min(pano.width, Math.max(680, Math.round(width * (pano.height / Math.max(1, backdropH)) * 1.15)));
+    const srcX = u * Math.max(0, pano.width - srcW);
+    ctx.drawImage(pano, srcX, 0, srcW, pano.height, 0, 0, width, backdropH);
+
+    // Smooth horizon blend into the 4-lane speedway
+    const blend = ctx.createLinearGradient(0, backdropH - 32, 0, height);
+    blend.addColorStop(0, 'rgba(6, 78, 59, 0)');
+    blend.addColorStop(0.35, 'rgba(20, 83, 45, 0.88)');
     blend.addColorStop(1, '#064e3b');
     ctx.fillStyle = blend;
-    ctx.fillRect(0, backdropH - 36, width, height - backdropH + 36);
+    ctx.fillRect(0, backdropH - 32, width, height - backdropH + 32);
     return;
   }
 
-  // Fallback gradient while high-res vista image loads
+  // Fallback gradient
   const sky = ctx.createLinearGradient(0, 0, 0, backdropH);
   sky.addColorStop(0, '#1e1b4b');
   sky.addColorStop(0.55, '#9a3412');
   sky.addColorStop(1, '#f59e0b');
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, width, backdropH);
-  ctx.fillStyle = '#14532d';
-  ctx.fillRect(0, backdropH, width, height - backdropH);
 }
 
 function roundedCloud(x, y) {
@@ -2894,7 +4108,7 @@ function drawRoad(width, height, route, cameraX) {
   const end = Math.min(route.length + 280, cameraX + width + 96);
   const halfRoad = 74; // 4 lanes x 36px = 144px wide speedway
 
-  // 1. Rich Foreground Motorsport Apron, Grass Verge & Sponsor Barriers below Lane 4 (zero black void)
+  // 1. Continuous Foreground Motorsport Apron & Grass Verge below Lane 4
   const apronGrad = ctx.createLinearGradient(0, height * 0.68, 0, height);
   apronGrad.addColorStop(0, '#15803d');
   apronGrad.addColorStop(0.38, '#166534');
@@ -2910,52 +4124,73 @@ function drawRoad(width, height, route, cameraX) {
   ctx.closePath();
   ctx.fill();
 
-  // Foreground Pit-Wall Sponsor Boards along the top & bottom edges of the track
-  const banners = [
-    { text: '365 SPEEDWAY', bg: '#0284c7', border: '#38bdf8' },
-    { text: 'APEX PVP CUP', bg: '#7e22ce', border: '#c084fc' },
-    { text: 'NITRO OVERDRIVE', bg: '#047857', border: '#34d399' },
-    { text: '365 AUTO WORLD', bg: '#b45309', border: '#facc15' }
-  ];
-  const bannerStep = 140;
-  for (let worldX = Math.floor(start / bannerStep) * bannerStep; worldX <= end; worldX += bannerStep) {
+  // 2. Continuous Uninterrupted Concrete FIA Retaining Wall & Steel Guardrail Ribbon (Top & Bottom)
+  ctx.lineCap = 'butt';
+  ctx.lineJoin = 'round';
+  // Top retaining wall body
+  ctx.strokeStyle = '#1e293b';
+  ctx.lineWidth = 14;
+  ctx.beginPath();
+  for (let worldX = start; worldX <= end; worldX += step) {
     const sx = worldX - cameraX;
-    const syTop = routeY(route, worldX, height) - halfRoad - 22;
-    const syBot = routeY(route, worldX, height) + halfRoad + 6;
-    const bItem = banners[Math.abs(Math.floor(worldX / bannerStep)) % banners.length];
+    const sy = routeY(route, worldX, height) - halfRoad - 11;
+    if (worldX === start) ctx.moveTo(sx, sy);
+    else ctx.lineTo(sx, sy);
+  }
+  ctx.stroke();
 
-    // Upper Pit-Wall Sponsor Billboard
+  // Top continuous cyan/gold championship trim stripe along the wall
+  ctx.strokeStyle = '#38bdf8';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  for (let worldX = start; worldX <= end; worldX += step) {
+    const sx = worldX - cameraX;
+    const sy = routeY(route, worldX, height) - halfRoad - 14;
+    if (worldX === start) ctx.moveTo(sx, sy);
+    else ctx.lineTo(sx, sy);
+  }
+  ctx.stroke();
+
+  // Bottom continuous steel barrier ribbon
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 12;
+  ctx.beginPath();
+  for (let worldX = start; worldX <= end; worldX += step) {
+    const sx = worldX - cameraX;
+    const sy = routeY(route, worldX, height) + halfRoad + 10;
+    if (worldX === start) ctx.moveTo(sx, sy);
+    else ctx.lineTo(sx, sy);
+  }
+  ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.65)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (let worldX = start; worldX <= end; worldX += step) {
+    const sx = worldX - cameraX;
+    const sy = routeY(route, worldX, height) + halfRoad + 7;
+    if (worldX === start) ctx.moveTo(sx, sy);
+    else ctx.lineTo(sx, sy);
+  }
+  ctx.stroke();
+
+  // Flush painted text along the continuous top wall every 420px (no boxy tiles!)
+  const wallLogos = ['365 AUTO WORLD SPEEDWAY', 'APEX GRAND PRIX CIRCUIT', 'NITRO OVERDRIVE SERIES', 'RICHDOM MOTORSPORT CLUB'];
+  const logoStep = 420;
+  for (let worldX = Math.floor(start / logoStep) * logoStep; worldX <= end; worldX += logoStep) {
+    if (worldX < 260) continue;
+    const sx = worldX - cameraX;
+    const syTop = routeY(route, worldX, height) - halfRoad - 8;
+    const text = wallLogos[Math.abs(Math.floor(worldX / logoStep)) % wallLogos.length];
     ctx.save();
-    ctx.fillStyle = bItem.bg;
-    roundRect(sx, syTop, 112, 15, 4);
-    ctx.fill();
-    ctx.strokeStyle = bItem.border;
-    ctx.lineWidth = 1.25;
-    ctx.stroke();
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '900 8px Arial';
+    ctx.fillStyle = 'rgba(226, 232, 240, 0.78)';
+    ctx.font = '900 7.5px Arial';
     ctx.textAlign = 'center';
-    ctx.fillText(bItem.text, sx + 56, syTop + 10.5);
+    ctx.fillText(`🏁 ${text} · ${routeMeters(route, worldX - 80)}M`, sx, syTop);
     ctx.restore();
-
-    // Lower Foreground Guardrail & Sponsor Strip
-    if (syBot + 12 < height) {
-      ctx.save();
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
-      roundRect(sx + 10, syBot, 108, 13, 4);
-      ctx.fill();
-      ctx.strokeStyle = bItem.border;
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
-      ctx.fillStyle = '#e2e8f0';
-      ctx.font = '900 7.5px Arial';
-      ctx.textAlign = 'center';
-      ctx.fillText(`🏁 ${bItem.text}`, sx + 64, syBot + 9.5);
-      ctx.restore();
-    }
   }
 
-  // 2. Main 4-Lane Asphalt Speedway Deck
+  // 3. Main 4-Lane Asphalt Speedway Deck
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   ctx.strokeStyle = '#1e293b';
@@ -2969,27 +4204,27 @@ function drawRoad(width, height, route, cameraX) {
   }
   ctx.stroke();
 
-  // Alternating asphalt lane shading for the 4 lanes + cyan racing line glow on Lane 3 (YOU)
-  const laneStyles = [
-    { offset: -54, color: 'rgba(15, 23, 42, 0.45)', width: 34 },
-    { offset: -18, color: 'rgba(51, 65, 85, 0.35)', width: 34 },
-    { offset: 18, color: 'rgba(56, 189, 248, 0.14)', width: 34 },
-    { offset: 54, color: 'rgba(15, 23, 42, 0.45)', width: 34 }
-  ];
-  for (const lane of laneStyles) {
-    ctx.strokeStyle = lane.color;
-    ctx.lineWidth = lane.width;
+  // Alternating asphalt lane shading for the 4 lanes + dynamic active lane highlight for the player's current lane!
+  const activePlayerLane = Math.round(game?.playerLanePos ?? PVP_PLAYER_LANE);
+  for (let lIdx = 0; lIdx < 4; lIdx += 1) {
+    const isPlayerLane = lIdx === activePlayerLane;
+    ctx.strokeStyle = isPlayerLane
+      ? 'rgba(56, 189, 248, 0.18)'
+      : lIdx % 2 === 0
+        ? 'rgba(15, 23, 42, 0.45)'
+        : 'rgba(51, 65, 85, 0.35)';
+    ctx.lineWidth = 34;
     ctx.beginPath();
     for (let worldX = start; worldX <= end; worldX += step) {
       const sx = worldX - cameraX;
-      const sy = routeY(route, worldX, height) + lane.offset;
+      const sy = routeY(route, worldX, height) + PVP_LANE_OFFSETS[lIdx];
       if (worldX === start) ctx.moveTo(sx, sy);
       else ctx.lineTo(sx, sy);
     }
     ctx.stroke();
   }
 
-  // 3. Alternating Red & White FIA Racing Rumble Curbs (Top & Bottom)
+  // 4. Alternating Red & White FIA Racing Rumble Curbs (Top & Bottom)
   const curbLen = 32;
   for (let worldX = Math.floor(start / curbLen) * curbLen; worldX < end; worldX += curbLen) {
     const x1 = worldX - cameraX;
@@ -2999,23 +4234,23 @@ function drawRoad(width, height, route, cameraX) {
     const isRed = Math.floor(worldX / curbLen) % 2 === 0;
     ctx.strokeStyle = isRed ? '#ef4444' : '#f8fafc';
     ctx.lineWidth = 5.5;
-    // Upper curb
     ctx.beginPath();
     ctx.moveTo(x1, y1 - halfRoad - 2);
     ctx.lineTo(x2, y2 - halfRoad - 2);
     ctx.stroke();
-    // Lower curb
     ctx.beginPath();
     ctx.moveTo(x1, y1 + halfRoad + 2);
     ctx.lineTo(x2, y2 + halfRoad + 2);
     ctx.stroke();
   }
 
-  // 4. Three Dashed Lane Divider Lines separating Lanes 1, 2, 3, and 4
+  // 5. Three Dashed Lane Divider Lines separating Lanes 1, 2, 3, and 4
   const dividerOffsets = [-36, 0, 36];
   for (let dIdx = 0; dIdx < dividerOffsets.length; dIdx += 1) {
     const dOffset = dividerOffsets[dIdx];
-    ctx.strokeStyle = dIdx === 1 || dIdx === 2 ? 'rgba(125, 211, 252, 0.65)' : 'rgba(248, 250, 252, 0.45)';
+    ctx.strokeStyle = dIdx === activePlayerLane || dIdx === activePlayerLane - 1
+      ? 'rgba(56, 189, 248, 0.72)'
+      : 'rgba(248, 250, 252, 0.42)';
     ctx.lineWidth = 2;
     for (let worldX = Math.floor(start / 68) * 68; worldX <= end; worldX += 68) {
       const x1 = worldX - cameraX;
@@ -3029,7 +4264,7 @@ function drawRoad(width, height, route, cameraX) {
     }
   }
 
-  // 5. Painted Asphalt Lane Numbers (01, 02, 03 YOU, 04) & Starting Grid Boxes
+  // 6. Painted Asphalt Lane Numbers (01, 02, 03, 04) & Starting Grid Boxes
   for (let worldX = 240; worldX < route.length - 120; worldX += 380) {
     const sx = worldX - cameraX;
     if (sx < -60 || sx > width + 60) continue;
@@ -3038,8 +4273,9 @@ function drawRoad(width, height, route, cameraX) {
     ctx.textAlign = 'center';
     for (let l = 0; l < 4; l += 1) {
       const ly = laneY(route, worldX, height, l) + 3;
-      ctx.fillStyle = l === PVP_PLAYER_LANE ? 'rgba(56, 189, 248, 0.55)' : 'rgba(226, 232, 240, 0.28)';
-      ctx.fillText(l === PVP_PLAYER_LANE ? 'L3 · YOU' : `LANE 0${l + 1}`, sx, ly);
+      const isCur = l === activePlayerLane;
+      ctx.fillStyle = isCur ? 'rgba(56, 189, 248, 0.68)' : 'rgba(226, 232, 240, 0.28)';
+      ctx.fillText(isCur ? `L${l + 1} · YOU` : `LANE 0${l + 1}`, sx, ly);
     }
     ctx.restore();
   }
@@ -3136,98 +4372,138 @@ function drawSpeedStreaks(width, height, route, cameraX) {
 }
 
 function drawHazards(width, height, route, cameraX) {
+  const playerLaneRound = Math.round(game.playerLanePos ?? PVP_PLAYER_LANE);
   for (const hazard of game.hazards) {
     const x = hazard.x - cameraX;
     if (x < -160 || x > width + 160) continue;
     const centerX = hazard.x + hazard.length / 2;
     const cx = centerX - cameraX;
-    const cy = routeY(route, centerX, height) + 2;
     const angle = routeAngle(route, centerX, height);
     const hw = hazard.length / 2;
+    const blockedLanes = Array.isArray(hazard.lanes) && hazard.lanes.length ? hazard.lanes : [1, 2];
 
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.rotate(angle);
-
-    if (hazard.type === 'mud') {
-      ctx.fillStyle = 'rgba(69, 26, 3, 0.88)';
-      ctx.beginPath();
-      ctx.ellipse(0, 0, hw, 12, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = 'rgba(120, 53, 15, 0.75)';
-      ctx.beginPath();
-      ctx.ellipse(-hw * 0.2, -2, hw * 0.65, 7, 0, 0, Math.PI * 2);
-      ctx.fill();
-    } else if (hazard.type === 'gravel') {
-      ctx.fillStyle = 'rgba(148, 163, 184, 0.78)';
-      ctx.beginPath();
-      ctx.ellipse(0, 0, hw, 11, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#475569';
-      for (let s = -hw + 12; s < hw - 10; s += 18) {
-        ctx.beginPath();
-        ctx.arc(s, ((s * 7) % 9) - 4, 3, 0, Math.PI * 2);
+    // Draw open lane green chevrons so the player can clearly see the dodge lane
+    for (let l = 0; l < 4; l += 1) {
+      const ly = laneY(route, centerX, height, l);
+      if (!blockedLanes.includes(l)) {
+        ctx.save();
+        ctx.translate(cx, ly);
+        ctx.rotate(angle);
+        ctx.fillStyle = l === playerLaneRound ? 'rgba(53, 229, 138, 0.28)' : 'rgba(56, 189, 248, 0.14)';
+        roundRect(-hw * 0.75, -13, hw * 1.5, 26, 8);
         ctx.fill();
+        ctx.fillStyle = l === playerLaneRound ? '#35e58a' : '#7dd3fc';
+        ctx.font = '900 8px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText('✓ OPEN LANE ▶▶', 0, 3);
+        ctx.restore();
+        continue;
       }
-    } else if (hazard.type === 'rough') {
-      ctx.fillStyle = 'rgba(30, 41, 59, 0.85)';
-      ctx.fillRect(-hw, -10, hazard.length, 20);
-      for (let b = -hw + 10; b < hw - 8; b += 22) {
-        ctx.fillStyle = '#facc15';
-        ctx.fillRect(b, -9, 8, 18);
-      }
-    } else {
-      // Pothole crater + orange cone
-      ctx.fillStyle = '#020617';
-      ctx.beginPath();
-      ctx.ellipse(0, 1, Math.max(24, hw), 11, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = '#f97316';
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
-      // Traffic cone at front edge
-      ctx.fillStyle = '#f97316';
-      ctx.beginPath();
-      ctx.moveTo(-hw - 6, 6);
-      ctx.lineTo(-hw, -12);
-      ctx.lineTo(-hw + 6, 6);
-      ctx.closePath();
-      ctx.fill();
-    }
-    ctx.restore();
 
-    // Hazard pill label
-    const safe = (game.telemetry?.kmh || 0) < DAMAGE_SPEED_KMH;
-    const badgeText = hazard.hit
-      ? `✓ ${hazard.type.toUpperCase()}`
-      : `⚠️ ${hazard.type.toUpperCase()} · <${DAMAGE_SPEED_KMH} KM/H`;
+      // Blocked lane hazard surface + real Kenney 3D obstacle props
+      ctx.save();
+      ctx.translate(cx, ly);
+      ctx.rotate(angle);
+
+      if (hazard.type === 'mud') {
+        ctx.fillStyle = 'rgba(69, 26, 3, 0.90)';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, hw, 13, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(120, 53, 15, 0.78)';
+        ctx.beginPath();
+        ctx.ellipse(-hw * 0.18, -2, hw * 0.65, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+        if (images.kenneyDebrisTire?.ready) {
+          ctx.drawImage(images.kenneyDebrisTire, -14, -14, 26, 26);
+        }
+      } else if (hazard.type === 'gravel') {
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.82)';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, hw, 12, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#475569';
+        for (let s = -hw + 12; s < hw - 10; s += 18) {
+          ctx.beginPath();
+          ctx.arc(s, ((s * 7) % 9) - 4, 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        if (images.kenneyBox?.ready) {
+          ctx.drawImage(images.kenneyBox, -13, -15, 24, 24);
+        }
+      } else if (hazard.type === 'rough') {
+        ctx.fillStyle = 'rgba(30, 41, 59, 0.88)';
+        ctx.fillRect(-hw, -11, hazard.length, 22);
+        for (let b = -hw + 10; b < hw - 8; b += 22) {
+          ctx.fillStyle = '#facc15';
+          ctx.fillRect(b, -10, 8, 20);
+        }
+        if (images.kenneyCone?.ready) {
+          ctx.drawImage(images.kenneyCone, -hw + 4, -16, 20, 24);
+          ctx.drawImage(images.kenneyCone, hw - 22, -16, 20, 24);
+        }
+      } else {
+        ctx.fillStyle = '#020617';
+        ctx.beginPath();
+        ctx.ellipse(0, 1, Math.max(24, hw), 12, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#f97316';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        if (images.kenneyCone?.ready) {
+          ctx.drawImage(images.kenneyCone, -hw - 8, -16, 22, 26);
+        } else {
+          ctx.fillStyle = '#f97316';
+          ctx.beginPath();
+          ctx.moveTo(-hw - 6, 6);
+          ctx.lineTo(-hw, -12);
+          ctx.lineTo(-hw + 6, 6);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    // Overhead Hazard Warning Pill
+    const topY = routeY(route, centerX, height) - 92;
+    const inSafeLane = !blockedLanes.includes(playerLaneRound);
+    const safeSpeed = (game.telemetry?.kmh || 0) < DAMAGE_SPEED_KMH;
+    const badgeText = hazard.resolved || hazard.hit
+      ? `✓ ${hazard.type.toUpperCase()} CLEARED`
+      : inSafeLane
+        ? `✓ LANE ${playerLaneRound + 1} CLEAR · +8C DODGE`
+        : `⚠️ ${hazard.type.toUpperCase()} L${blockedLanes.map((n) => n + 1).join('/')} · CHANGE LANE!`;
     ctx.save();
-    ctx.fillStyle = hazard.hit ? 'rgba(6, 78, 59, 0.88)' : safe ? 'rgba(15, 23, 42, 0.86)' : 'rgba(127, 29, 29, 0.92)';
-    roundRect(cx - 56, cy - 38, 112, 18, 9);
+    ctx.fillStyle = hazard.resolved || inSafeLane ? 'rgba(6, 78, 59, 0.90)' : safeSpeed ? 'rgba(15, 23, 42, 0.88)' : 'rgba(127, 29, 29, 0.92)';
+    roundRect(cx - 72, topY, 144, 18, 9);
     ctx.fill();
-    ctx.strokeStyle = hazard.hit ? '#34d399' : safe ? '#38bdf8' : '#f87171';
+    ctx.strokeStyle = hazard.resolved || inSafeLane ? '#34d399' : safeSpeed ? '#38bdf8' : '#f87171';
     ctx.lineWidth = 1.5;
     ctx.stroke();
     ctx.fillStyle = '#ffffff';
-    ctx.font = '900 9px Arial';
+    ctx.font = '900 8.5px Arial';
     ctx.textAlign = 'center';
-    ctx.fillText(badgeText, cx, cy - 26);
+    ctx.fillText(badgeText, cx, topY + 12);
     ctx.restore();
   }
 }
 
 function drawApproachingHazardGuide(width, height, route, cameraX) {
-  const upcoming = game.hazards?.find((h) => !h.hit && h.x > game.x && h.x - game.x < 420);
+  const upcoming = game.hazards?.find((h) => !h.resolved && !h.hit && h.x > game.x && h.x - game.x < 440);
   if (!upcoming) return;
   const meters = Math.max(1, routeMeters(route, upcoming.x - game.x));
-  const kmh = Math.round(game.telemetry?.kmh || 0);
-  const danger = kmh >= DAMAGE_SPEED_KMH && !game.boostActive;
-  const boxW = 158;
-  const boxH = 28;
+  const blockedLanes = Array.isArray(upcoming.lanes) && upcoming.lanes.length ? upcoming.lanes : [1, 2];
+  const playerLaneRound = Math.round(game.playerLanePos ?? PVP_PLAYER_LANE);
+  const inBlockedLane = blockedLanes.includes(playerLaneRound);
+  const openLanes = [0, 1, 2, 3].filter((l) => !blockedLanes.includes(l)).map((l) => `L${l + 1}`).join(' or ');
+  const danger = inBlockedLane && !game.boostActive;
+  const boxW = 174;
+  const boxH = 30;
   const bx = width - boxW - 10;
   const by = 115;
   ctx.save();
-  ctx.fillStyle = danger ? 'rgba(127, 29, 29, 0.92)' : 'rgba(6, 78, 59, 0.9)';
+  ctx.fillStyle = danger ? 'rgba(127, 29, 29, 0.92)' : 'rgba(6, 78, 59, 0.92)';
   roundRect(bx, by, boxW, boxH, 10);
   ctx.fill();
   ctx.strokeStyle = danger ? '#f87171' : '#34d399';
@@ -3239,23 +4515,47 @@ function drawApproachingHazardGuide(width, height, route, cameraX) {
   ctx.fillText(`⚠️ ${upcoming.type.toUpperCase()} IN ${meters}m`, bx + 8, by + 12);
   ctx.fillStyle = danger ? '#fde047' : '#a7f3d0';
   ctx.font = '800 8px Arial';
-  ctx.fillText(danger ? `BRAKE <${DAMAGE_SPEED_KMH} KM/H FOR BONUS!` : '✓ SAFE SPEED · +6C BONUS!', bx + 8, by + 23);
+  ctx.fillText(danger ? `STEER TO ${openLanes} FOR +8C DODGE!` : `✓ LANE ${playerLaneRound + 1} OPEN · +8C DODGE!`, bx + 8, by + 23.5);
   ctx.restore();
 }
 
 function drawCheckpoints(width, height, route, cameraX) {
   for (const item of game.checkpoints) {
     const x = item.x - cameraX;
-    if (x < -120 || x > width + 120) continue;
-    const y = routeY(route, item.x, height) - 72;
+    if (x < -140 || x > width + 140) continue;
+    const roadTopY = routeY(route, item.x, height) - 74;
+    const pitLaneY = laneY(route, item.x, height, 0);
+
+    // 1. Glowing Pit-Stop Service Bay Apron across Lane 1 & Lane 2
+    ctx.save();
+    ctx.fillStyle = item.used ? 'rgba(16, 185, 129, 0.16)' : 'rgba(56, 189, 248, 0.22)';
+    roundRect(x - 54, pitLaneY - 16, 108, 66, 8);
+    ctx.fill();
+    ctx.strokeStyle = item.used ? '#34d399' : '#38bdf8';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    ctx.fillStyle = item.used ? '#a7f3d0' : '#bae6fd';
+    ctx.font = '900 8px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText(item.used ? '✓ PIT SERVICE COMPLETE' : '▼ PIT SERVICE BAY (L1/L2 +BONUS)', x, pitLaneY + 44);
+    ctx.restore();
+
+    // 2. Service Building above the Pit Wall
+    const y = roadTopY - 22;
     const img = images[item.type];
-    if (img && img.ready) ctx.drawImage(img, x - 42, y - 34, 84, 68);
+    if (img && img.ready) ctx.drawImage(img, x - 44, y - 38, 88, 70);
     else {
       ctx.fillStyle = item.type === 'fuelStation' ? '#22c55e' : item.type === 'partsStore' ? '#f97316' : item.type === 'mechanicShop' ? '#2563eb' : '#94a3b8';
       ctx.fillRect(x - 34, y - 24, 68, 48);
     }
-    const label = item.type === 'fuelStation' ? '⛽ FUEL STOP' : item.type === 'partsStore' ? '⚙️ PARTS SHOP' : item.type === 'mechanicShop' ? '🔧 MECHANIC' : '🧰 SALVAGE';
-    drawOutlinedText(item.used ? '✓ USED' : label, x, y - 40, '10px');
+
+    // 3. Pit Crew Mechanic sprite standing ready by the pit bay
+    if (images.pitCrewMechanic?.ready) {
+      ctx.drawImage(images.pitCrewMechanic, x + 32, y - 4, 26, 34);
+    }
+
+    const label = item.type === 'fuelStation' ? '⛽ FUEL PIT BAY' : item.type === 'partsStore' ? '⚙️ PARTS DEPOT' : item.type === 'mechanicShop' ? '🔧 CHASSIS CREW' : '🧰 SALVAGE BAY';
+    drawOutlinedText(item.used ? '✓ SERVICED' : label, x, y - 42, '10px');
   }
 }
 
@@ -3299,15 +4599,15 @@ function drawMilestoneCheckpoints(width, height, route, cameraX) {
 }
 
 function drawPickups(width, height, route, cameraX) {
-  const bob = Math.sin(game.elapsed * 5.5) * 3.5;
+  const bob = Math.sin(game.elapsed * 5.5) * 3.0;
   for (const pickup of game.pickups) {
     if (pickup.collected) continue;
     const x = pickup.x - cameraX;
     if (x < -60 || x > width + 60) continue;
-    const y = routeY(route, pickup.x, height) - 34 + (pickup.yOffset || 0) + bob;
+    const pLane = pickup.laneIndex !== undefined ? pickup.laneIndex : PVP_PLAYER_LANE;
+    const y = laneY(route, pickup.x, height, pLane) - 10 + (pickup.yOffset || 0) + bob;
     const img = images[pickup.type];
-    const size = pickup.type === 'coin' ? 30 : 38;
-    // Subtle glow behind pickup
+    const size = pickup.type === 'coin' ? 28 : 36;
     ctx.save();
     ctx.globalAlpha = 0.28;
     ctx.fillStyle = pickup.type === 'fuel' ? '#38bdf8' : pickup.type === 'parts' ? '#c084fc' : pickup.type === 'tools' ? '#fb923c' : '#fde047';
@@ -3326,6 +4626,44 @@ function drawPickups(width, height, route, cameraX) {
   }
 }
 
+function drawSlipstreamCone(playerEnt, rivalEnt) {
+  if (!playerEnt || !rivalEnt) return;
+  const x1 = rivalEnt.x - 36;
+  const y1 = rivalEnt.y + 8;
+  const x2 = playerEnt.x + 36;
+  const y2 = playerEnt.y + 8;
+  if (x1 <= x2) return;
+  ctx.save();
+  const grad = ctx.createLinearGradient(x1, y1, x2, y2);
+  grad.addColorStop(0, 'rgba(56, 189, 248, 0.48)');
+  grad.addColorStop(0.6, 'rgba(53, 229, 138, 0.34)');
+  grad.addColorStop(1, 'rgba(56, 189, 248, 0.08)');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.moveTo(x1, y1 - 8);
+  ctx.lineTo(x2, y2 - 18);
+  ctx.lineTo(x2, y2 + 18);
+  ctx.lineTo(x1, y1 + 8);
+  ctx.closePath();
+  ctx.fill();
+
+  // Animated slipstream airflow chevrons
+  ctx.strokeStyle = 'rgba(186, 230, 253, 0.78)';
+  ctx.lineWidth = 1.6;
+  const span = x1 - x2;
+  for (let i = 0; i < 3; i += 1) {
+    const u = ((game.elapsed * 2.6 + i * 0.33) % 1);
+    const cx = x1 - u * span;
+    const cy = y1 + (y2 - y1) * u;
+    ctx.beginPath();
+    ctx.moveTo(cx + 8, cy - 7);
+    ctx.lineTo(cx, cy);
+    ctx.lineTo(cx + 8, cy + 7);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 function drawRaceCarsByLane(width, height, route, cameraX) {
   const standings = getPvpStandings();
   const rankMap = new Map(standings.map((r) => [r.id, r]));
@@ -3336,11 +4674,14 @@ function drawRaceCarsByLane(width, height, route, cameraX) {
       const st = rankMap.get(rival.id) || { rank: idx + 2, gapLabel: '+0m' };
       const imageKey = images[rival.carKey]?.ready ? rival.carKey : (fallbackKeys[idx] || 'ghostA');
       const revBob = !game.raceStarted ? Math.sin(game.elapsed * 22 + idx * 1.7) * 1.1 : 0;
-      const y = laneY(route, rival.x, height, rival.laneIndex) - 18 + revBob;
+      const lanePos = rival.lanePos !== undefined ? rival.lanePos : rival.laneIndex;
+      const y = laneY(route, rival.x, height, lanePos) - 18 + revBob;
       const angle = routeAngle(route, rival.x, height) * 0.72 + (rival.boostActive ? -0.028 : rival.brakeActive ? 0.03 : 0);
       return {
+        id: rival.id,
         isPlayer: false,
-        laneIndex: rival.laneIndex,
+        carKey: imageKey,
+        laneIndex: lanePos,
         worldX: rival.x,
         x: rival.x - cameraX,
         y,
@@ -3359,26 +4700,38 @@ function drawRaceCarsByLane(width, height, route, cameraX) {
     (() => {
       const st = rankMap.get('player_you') || { rank: 1 };
       const revBob = !game.raceStarted ? Math.sin(game.elapsed * 26) * 1.1 : 0;
-      const y = laneY(route, game.x, height, PVP_PLAYER_LANE) - 18 + game.suspensionTravel * 0.38 + revBob;
+      const playerLanePos = game.playerLanePos ?? PVP_PLAYER_LANE;
+      const y = laneY(route, game.x, height, playerLanePos) - 18 + game.suspensionTravel * 0.38 + revBob;
+      const draftBadge = game.draftingRival ? ` · 💨 ${Math.round(game.draftCharge || 0)}%` : '';
+      const pName = currentPlayerName();
+      const playerAssetKey = selectedVehicle().asset;
       return {
+        id: 'player_you',
         isPlayer: true,
-        laneIndex: PVP_PLAYER_LANE,
+        carKey: playerAssetKey,
+        laneIndex: playerLanePos,
         worldX: game.x,
         x: game.x - cameraX,
         y,
-        angle: game.pitch,
-        img: images[selectedVehicle().asset],
-        label: `★ YOU · P${st.rank}`,
+        angle: game.pitch + (game.steerTilt || 0),
+        img: images[playerAssetKey],
+        label: `★ YOU (${pName}) · P${st.rank}${draftBadge}`,
         shortName: 'YOU',
         gapLabel: 'YOU',
         rank: st.rank,
-        color: '#38bdf8',
-        throttle: Boolean(input.gas || game.boostActive || !game.raceStarted),
+        color: '#35e58a',
+        throttle: Boolean(input.gas || game.boostActive),
         boosting: Boolean(game.boostActive),
         braking: Boolean(input.brake)
       };
     })()
   ].sort((a, b) => a.laneIndex - b.laneIndex);
+
+  if (game.draftingRival) {
+    const pEnt = entities.find((e) => e.isPlayer);
+    const rEnt = entities.find((e) => e.id === game.draftingRival.id);
+    drawSlipstreamCone(pEnt, rEnt);
+  }
 
   for (const ent of entities) {
     if (!ent.isPlayer && (ent.x < -64 || ent.x > width + 64)) {
@@ -3438,20 +4791,18 @@ function drawParticles(width, height, cameraX) {
   ctx.restore();
 }
 
-function drawBoostGlow(x, y, boosting = false, color = '#38bdf8') {
-  const speedRatio = clamp(Math.abs(game.speed) / Math.max(1, game.stats.topSpeed), 0, 1);
-  const glow = boosting ? 0.82 : clamp((input.gas ? 0.28 : 0) + speedRatio * 0.22 + (game.boostPulse || 0), 0, 0.72);
-  if (glow <= 0.04) return;
+function drawBoostGlow(x, y, boosting = false) {
+  if (!boosting) return;
   ctx.save();
-  ctx.globalAlpha = glow;
+  ctx.globalAlpha = 0.82;
   const pulse = 1 + Math.sin(game.elapsed * 24) * 0.1;
-  const grad = ctx.createRadialGradient(x - 32, y + 14, 4, x - 32, y + 14, (boosting ? 78 : 54) * pulse);
-  grad.addColorStop(0, boosting ? 'rgba(56, 189, 248, 0.85)' : 'rgba(53, 229, 138, 0.52)');
-  grad.addColorStop(0.45, boosting ? 'rgba(53, 229, 138, 0.42)' : 'rgba(56, 189, 248, 0.24)');
+  const grad = ctx.createRadialGradient(x - 32, y + 14, 4, x - 32, y + 14, 78 * pulse);
+  grad.addColorStop(0, 'rgba(56, 189, 248, 0.85)');
+  grad.addColorStop(0.45, 'rgba(53, 229, 138, 0.42)');
   grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
   ctx.fillStyle = grad;
   ctx.beginPath();
-  ctx.ellipse(x - 24, y + 14, (boosting ? 80 : 58) * pulse, 20 * pulse, 0, 0, Math.PI * 2);
+  ctx.ellipse(x - 24, y + 14, 80 * pulse, 20 * pulse, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 }
@@ -3470,7 +4821,7 @@ function drawCar(x, y, angle, img, label, alpha, color, isPlayer = false, ent = 
   ctx.fill();
 
   ctx.strokeStyle = color;
-  ctx.lineWidth = isPlayer ? 2.2 : 1.8;
+  ctx.lineWidth = isPlayer ? 2.4 : 1.8;
   ctx.beginPath();
   ctx.ellipse(0, 21, isPlayer ? 46 : 42, 6.5, 0, 0, Math.PI * 2);
   ctx.stroke();
@@ -3489,19 +4840,12 @@ function drawCar(x, y, angle, img, label, alpha, color, isPlayer = false, ent = 
     ctx.fill();
   }
 
-  // 3. Exhaust & Nitro Flame Jet behind rear bumper (for both Player and Live Rivals!)
-  const showFlame = isPlayer
-    ? (input.gas || game.boostActive || game.boostPulse > 0.1 || !game.raceStarted)
-    : (ent.throttle || ent.boosting || !game.raceStarted);
-  if (showFlame) {
-    const isBoost = isPlayer ? game.boostActive : Boolean(ent.boosting);
-    const flameLen = isBoost
-      ? 38 + Math.sin(game.elapsed * 45) * 10
-      : !game.raceStarted
-        ? 10 + Math.abs(Math.sin(game.elapsed * 28 + x)) * 9
-        : 15 + Math.sin(game.elapsed * 36 + x) * 5;
-    const outerColor = isBoost ? '#38bdf8' : '#f97316';
-    const innerColor = isBoost ? '#6dff9f' : '#fef08a';
+  // 3. Nitro Boost Flame Jet ONLY when actively boosting! (Zero flames during normal driving)
+  const isBoost = isPlayer ? Boolean(game.boostActive) : Boolean(ent.boosting);
+  if (isBoost) {
+    const flameLen = 38 + Math.sin(game.elapsed * 45) * 10;
+    const outerColor = '#38bdf8';
+    const innerColor = '#6dff9f';
     ctx.fillStyle = outerColor;
     ctx.beginPath();
     ctx.moveTo(-40, 13);
@@ -3521,12 +4865,99 @@ function drawCar(x, y, angle, img, label, alpha, color, isPlayer = false, ent = 
     ctx.fill();
   }
 
-  // 4. High-Resolution Vehicle Body Sprite
+  // 4. Multi-Part Animated Vehicle Rig: Coilover Chassis Pitch/Squat + Recessed Wheel Wells + Spinning/Steering JDM Alloy Wheels
   if (hasSprite) {
-    const aspect = Math.max(0.6, Math.min(2.4, img.naturalWidth / Math.max(1, img.naturalHeight)));
-    const targetW = isPlayer ? 96 : 90;
-    const targetH = clamp(targetW / aspect, 40, 62);
-    ctx.drawImage(img, -targetW / 2, 24 - targetH, targetW, targetH);
+    const carKey = ent.carKey || (isPlayer ? selectedVehicle().asset : 'greenCompact');
+    const wheelMeta = RACER_VEHICLE_WHEEL_META[carKey] || RACER_VEHICLE_WHEEL_META.greenCompact;
+    const aspect = Math.max(1.5, Math.min(3.5, img.naturalWidth / Math.max(1, img.naturalHeight)));
+    const targetW = isPlayer ? 126 : 116;
+    const targetH = clamp(targetW / aspect, 36, 56);
+    const bodyLeft = -targetW / 2;
+    const bodyTop = 24 - targetH;
+
+    const isBrakingNow = (isPlayer && input.brake) || (!isPlayer && ent.braking);
+    const chassisPitch = isBoost ? -0.036 : isBrakingNow ? 0.032 : ent.throttle ? -0.014 : 0;
+    const engineHarmonicY = Math.sin((game?.elapsed || 0) * 54 + x * 0.1) * (isBoost ? 0.85 : ent.throttle ? 0.45 : 0.18);
+
+    // Draw articulated chassis body on coilover suspension rig
+    ctx.save();
+    ctx.translate(0, engineHarmonicY);
+    ctx.rotate(chassisPitch);
+    ctx.drawImage(img, bodyLeft, bodyTop, targetW, targetH);
+    ctx.restore();
+
+    // Select custom JDM rim ortho sprite for player or OEM wheel_ortho sprite for each vehicle
+    const customRimImg = isPlayer && activeRimKey !== 'factory' ? images[`rimOrtho_${activeRimKey}`] : null;
+    const oemWheelImg = images[`wheelOrtho_${carKey}`];
+    const wheelSprite = (customRimImg && customRimImg.ready)
+      ? customRimImg
+      : (oemWheelImg && oemWheelImg.ready ? oemWheelImg : null);
+
+    // Exact front & rear hub coordinates mapped from the side.png turnaround geometry
+    const spin = (game?.wheelRotation || 0) + x * 0.014;
+    const rearHubX = bodyLeft + targetW * (wheelMeta?.rearX ?? 0.205);
+    const frontHubX = bodyLeft + targetW * (wheelMeta?.frontX ?? 0.805);
+    const hubY = bodyTop + targetH * (wheelMeta?.wheelY ?? 0.725);
+    const rimR = Math.max(5.8, targetH * (wheelMeta?.radiusH ?? 0.165));
+    const steerSkew = isPlayer ? clamp(Math.abs(game?.steerTilt || 0) * 2.2, 0, 0.22) : 0;
+
+    [rearHubX, frontHubX].forEach((hx, axleIdx) => {
+      const isFront = axleIdx === 1;
+      ctx.save();
+      ctx.translate(hx, hubY);
+      if (isFront && steerSkew > 0.01) {
+        ctx.scale(1 - steerSkew * 0.45, 1);
+      }
+
+      // Dark carbon recessed wheel housing & rubber tire tread ring
+      ctx.fillStyle = '#090d16';
+      ctx.beginPath();
+      ctx.arc(0, 0, rimR * 1.18, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Heated cherry-red carbon-ceramic brake rotor glow under braking
+      if (isBrakingNow) {
+        ctx.fillStyle = 'rgba(255, 59, 31, 0.78)';
+        ctx.beginPath();
+        ctx.arc(0, 0, rimR * 0.78, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (wheelSprite) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(0, 0, rimR, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.rotate(spin);
+        ctx.drawImage(wheelSprite, -rimR, -rimR, rimR * 2, rimR * 2);
+        ctx.restore();
+      } else {
+        ctx.save();
+        ctx.rotate(spin);
+        ctx.strokeStyle = isPlayer ? 'rgba(248, 250, 252, 0.85)' : 'rgba(226, 232, 240, 0.72)';
+        ctx.lineWidth = 1.5;
+        for (let s = 0; s < 6; s += 1) {
+          const sa = (s * Math.PI * 2) / 6;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(Math.cos(sa) * rimR * 0.86, Math.sin(sa) * rimR * 0.86);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Machined alloy outer lip highlight & center lug nut cap
+      ctx.strokeStyle = isPlayer ? 'rgba(226, 232, 240, 0.62)' : 'rgba(148, 163, 184, 0.45)';
+      ctx.lineWidth = 1.0;
+      ctx.beginPath();
+      ctx.arc(0, 0, rimR * 0.94, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = isBoost ? '#38bdf8' : isBrakingNow ? '#ef4444' : '#0f172a';
+      ctx.beginPath();
+      ctx.arc(0, 0, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
   } else {
     ctx.fillStyle = color;
     roundRect(-36, -15, 72, 30, 9);
@@ -3703,7 +5134,7 @@ function drawProblemWarning(width, height) {
   ctx.fillText(game.eventText, x + 38, y + 16);
   ctx.fillStyle = '#bfe9f5';
   ctx.font = '800 8.5px Arial';
-  ctx.fillText(danger ? 'Hold BRAKE below 50 km/h for Clean Brake Bonus!' : 'Skilled driving bonus awarded!', x + 38, y + 28);
+  ctx.fillText(danger ? 'Steer to an open lane or brake <50 km/h!' : 'Skilled driving bonus awarded!', x + 38, y + 28);
   ctx.restore();
 }
 
@@ -3781,7 +5212,13 @@ function drawBar(x, y, width, height, label, pct, dangerHigh = false) {
 }
 
 function activeHazard() {
-  return game.hazards.find((hazard) => game.x >= hazard.x && game.x <= hazard.x + hazard.length);
+  if (!game?.hazards) return null;
+  const playerLaneRound = Math.round(game.playerLanePos ?? PVP_PLAYER_LANE);
+  return game.hazards.find((hazard) => {
+    if (game.x < hazard.x || game.x > hazard.x + hazard.length) return false;
+    const blockedLanes = Array.isArray(hazard.lanes) && hazard.lanes.length ? hazard.lanes : [1, 2];
+    return blockedLanes.includes(playerLaneRound);
+  });
 }
 
 function triggerEvent(text) {
@@ -3805,14 +5242,46 @@ function update(dt) {
   const height = canvas.height;
   const route = game.route;
   const previousX = game.x;
+
+  // Smooth lateral 4-lane steering interpolation
+  const targetLane = clamp(game.playerLane ?? PVP_PLAYER_LANE, 0, 3);
+  const prevLanePos = game.playerLanePos ?? targetLane;
+  game.playerLanePos = prevLanePos + (targetLane - prevLanePos) * Math.min(1, dt * 11.5);
+  game.steerTilt = clamp((targetLane - game.playerLanePos) * 0.14, -0.14, 0.14);
+
+  if (game.shiftBoostTimer > 0) game.shiftBoostTimer = Math.max(0, game.shiftBoostTimer - dt);
+  if (game.slingshotTimer > 0) game.slingshotTimer = Math.max(0, game.slingshotTimer - dt);
+  if (game.shiftCooldown > 0) game.shiftCooldown = Math.max(0, game.shiftCooldown - dt);
+
   const targetPitch = routeAngle(route, game.x, height);
   const slope = Math.sin(targetPitch);
   const hazard = activeHazard();
   const hazardEffect = hazardDamage(hazard);
+  const playerLaneRound = Math.round(game.playerLanePos ?? PVP_PLAYER_LANE);
 
-  // 1. Skilled Hazard Braking vs Hazard Impact
+  // 1A. Lane-Dodge Detection (passing a hazard in an open lane at speed!)
+  for (const h of game.hazards) {
+    if (h.resolved || h.hit) continue;
+    if (game.x >= h.x + h.length * 0.45 && game.x <= h.x + h.length + 45) {
+      const blocked = Array.isArray(h.lanes) && h.lanes.length ? h.lanes : [1, 2];
+      if (!blocked.includes(playerLaneRound)) {
+        h.resolved = true;
+        game.hazardsCleared += 1;
+        game.laneDodges = (game.laneDodges || 0) + 1;
+        const dodgeBonus = 8;
+        game.coins += dodgeBonus;
+        saveData.coins += dodgeBonus;
+        game.boostCharge = clamp((game.boostCharge || 0) + 16, 0, 100);
+        triggerEvent(`⚡ LANE DODGE! +${dodgeBonus} Coins · +16% Nitro`);
+        spawnFloatingReward(`⚡ LANE DODGE +${dodgeBonus}C`, '#38bdf8', game.x, -84);
+      }
+    }
+  }
+
+  // 1B. Skilled Hazard Braking vs Hazard Impact (when in a blocked lane)
   if (hazard && !hazard.hit) {
     hazard.hit = true;
+    hazard.resolved = true;
     game.hazardsCleared += 1;
     const currentKmh = game.telemetry?.kmh || 0;
     if (currentKmh < DAMAGE_SPEED_KMH || (input.brake && currentKmh < DAMAGE_SPEED_KMH + 16)) {
@@ -3824,11 +5293,41 @@ function update(dt) {
       triggerEvent(`✨ CLEAN BRAKE! +${cleanBonus} Coins · 0 Wear`);
       spawnFloatingReward(`✨ CLEAN BRAKE +${cleanBonus}C`, '#35e58a', game.x, -82);
     } else {
-      triggerEvent(`${hazard.type.toUpperCase()} — Brake <${DAMAGE_SPEED_KMH} km/h!`);
+      triggerEvent(`${hazard.type.toUpperCase()} — Steer to open lane or brake!`);
     }
   }
 
-  // 2. Nitro Overdrive Boost logic
+  // 2. Aerodynamic Slipstream Drafting behind Live Rivals in the same lane
+  let activeDraftRival = null;
+  if (game.raceStarted && (game.telemetry?.kmh || 0) > 42) {
+    for (const rival of game.liveRivals || []) {
+      const dx = rival.x - game.x;
+      const laneDiff = Math.abs((rival.lanePos ?? rival.laneIndex) - game.playerLanePos);
+      if (dx > 24 && dx < 235 && laneDiff < 0.62) {
+        activeDraftRival = rival;
+        break;
+      }
+    }
+  }
+  if (activeDraftRival) {
+    game.draftingRival = activeDraftRival;
+    game.draftCharge = clamp((game.draftCharge || 0) + dt * 42, 0, 100);
+    game.boostCharge = clamp((game.boostCharge || 0) + dt * 14, 0, 100);
+  } else {
+    if (game.draftCharge >= 42 && (game.telemetry?.kmh || 0) > 65) {
+      game.slingshotTimer = 1.85;
+      game.slingshots = (game.slingshots || 0) + 1;
+      game.coins += 12;
+      saveData.coins += 12;
+      game.boostCharge = clamp((game.boostCharge || 0) + 18, 0, 100);
+      triggerEvent('🚀 SLINGSHOT OVERDRIVE! +12 Coins · +18% Nitro');
+      spawnFloatingReward('🚀 SLINGSHOT +12C', '#35e58a', game.x, -92);
+    }
+    game.draftingRival = null;
+    game.draftCharge = Math.max(0, (game.draftCharge || 0) - dt * 35);
+  }
+
+  // 3. Nitro Overdrive Boost logic
   if (input.brake) {
     game.boostBurstTimer = 0;
     input.boost = false;
@@ -3851,8 +5350,15 @@ function update(dt) {
     }
   }
 
-  const boostSpeedMult = game.boostActive ? 1.18 : 1;
-  const boostAccelMult = game.boostActive ? 1.42 : 1;
+  const shiftSpeedBonus = game.shiftBoostTimer > 0 ? 1.08 : 1;
+  const slingshotSpeedBonus = game.slingshotTimer > 0 ? 1.10 : 1;
+  const draftSpeedBonus = game.draftingRival ? 1.07 : 1;
+  const boostSpeedMult = (game.boostActive ? 1.18 : 1) * shiftSpeedBonus * slingshotSpeedBonus * draftSpeedBonus;
+
+  const shiftAccelBonus = game.shiftBoostTimer > 0 ? 1.24 : 1;
+  const slingshotAccelBonus = game.slingshotTimer > 0 ? 1.25 : 1;
+  const draftAccelBonus = game.draftingRival ? 1.18 : 1;
+  const boostAccelMult = (game.boostActive ? 1.42 : 1) * shiftAccelBonus * slingshotAccelBonus * draftAccelBonus;
   const effectiveTopSpeed = game.stats.topSpeed * boostSpeedMult;
 
   const speedRatio = clamp(Math.abs(game.speed) / Math.max(1, effectiveTopSpeed), 0, 1);
@@ -3924,7 +5430,7 @@ function update(dt) {
   // Gear Shift Surge & Exhaust Pop
   if (game.telemetry.gear > (game.prevGear || 1) && activeThrottle) {
     game.boostPulse = 0.85;
-    const roadY = routeY(route, game.x, height);
+    const roadY = laneY(route, game.x, height, game.playerLanePos);
     for (let s = 0; s < 5; s += 1) {
       spawnParticle({
         x: game.x - 44,
@@ -3939,78 +5445,10 @@ function update(dt) {
   }
   game.prevGear = game.telemetry.gear;
 
-function updateLiveRivals(dt, height, previousPlayerX) {
-  if (!game?.liveRivals?.length) return;
-  if (!game.raceStarted) {
-    if (input.gas || input.boost || game.boostBurstTimer > 0 || game.speed > 4) {
-      game.raceStarted = true;
-      game.raceStartTime = game.elapsed;
-      spawnFloatingReward('🟢 GO! 4-PLAYER PVP!', '#35e58a', game.x + 28, -86);
-    } else {
-      return;
-    }
-  }
-
-  const raceTime = Math.max(0, game.elapsed - (game.raceStartTime || 0));
-  const baseOffsets = [86, 38, -28];
-
-  game.liveRivals.forEach((rival, idx) => {
-    const prevRivalX = rival.x;
-    const nearHazard = game.hazards?.find((h) => rival.x >= h.x - 42 && rival.x <= h.x + h.length * 0.65);
-    rival.brakeActive = Boolean(nearHazard && rival.speed > 95);
-
-    if (rival.boostCooldown > 0) rival.boostCooldown = Math.max(0, rival.boostCooldown - dt);
-    if (rival.boostTimer > 0) {
-      rival.boostTimer = Math.max(0, rival.boostTimer - dt);
-      rival.boostActive = !rival.brakeActive;
-    } else {
-      rival.boostActive = false;
-    }
-
-    // Dynamic weaving offset so rivals battle wheel-to-wheel in their lanes
-    const wave = Math.sin(raceTime * (0.95 + idx * 0.28) + idx * 1.9) * 52;
-    const boostPenalty = game.boostActive ? -68 : 0;
-    const desiredOffset = baseOffsets[idx % baseOffsets.length] + wave + boostPenalty;
-    const desiredX = Math.max(rival.startX, game.x + desiredOffset);
-
-    // Trigger rival nitro burst when trailing behind or surging on a straight
-    if (!rival.brakeActive && rival.boostCooldown <= 0 && (rival.x < game.x - 45 || Math.sin(raceTime * 1.7 + idx) > 0.82)) {
-      rival.boostTimer = 1.35;
-      rival.boostCooldown = 4.2 + idx * 1.1;
-      rival.boostActive = true;
-    }
-
-    const playerMoving = input.gas || game.boostActive || game.speed > 16;
-    const baseCruise = playerMoving
-      ? Math.max(72, game.speed * rival.skillMult)
-      : (rival.x - game.x < 175 ? 92 * rival.skillMult : 18);
-
-    const rubberForce = clamp((desiredX - rival.x) * 1.65, -75, 88);
-    const hazardSlow = rival.brakeActive ? 0.68 : 1;
-    const rivalBoostMult = rival.boostActive ? 1.16 : 1;
-    const targetSpeed = clamp((baseCruise + rubberForce) * hazardSlow * rivalBoostMult, 16, game.stats.topSpeed * 1.12);
-
-    rival.speed += (targetSpeed - rival.speed) * Math.min(1, dt * 4.5);
-    rival.x = Math.min(game.route.length + 40, rival.x + rival.speed * dt);
-    rival.kmh = clamp(rival.speed * 0.92, 0, 240);
-    rival.gear = clamp(1 + Math.floor(rival.kmh / 38), 1, 6);
-
-    // Overtake detection & reward callout
-    if (raceTime > 1.2 && previousPlayerX <= prevRivalX + 6 && game.x > rival.x + 10) {
-      const overtakeKey = `${rival.id}_${Math.floor(game.distanceM / 180)}`;
-      if (!game.overtakenGhosts.has(overtakeKey)) {
-        game.overtakenGhosts.add(overtakeKey);
-        game.coins += 10;
-        saveData.coins += 10;
-        spawnFloatingReward(`🔥 PASSED ${rival.shortName} +10C`, '#ffd166', game.x, -88);
-      }
-    }
-  });
-}
   updateLiveRivals(dt, height, previousX);
 
   // Spawn Live Tire Smoke, Sparks, Hazard Spray & Nitro Particles
-  const carRoadY = laneY(route, game.x, height, PVP_PLAYER_LANE);
+  const carRoadY = laneY(route, game.x, height, game.playerLanePos);
   if (input.brake && game.telemetry.kmh > 26) {
     spawnParticle({
       x: game.x - 24 + (Math.random() - 0.5) * 14,
@@ -4034,7 +5472,7 @@ function updateLiveRivals(dt, height, previousPlayerX) {
       life: 0.36
     });
   }
-  if (game.boostActive) {
+  if (game.boostActive || game.shiftBoostTimer > 0 || game.slingshotTimer > 0) {
     spawnParticle({
       x: game.x - 48,
       y: carRoadY - 12 + (Math.random() - 0.5) * 6,
@@ -4082,10 +5520,102 @@ function updateLiveRivals(dt, height, previousPlayerX) {
   updateHud();
 }
 
+function updateLiveRivals(dt, height, previousPlayerX) {
+  if (!game?.liveRivals?.length) return;
+  if (!game.raceStarted) {
+    if (input.gas || input.boost || game.boostBurstTimer > 0 || game.speed > 4) {
+      game.raceStarted = true;
+      game.raceStartTime = game.elapsed;
+      spawnFloatingReward('🟢 GO! 4-PLAYER PVP!', '#35e58a', game.x + 28, -86);
+    } else {
+      return;
+    }
+  }
+
+  const raceTime = Math.max(0, game.elapsed - (game.raceStartTime || 0));
+  const baseOffsets = [86, 38, -28];
+
+  game.liveRivals.forEach((rival, idx) => {
+    const prevRivalX = rival.x;
+    if (rival.laneCooldown > 0) rival.laneCooldown = Math.max(0, rival.laneCooldown - dt);
+
+    // Rivals look ahead for blocked hazard lanes and steer to open lanes when possible
+    const upcomingHazard = game.hazards?.find((h) => rival.x >= h.x - 130 && rival.x <= h.x + h.length * 0.5);
+    if (upcomingHazard && rival.laneCooldown <= 0) {
+      const blocked = Array.isArray(upcomingHazard.lanes) ? upcomingHazard.lanes : [1, 2];
+      const curLane = Math.round(rival.targetLane ?? rival.laneIndex);
+      if (blocked.includes(curLane)) {
+        const openLanes = [0, 1, 2, 3].filter((l) => !blocked.includes(l));
+        if (openLanes.length) {
+          rival.targetLane = openLanes[(idx + Math.floor(raceTime)) % openLanes.length];
+          rival.laneCooldown = 2.0;
+        }
+      }
+    }
+    const targetLane = rival.targetLane ?? rival.laneIndex;
+    rival.lanePos = (rival.lanePos ?? rival.laneIndex) + (targetLane - (rival.lanePos ?? rival.laneIndex)) * Math.min(1, dt * 6.5);
+
+    const nearHazard = game.hazards?.find((h) => {
+      if (rival.x < h.x - 24 || rival.x > h.x + h.length * 0.65) return false;
+      const blocked = Array.isArray(h.lanes) ? h.lanes : [1, 2];
+      return blocked.includes(Math.round(rival.lanePos));
+    });
+    rival.brakeActive = Boolean(nearHazard && rival.speed > 95);
+
+    if (rival.boostCooldown > 0) rival.boostCooldown = Math.max(0, rival.boostCooldown - dt);
+    if (rival.boostTimer > 0) {
+      rival.boostTimer = Math.max(0, rival.boostTimer - dt);
+      rival.boostActive = !rival.brakeActive;
+    } else {
+      rival.boostActive = false;
+    }
+
+    const wave = Math.sin(raceTime * (0.95 + idx * 0.28) + idx * 1.9) * 52;
+    const boostPenalty = game.boostActive ? -68 : 0;
+    const desiredOffset = baseOffsets[idx % baseOffsets.length] + wave + boostPenalty;
+    const desiredX = Math.max(rival.startX, game.x + desiredOffset);
+
+    if (!rival.brakeActive && rival.boostCooldown <= 0 && (rival.x < game.x - 45 || Math.sin(raceTime * 1.7 + idx) > 0.82)) {
+      rival.boostTimer = 1.35;
+      rival.boostCooldown = 4.2 + idx * 1.1;
+      rival.boostActive = true;
+    }
+
+    const playerMoving = input.gas || game.boostActive || game.speed > 16;
+    const baseCruise = playerMoving
+      ? Math.max(72, game.speed * rival.skillMult)
+      : (rival.x - game.x < 175 ? 92 * rival.skillMult : 18);
+
+    const rubberForce = clamp((desiredX - rival.x) * 1.65, -75, 88);
+    const hazardSlow = rival.brakeActive ? 0.68 : 1;
+    const rivalBoostMult = rival.boostActive ? 1.16 : 1;
+    const targetSpeed = clamp((baseCruise + rubberForce) * hazardSlow * rivalBoostMult, 16, game.stats.topSpeed * 1.12);
+
+    rival.speed += (targetSpeed - rival.speed) * Math.min(1, dt * 4.5);
+    rival.x = Math.min(game.route.length + 40, rival.x + rival.speed * dt);
+    rival.kmh = clamp(rival.speed * 0.92, 0, 240);
+    rival.gear = clamp(1 + Math.floor(rival.kmh / 38), 1, 6);
+
+    if (raceTime > 1.2 && previousPlayerX <= prevRivalX + 6 && game.x > rival.x + 10) {
+      const overtakeKey = `${rival.id}_${Math.floor(game.distanceM / 180)}`;
+      if (!game.overtakenGhosts.has(overtakeKey)) {
+        game.overtakenGhosts.add(overtakeKey);
+        game.coins += 10;
+        saveData.coins += 10;
+        spawnFloatingReward(`🔥 PASSED ${rival.shortName} +10C`, '#ffd166', game.x, -88);
+      }
+    }
+  });
+}
+
 function collectPickupsAndCheckpoints() {
   const coinMult = game.stats?.worldBuffs?.coinMult || 1;
+  const playerLanePos = game.playerLanePos ?? PVP_PLAYER_LANE;
+  const laneReach = game.boostActive ? 1.65 : 1.18;
   for (const pickup of game.pickups) {
-    if (pickup.collected || Math.abs(game.x - pickup.x) > 44) continue;
+    if (pickup.collected || Math.abs(game.x - pickup.x) > 46) continue;
+    const pLane = pickup.laneIndex !== undefined ? pickup.laneIndex : PVP_PLAYER_LANE;
+    if (pickup.type === 'coin' && Math.abs(playerLanePos - pLane) > laneReach) continue;
     pickup.collected = true;
     if (pickup.type === 'fuel') {
       const amount = 18;
@@ -4123,35 +5653,44 @@ function collectPickupsAndCheckpoints() {
   for (const checkpoint of game.checkpoints) {
     if (checkpoint.used || Math.abs(game.x - checkpoint.x) > 68) continue;
     checkpoint.used = true;
+    game.pitStops = (game.pitStops || 0) + 1;
+    const inPitApron = playerLanePos <= 1.45;
+    const pitBonusMult = inPitApron ? 1.35 : 1.0;
+    if (inPitApron) {
+      game.coins += 15;
+      saveData.coins += 15;
+    }
     if (checkpoint.type === 'fuelStation') {
-      const amount = game.stats.maxFuel * 0.45;
+      const amount = game.stats.maxFuel * 0.48 * pitBonusMult;
       game.fuel = Math.min(game.stats.maxFuel + 36, game.fuel + amount);
-      game.boostCharge = clamp((game.boostCharge || 0) + 25, 0, 100);
+      game.boostCharge = clamp((game.boostCharge || 0) + (inPitApron ? 35 : 25), 0, 100);
       saveData.lifetimeFuel += Math.floor(amount);
-      triggerEvent('⛽ Fuel Pit Stop +25% Nitro');
-      spawnFloatingReward('+Fuel Stop', '#38bdf8', checkpoint.x, -92);
+      triggerEvent(inPitApron ? '⛽ EXPRESS PIT CREW! Full Fuel + 35% Nitro + 15C' : '⛽ Fuel Pit Stop +25% Nitro');
+      spawnFloatingReward(inPitApron ? '⛽ EXPRESS PIT +15C' : '+Fuel Stop', '#38bdf8', checkpoint.x, -92);
     }
     if (checkpoint.type === 'partsStore') {
-      game.parts += 3;
-      saveData.parts += 3;
-      triggerEvent('⚙️ Auto Parts +3');
-      spawnFloatingReward('+3 Parts', '#c4b5fd', checkpoint.x, -92);
+      const partsGain = inPitApron ? 4 : 3;
+      game.parts += partsGain;
+      saveData.parts += partsGain;
+      triggerEvent(`⚙️ Pit Depot +${partsGain} Parts${inPitApron ? ' + 15C' : ''}`);
+      spawnFloatingReward(`+${partsGain} Parts`, '#c4b5fd', checkpoint.x, -92);
     }
     if (checkpoint.type === 'mechanicShop') {
-      const repair = game.stats.wearLimit * 0.5;
+      const repair = game.stats.wearLimit * 0.55 * pitBonusMult;
       game.wear = Math.max(0, game.wear - repair);
       game.usedRepair = true;
       saveData.lifetimeRepairs += 1;
-      triggerEvent('🔧 Mechanic Chassis Overhaul');
-      spawnFloatingReward('🔧 +50% Chassis', '#6dff9f', checkpoint.x, -92);
+      triggerEvent(inPitApron ? '🔧 EXPRESS PIT OVERHAUL! +75% Chassis + 15C' : '🔧 Mechanic Chassis Overhaul');
+      spawnFloatingReward('🔧 Pit Overhaul', '#6dff9f', checkpoint.x, -92);
     }
     if (checkpoint.type === 'wreck') {
-      game.parts += 2;
-      saveData.parts += 2;
-      game.wear = Math.max(0, game.wear - 10);
+      const partsGain = inPitApron ? 3 : 2;
+      game.parts += partsGain;
+      saveData.parts += partsGain;
+      game.wear = Math.max(0, game.wear - 14);
       game.usedRepair = true;
-      triggerEvent('🧰 Salvage +2 Parts');
-      spawnFloatingReward('+2 Parts', '#f97316', checkpoint.x, -92);
+      triggerEvent(`🧰 Salvage Bay +${partsGain} Parts`);
+      spawnFloatingReward(`+${partsGain} Parts`, '#f97316', checkpoint.x, -92);
     }
     saveGameData();
   }
@@ -4213,15 +5752,23 @@ function finishRun(completed) {
 
 function loop(timestamp) {
   if (!document.querySelector('#screen-race.active .roadRunnerShell')) {
+    document.documentElement.classList.remove('rrActiveMatchLock');
     frameId = requestAnimationFrame(loop);
     return;
   }
   const dt = Math.min((timestamp - lastTime) / 1000 || 0.016, 0.05);
   lastTime = timestamp;
-  if (game) {
-    game.elapsed += dt;
-    update(dt);
-    draw();
+  if (game && activeTab === 'drive') {
+    if (!racePaused && (raceFlowState === 'racing' || input.gas || input.brake || input.boost)) {
+      if (raceFlowState !== 'racing' && (input.gas || input.boost)) {
+        raceFlowState = 'racing';
+        syncRaceViewportLock();
+        resizeCanvas();
+      }
+      game.elapsed += dt;
+      update(dt);
+      draw();
+    }
   }
   frameId = requestAnimationFrame(loop);
 }
@@ -4249,10 +5796,111 @@ function triggerNitroBurst() {
   }
 }
 
+function steerPlayerLane(delta = 0, explicitLane = null) {
+  if (!game || game.finished) return;
+  const cur = game.playerLane ?? PVP_PLAYER_LANE;
+  const next = explicitLane !== null ? clamp(explicitLane, 0, 3) : clamp(cur + delta, 0, 3);
+  if (next !== cur) {
+    game.playerLane = next;
+    if (!game.raceStarted) {
+      input.gas = true;
+      window.dispatchEvent(new CustomEvent('roadRunnerFirstGas'));
+    }
+  }
+}
+
+function triggerManualShift() {
+  if (!game || game.finished) return;
+  if ((game.shiftCooldown || 0) > 0) return;
+  const currentGear = game.telemetry?.gear || 1;
+  if (currentGear >= 5) {
+    triggerEvent('⚙️ TOP GEAR (G5) ENGAGED!');
+    return;
+  }
+  const idle = game.telemetry?.idleRpm || 800;
+  const redline = game.telemetry?.redlineRpm || 7000;
+  const rpm = game.telemetry?.rpm || idle;
+  const sweep = clamp((rpm - idle) / Math.max(1, redline - idle), 0, 1);
+
+  if (sweep >= 0.65 && sweep <= 0.96) {
+    const nextGear = Math.min(5, currentGear + 1);
+    game.manualGear = nextGear;
+    game.shiftBoostTimer = 2.1;
+    game.shiftCooldown = 0.55;
+    game.perfectShifts = (game.perfectShifts || 0) + 1;
+    game.coins += 10;
+    saveData.coins += 10;
+    game.boostCharge = clamp((game.boostCharge || 0) + 18, 0, 100);
+    game.speed = Math.min(game.stats.topSpeed * 1.16, game.speed + 16);
+    if (game.telemetry) {
+      game.telemetry.gear = nextGear;
+      game.telemetry.gearLabel = `G${nextGear}`;
+      game.telemetry.rpm = Math.round(idle + (redline - idle) * 0.48);
+    }
+    triggerEvent(`⚡ PERFECT SHIFT TO G${nextGear}! +10 Coins · +18% Nitro`);
+    spawnFloatingReward(`⚡ PERFECT SHIFT G${nextGear} +10C`, '#35e58a', game.x, -90);
+    saveGameData();
+  } else if (sweep >= 0.36) {
+    const nextGear = Math.min(5, currentGear + 1);
+    game.manualGear = nextGear;
+    game.shiftBoostTimer = 0.75;
+    game.shiftCooldown = 0.55;
+    if (game.telemetry) {
+      game.telemetry.gear = nextGear;
+      game.telemetry.gearLabel = `G${nextGear}`;
+      game.telemetry.rpm = Math.round(idle + (redline - idle) * 0.44);
+    }
+    triggerEvent(`⚙️ Upshifted to G${nextGear} — Shift at 75%-92% RPM for Perfect Bonus!`);
+    spawnFloatingReward(`⚙️ SHIFT G${nextGear}`, '#38bdf8', game.x, -80);
+  } else {
+    triggerEvent('⚠️ RPM too low to upshift — Hold GAS into the green zone!');
+  }
+}
+
 function bindControls() {
   window.triggerNitroBoost = triggerNitroBurst;
+  window.rrSteerLane = (delta) => steerPlayerLane(delta);
+  window.rrShiftGear = () => triggerManualShift();
+
+  if (canvas) {
+    canvas.addEventListener('pointerdown', (event) => {
+      if (!game || game.finished) return;
+      const rect = canvas.getBoundingClientRect();
+      const clickY = (event.clientY - rect.top) * (canvas.height / Math.max(1, rect.height));
+      const roadCenterY = routeY(game.route, game.x, canvas.height);
+      const relY = clickY - roadCenterY;
+      if (Math.abs(relY) <= 95) {
+        let bestLane = 0;
+        let bestDist = Infinity;
+        for (let l = 0; l < 4; l += 1) {
+          const d = Math.abs(relY - PVP_LANE_OFFSETS[l]);
+          if (d < bestDist) {
+            bestDist = d;
+            bestLane = l;
+          }
+        }
+        steerPlayerLane(0, bestLane);
+      }
+    });
+  }
+
   document.querySelectorAll('[data-rr-control]').forEach((button) => {
     const control = button.getAttribute('data-rr-control');
+    if (control === 'lane-up' || control === 'lane-down' || control === 'shift') {
+      button.addEventListener('pointerdown', (event) => {
+        event.preventDefault();
+        button.classList.add('active');
+        if (control === 'lane-up') steerPlayerLane(-1);
+        if (control === 'lane-down') steerPlayerLane(1);
+        if (control === 'shift') triggerManualShift();
+      }, { passive: false });
+      const clearActive = () => button.classList.remove('active');
+      button.addEventListener('pointerup', clearActive);
+      button.addEventListener('pointercancel', clearActive);
+      button.addEventListener('pointerleave', clearActive);
+      return;
+    }
+
     const set = (value, event) => {
       if (event) event.preventDefault();
       if (control === 'gas') input.gas = value;
@@ -4289,7 +5937,19 @@ function bindControls() {
       input.brake = true;
       document.querySelector('[data-rr-control="brake"]')?.classList.add('active');
     }
-    if (event.key === ' ' || event.key === 'Shift' || event.key === 'ArrowUp' || event.key.toLowerCase() === 'w') {
+    if (event.key === 'ArrowUp' || event.key.toLowerCase() === 'w') {
+      steerPlayerLane(-1);
+      document.querySelector('[data-rr-control="lane-up"]')?.classList.add('active');
+    }
+    if (event.key === 'ArrowDown' || event.key.toLowerCase() === 's') {
+      steerPlayerLane(1);
+      document.querySelector('[data-rr-control="lane-down"]')?.classList.add('active');
+    }
+    if (event.key.toLowerCase() === 'e' || event.key === 'Shift') {
+      triggerManualShift();
+      document.querySelector('[data-rr-control="shift"]')?.classList.add('active');
+    }
+    if (event.key === ' ') {
       input.boost = true;
       triggerNitroBurst();
       document.querySelector('[data-rr-control="boost"]')?.classList.add('active');
@@ -4304,7 +5964,16 @@ function bindControls() {
       input.brake = false;
       document.querySelector('[data-rr-control="brake"]')?.classList.remove('active');
     }
-    if (event.key === ' ' || event.key === 'Shift' || event.key === 'ArrowUp' || event.key.toLowerCase() === 'w') {
+    if (event.key === 'ArrowUp' || event.key.toLowerCase() === 'w') {
+      document.querySelector('[data-rr-control="lane-up"]')?.classList.remove('active');
+    }
+    if (event.key === 'ArrowDown' || event.key.toLowerCase() === 's') {
+      document.querySelector('[data-rr-control="lane-down"]')?.classList.remove('active');
+    }
+    if (event.key.toLowerCase() === 'e' || event.key === 'Shift') {
+      document.querySelector('[data-rr-control="shift"]')?.classList.remove('active');
+    }
+    if (event.key === ' ') {
       input.boost = false;
       document.querySelector('[data-rr-control="boost"]')?.classList.remove('active');
     }
@@ -4324,7 +5993,7 @@ function mountRoadRunner(force = false) {
     resizeCanvas();
     resetRun();
     refreshPanels();
-    draw();
+    if (raceFlowState === 'racing') draw();
   }
   if (!frameId) {
     lastTime = performance.now();
@@ -4332,10 +6001,271 @@ function mountRoadRunner(force = false) {
   }
 }
 
+window.mountRoadRunnerNow = (force = false) => mountRoadRunner(force);
+
 function publishRaceStage(id) {
   const stage = Number(id);
   if (Number.isFinite(stage) && stage > 0) window.syncCompanionStage?.(stage);
 }
+
+window.rrOpenPrepareScreen = () => {
+  racePaused = false;
+  input.gas = false;
+  input.brake = false;
+  stopEngineSound();
+  stopTireScreech();
+  hidePostRunPanel();
+  activeTab = 'drive';
+  raceFlowState = 'prepare';
+  mountRoadRunner(true);
+};
+
+window.rrStartRaceMatch = () => {
+  racePaused = false;
+  hidePostRunPanel();
+  activeTab = 'drive';
+  raceFlowState = 'racing';
+  syncRaceViewportLock();
+  const pauseModal = document.querySelector('[data-rr-pause-modal]');
+  if (pauseModal) pauseModal.hidden = true;
+  resizeCanvas();
+  resetRun();
+  draw();
+};
+
+window.rrReturnToLobby = () => {
+  racePaused = false;
+  input.gas = false;
+  input.brake = false;
+  stopEngineSound();
+  stopTireScreech();
+  hidePostRunPanel();
+  activeTab = 'drive';
+  raceFlowState = 'lobby';
+  mountRoadRunner(true);
+};
+
+window.rrTogglePauseMenu = (forceState) => {
+  const modal = document.querySelector('[data-rr-pause-modal]');
+  const next = typeof forceState === 'boolean' ? forceState : !racePaused;
+  racePaused = next;
+  if (next) {
+    input.gas = false;
+    input.brake = false;
+    stopEngineSound();
+    stopTireScreech();
+  }
+  if (modal) modal.hidden = !next;
+};
+
+window.rrPauseRestart = () => {
+  window.rrTogglePauseMenu(false);
+  window.restartHillRoute?.();
+};
+
+window.rrQuitToTab = (tab) => {
+  racePaused = false;
+  input.gas = false;
+  input.brake = false;
+  stopEngineSound();
+  stopTireScreech();
+  raceFlowState = 'lobby';
+  syncRaceViewportLock();
+  window.rrSetTab?.(tab || 'garage');
+};
+
+window.rrSetRaceMode = (mode) => {
+  activeRaceMode = mode === 'drag' ? 'drag' : 'circuit3d';
+  saveData.preferredRaceMode = activeRaceMode;
+  saveGameData();
+  if (game) game.raceMode = activeRaceMode;
+  mountRoadRunner(true);
+};
+
+window.rrToggleRaceModeInMatch = () => {
+  activeRaceMode = activeRaceMode === 'circuit3d' ? 'drag' : 'circuit3d';
+  saveData.preferredRaceMode = activeRaceMode;
+  saveGameData();
+  if (game) game.raceMode = activeRaceMode;
+  const inlineBtn = document.querySelector('.rrModeSwitchInlineBtn');
+  if (inlineBtn) {
+    inlineBtn.textContent = activeRaceMode === 'circuit3d' ? '🏎️ 3D CIRCUIT' : '🏁 DRAG SPRINT';
+  }
+  const modePauseBtn = document.querySelector('.rrPauseBtn.mode');
+  if (modePauseBtn) {
+    modePauseBtn.textContent = `🔄 SWITCH MODE (NOW: ${activeRaceMode === 'circuit3d' ? '3D CIRCUIT TRACK' : 'DRAG HIGHWAY SPRINT'})`;
+  }
+  resizeCanvas();
+  draw();
+};
+
+window.rrCycleOwnedCar = (dir = 1) => {
+  const allKeys = Object.keys(VEHICLES);
+  const curIdx = Math.max(0, allKeys.indexOf(saveData.selectedVehicle));
+  const nextKey = allKeys[(curIdx + dir + allKeys.length) % allKeys.length];
+  if (!saveData.unlockedVehicles.includes(nextKey)) {
+    saveData.unlockedVehicles.push(nextKey);
+  }
+  saveData.selectedVehicle = nextKey;
+  saveGameData();
+  mountRoadRunner(true);
+};
+
+window.rrSetCarLivery = (liveryKey) => {
+  const found = SHOWROOM_LIVERIES.find((l) => l.key === liveryKey);
+  if (!found) return;
+  activeLivery = found.key;
+  saveData.selectedLivery = activeLivery;
+  saveGameData();
+  document.querySelectorAll('.rrLiverySwatchBtn').forEach((btn) => {
+    btn.classList.toggle('active', btn.getAttribute('onclick')?.includes(`'${activeLivery}'`));
+  });
+  renderLobbyAndPrepareCanvases();
+};
+
+window.rrSetShowroomCam = (camKey) => {
+  if (!SHOWROOM_CAM_PRESETS[camKey]) return;
+  activeShowroomCam = camKey;
+  activeLobbyBlueprintView = '3d';
+  const overlay = document.querySelector('[data-rr-blueprint-overlay]');
+  if (overlay) overlay.hidden = true;
+  const camBar = document.querySelector('.rrShowroomCamBar');
+  if (camBar) camBar.hidden = false;
+  document.querySelectorAll('.rrBlueprintAngleBtn').forEach((btn) => {
+    btn.classList.toggle('active', btn.getAttribute('onclick')?.includes("'3d'"));
+  });
+  document.querySelectorAll('.rrCamPresetBtn').forEach((btn) => {
+    btn.classList.toggle('active', btn.getAttribute('onclick')?.includes(`'${activeShowroomCam}'`));
+  });
+  renderLobbyAndPrepareCanvases();
+};
+
+window.rrSetCarRim = (rimKey) => {
+  const valid = rimKey === 'factory' || JDM_RIM_CATALOG.some((r) => r.key === rimKey);
+  if (!valid) return;
+  activeRimKey = rimKey;
+  saveData.selectedRim = activeRimKey;
+  saveGameData();
+  document.querySelectorAll('.rrRimSwatchBtn').forEach((btn) => {
+    btn.classList.toggle('active', btn.getAttribute('onclick')?.includes(`'${activeRimKey}'`));
+  });
+  if (activeLobbyBlueprintView === 'wheel') {
+    window.rrSetLobbyBlueprintView?.('wheel');
+  }
+  renderLobbyAndPrepareCanvases();
+};
+
+window.rrSetLobbyBlueprintView = (viewKey) => {
+  const validViews = ['3d', 'iso', 'side', 'front', 'rear', 'top', 'wheel'];
+  if (!validViews.includes(viewKey)) return;
+  activeLobbyBlueprintView = viewKey;
+  const car = selectedVehicle();
+  const mv = RACER_VEHICLE_MULTIVIEW_ASSETS[car.asset] || RACER_VEHICLE_MULTIVIEW_ASSETS.greenCompact;
+  const overlay = document.querySelector('[data-rr-blueprint-overlay]');
+  const host3d = document.querySelector('#rrLobby3dGarageHost');
+  const imgEl = document.querySelector('[data-rr-blueprint-img]');
+  const tagEl = document.querySelector('[data-rr-blueprint-tag]');
+  const camBar = document.querySelector('.rrShowroomCamBar');
+  const labels = {
+    iso: '3/4 ISOMETRIC STUDIO',
+    side: 'ORTHOGRAPHIC SIDE PROFILE',
+    front: 'FRONT FASCIA & AERO SPLITTER',
+    rear: 'REAR DIFFUSER & EXHAUST',
+    top: 'TOP CHASSIS BLUEPRINT',
+    wheel: activeRimKey !== 'factory'
+      ? `CUSTOM JDM RIM · ${(JDM_RIM_CATALOG.find((r) => r.key === activeRimKey)?.label || '').toUpperCase()}`
+      : 'OEM FACTORY SPEC WHEEL & BRAKE CALIPER'
+  };
+  if (host3d) {
+    host3d.hidden = viewKey !== '3d';
+  }
+  if (overlay) {
+    overlay.hidden = viewKey === '3d';
+  }
+  if (camBar) {
+    camBar.hidden = viewKey !== '3d';
+  }
+  if (viewKey !== '3d' && imgEl && mv) {
+    const src = viewKey === 'wheel' && activeRimKey !== 'factory'
+      ? (JDM_RIM_CATALOG.find((r) => r.key === activeRimKey)?.iso || mv.wheel)
+      : (mv[viewKey] || mv.iso);
+    imgEl.src = src;
+    if (tagEl) tagEl.textContent = `365 STUDIO SHOWROOM · ${labels[viewKey] || viewKey.toUpperCase()}`;
+  }
+  document.querySelectorAll('.rrBlueprintAngleBtn').forEach((btn) => {
+    btn.classList.toggle('active', btn.getAttribute('onclick')?.includes(`'${viewKey}'`));
+  });
+  renderLobbyAndPrepareCanvases();
+};
+
+window.rrSetLobbyDock = (dockKey) => {
+  if (!['hub', 'custom', 'dyno'].includes(dockKey)) return;
+  activeLobbyDock = dockKey;
+  document.querySelectorAll('[data-rr-lobby-dock]').forEach((btn) => {
+    btn.classList.toggle('active', btn.getAttribute('data-rr-lobby-dock') === dockKey);
+  });
+  document.querySelectorAll('[data-rr-lobby-pane]').forEach((pane) => {
+    pane.hidden = pane.getAttribute('data-rr-lobby-pane') !== dockKey;
+  });
+};
+
+window.rrSetPrepTab = (prepKey) => {
+  if (!['map', 'grid'].includes(prepKey)) return;
+  activePrepTab = prepKey;
+  document.querySelectorAll('[data-rr-prep-pane]').forEach((pane) => {
+    pane.hidden = pane.getAttribute('data-rr-prep-pane') !== prepKey;
+  });
+  document.querySelectorAll('.rrPrepareStage .rrSubTabBtn').forEach((btn) => {
+    btn.classList.toggle('active', btn.getAttribute('onclick')?.includes(`'${prepKey}'`));
+  });
+  requestAnimationFrame(() => renderLobbyAndPrepareCanvases());
+};
+
+window.rrStepDealershipPage = (delta = 1) => {
+  const filteredEntries = Object.entries(VEHICLES).filter(([, item]) => activeVehicleFilter === 'all' || item.cls === activeVehicleFilter);
+  const totalPages = Math.max(1, Math.ceil(filteredEntries.length / 4));
+  activeDealershipPage = (activeDealershipPage + delta + totalPages) % totalPages;
+  renderVehiclePanel();
+};
+
+window.rrSetTuneTab = (tabKey) => {
+  if (!['powertrain', 'chassis'].includes(tabKey)) return;
+  activeTuneTab = tabKey;
+  renderGaragePanel();
+};
+
+window.rrSetQuestTab = (tabKey) => {
+  if (!['career', 'daily', 'weekly'].includes(tabKey)) return;
+  activeQuestTab = tabKey;
+  renderMissionPanel();
+};
+
+window.rrSetRivalTab = (tabKey) => {
+  if (!['picked', 'friends', 'pro', 'legends'].includes(tabKey)) return;
+  activeRivalTab = tabKey;
+  renderLeaderboardPanel();
+};
+
+window.rrSetContinent = (cont) => {
+  if (!COUNTRY_CONTINENTS.includes(cont)) return;
+  activeContinent = cont;
+  activeContinentPage = 0;
+  renderRoutesPanel();
+};
+
+window.rrStepContinentPage = (delta = 1) => {
+  const list = COUNTRIES.filter((c) => c.continent === activeContinent);
+  const totalPages = Math.max(1, Math.ceil(list.length / 4));
+  activeContinentPage = (activeContinentPage + delta + totalPages) % totalPages;
+  renderRoutesPanel();
+};
+
+window.rrSetShowroomView = (viewKey) => {
+  const validViews = ['iso', 'side', 'front', 'rear', 'top', 'wheel'];
+  if (!validViews.includes(viewKey)) return;
+  activeShowroomView = viewKey;
+  renderVehiclePanel();
+};
 
 window.selectStage = (id) => {
   if (!stageUnlocked(id)) return;
@@ -4344,6 +6274,7 @@ window.selectStage = (id) => {
   saveGameData();
   publishRaceStage(id);
   activeTab = 'drive';
+  raceFlowState = 'prepare';
   mountRoadRunner(true);
 };
 window.nextHillRace = () => {
@@ -4366,11 +6297,18 @@ window.nextHillRace = () => {
     saveGameData();
   }
   activeTab = 'drive';
+  raceFlowState = 'prepare';
   mountRoadRunner(true);
 };
 window.restartHillRoute = () => {
   input.gas = false;
   input.brake = false;
+  racePaused = false;
+  raceFlowState = 'racing';
+  syncRaceViewportLock();
+  const pauseModal = document.querySelector('[data-rr-pause-modal]');
+  if (pauseModal) pauseModal.hidden = true;
+  resizeCanvas();
   resetRun();
   refreshPanels();
   draw();
@@ -4394,10 +6332,7 @@ window.selectRoadRunnerVehicle = (key) => {
   if (!saveData.unlockedVehicles.includes(key)) return;
   saveData.selectedVehicle = key;
   saveGameData();
-  resetRun();
-  refreshPanels();
-  updateHud();
-  draw();
+  mountRoadRunner(true);
 };
 window.unlockRoadRunnerVehicle = (key) => {
   const item = VEHICLES[key];
@@ -4408,10 +6343,7 @@ window.unlockRoadRunnerVehicle = (key) => {
   saveData.unlockedVehicles.push(key);
   saveData.selectedVehicle = key;
   saveGameData();
-  resetRun();
-  refreshPanels();
-  updateHud();
-  draw();
+  mountRoadRunner(true);
 };
 window.buyRoadRunnerUpgrade = (key) => {
   const level = saveData.upgrades[key] || 1;
@@ -4423,13 +6355,20 @@ window.buyRoadRunnerUpgrade = (key) => {
   saveData.parts -= cost.parts;
   saveData.upgrades[key] = level + 1;
   saveGameData();
+  if (activeTab === 'drive') {
+    mountRoadRunner(true);
+    return;
+  }
   resetRun();
   refreshPanels();
   updateHud();
   draw();
 };
 window.rrGoVehicle = (filter) => {
-  if (VEHICLE_FILTERS.includes(filter)) activeVehicleFilter = filter;
+  if (VEHICLE_FILTERS.includes(filter)) {
+    activeVehicleFilter = filter;
+    activeDealershipPage = 0;
+  }
   window.rrSetTab('vehicles');
 };
 window.rrSetTab = (tab) => {
@@ -4440,8 +6379,9 @@ window.rrSetTab = (tab) => {
   document.querySelectorAll('[data-rr-page]').forEach((page) => page.classList.toggle('active', page.getAttribute('data-rr-page') === tab));
   if (tab === 'drive' && game?.stageCode && game.stageCode !== currentStage().id) {
     resetRun();
-    draw();
   }
+  syncRaceViewportLock();
+  requestAnimationFrame(() => renderLobbyAndPrepareCanvases());
   setText('[data-rr-route]', game?.route?.label || currentStage().name || currentStage().id);
   if (tab === 'leaderboard') renderLeaderboardPanel();
   else if (tab === 'garage') renderGaragePanel();
@@ -4474,6 +6414,7 @@ window.rrClearRivals = () => {
 window.rrSetVehicleFilter = (filter) => {
   if (!VEHICLE_FILTERS.includes(filter)) return;
   activeVehicleFilter = filter;
+  activeDealershipPage = 0;
   renderVehiclePanel();
 };
 window.render_game_to_text = () => {
@@ -4547,13 +6488,15 @@ window.advanceTime = (milliseconds) => {
 };
 
 function inject() {
-  document.documentElement.classList.toggle('rrRaceViewport', Boolean(document.querySelector('#screen-race.active')));
-  const screen = document.querySelector('#screen-race.active');
-  if (!screen) {
+  const isRaceActive = Boolean(document.querySelector('#screen-race.active'));
+  document.documentElement.classList.toggle('rrRaceViewport', isRaceActive);
+  if (!isRaceActive) {
+    document.documentElement.classList.remove('rrActiveMatchLock');
     stopEngineSound();
     stopTireScreech();
     return;
   }
+  syncRaceViewportLock();
   requestAnimationFrame(() => {
     mountRoadRunner(false);
     if (window.__openRaceTab) {

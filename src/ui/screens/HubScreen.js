@@ -5,6 +5,7 @@ import { getTotalIdlePerMinute } from '../../systems/idleLineSystem.js';
 import { fmt } from '../../systems/economySystem.js';
 import { RICHDOM_WHEEL_WEDGES, isFreeTycoonSpinAvailable } from '../../systems/mergeSystem.js';
 import { UI_ICONS } from '../../data/uiIconMap.js';
+import { publicAsset } from '../../data/assetUrl.js';
 
 function recommendedActionForObjective(objective) {
   const key = objective?.key || '';
@@ -53,7 +54,7 @@ function renderRichdomWheelRow(state) {
   const lastWedge = state?.tycoonWheel?.lastResult?.wedge;
   return `
     <section class="adcapRow richdomWheelRow" aria-label="Tycoon Lucky Wheel">
-      <div class="adcapIcon"><img src="${UI_ICONS.trophy}" alt=""></div>
+      <div class="adcapIcon"><img src="${publicAsset('assets/Buildings/365-dealership-3bay.png')}" alt=""></div>
       <button class="adcapBuy" type="button" data-action="openTycoonWheel">
         <b>TYCOON LUCKY WHEEL</b>
         <small>${freeReady ? '🎁 1 Free Daily Spin Ready!' : 'Spin for 1,000G Jackpot & Parts'}</small>
@@ -134,7 +135,7 @@ function renderRichdomWheelModal(state) {
 }
 
 function tile(screen, icon, title, detail) {
-  return `<button class="homeTile" type="button" data-action="screen" data-screen="${screen}"><img src="${icon}" alt=""><b>${title}</b><small>${detail}</small></button>`;
+  return `<button class="homeTile" type="button" data-action="screen" data-screen="${screen}"><img src="${icon}" alt="" draggable="false"><b>${title}</b><small>${detail}</small></button>`;
 }
 
 export function renderHubScreen(state) {
@@ -149,40 +150,56 @@ export function renderHubScreen(state) {
   const empireRate = rateEntries.length
     ? rateEntries.slice(0, 3).map(([res, val]) => `+${fmt(val)} ${res}/m`).join(' · ')
     : 'Hire Managers in Supplies for 24/7 idle income';
+  const activeCar = (typeof window !== 'undefined' && window.__active365Vehicle) || {
+    label: 'Skyline GT-R R32 Group-A',
+    cls: 'race',
+    modelCode: 'BNR32',
+    pr: 485,
+    iso: publicAsset('/assets/vehicles/v2/gtrR32Gunmetal/iso.png')
+  };
 
   return ScreenFrame({
-    title: 'Home',
+    title: '365 HQ',
     subtitle: `Empire Rate: ${empireRate}`,
     badge: `Stage ${state.stage || 1}`,
     className: 'hubMobileHome',
     body: `
       ${SubTabBar({
         tabs: [
-          { label: 'Today', screen: 'hub', icon: 'home', active: true },
-          { label: 'World Map', screen: 'world', icon: 'home' }
+          { label: '365 Campus', screen: 'hub', icon: 'home', active: true },
+          { label: '3D World Map', screen: 'world', icon: 'home' },
+          { label: `VIP ${state.vipLevel || 0}`, screen: 'vip', icon: 'trophy' }
         ]
       })}
+      <section class="hubActiveCarCard" aria-label="Selected Active 3D Vehicle">
+        <div class="hubActiveCarVisual">
+          <img data-active-365-vehicle-img src="${activeCar.iso}" alt="${activeCar.label}" draggable="false">
+        </div>
+        <div class="hubActiveCarCopy">
+          <div class="hubActiveCarBadges">
+            <span class="rrShowroomClassBadge" data-active-365-vehicle-code>${(activeCar.cls || 'race').toUpperCase()} · ${activeCar.modelCode || '365'}</span>
+            <span class="rrShowroomPrBadge" data-active-365-vehicle-pr>⚡ PR ${activeCar.pr || 485}</span>
+          </div>
+          <h4 data-active-365-vehicle-label>${activeCar.label}</h4>
+          <small>Active 3D Vehicle across Showroom, Dyno &amp; Track</small>
+        </div>
+        <button type="button" class="btn primary small" data-action="screen" data-screen="race">🏁 Race ▶</button>
+      </section>
       ${away}
       ${wheelRow}
       <section class="adcapRow">
-        <div class="adcapIcon"><img src="${UI_ICONS.race}" alt=""></div>
+        <div class="adcapIcon"><img data-active-365-vehicle-img src="${activeCar.iso}" alt=""></div>
         <button class="adcapBuy" data-action="screen" data-screen="${recommended.screen}"><b>${recommended.label}</b><small>${recommended.detail}</small></button>
         <div class="adcapTrack"><em>${next ? 'Next job' : 'Ready'}</em></div>
         <button class="adcapManager" data-action="screen" data-screen="${recommended.screen}"><b>Go</b></button>
       </section>
-      <button class="homeVip" type="button" data-action="screen" data-screen="vip">
-        <b>VIP ${state.vipLevel || 0}</b>
-        <span>Open the toolbox shop</span>
-      </button>
       <div class="homeGrid">
-        ${tile('race', UI_ICONS.race, 'Race', 'Stage map')}
-        ${tile('lines', UI_ICONS.tools, 'Supplies', 'Stock the shop')}
-        ${tile('merge', UI_ICONS.parts, 'Parts', 'Merge pairs')}
-        ${tile('garage', UI_ICONS.garage, 'Garage', 'Build rooms')}
+        ${tile('race', publicAsset('assets/Buildings/365-raceway-complex.png'), 'Raceway', '3D Showroom & Track')}
+        ${tile('lines', publicAsset('assets/Buildings/365-parts-warehouse.png'), 'Supplies', '24/7 Auto Supply')}
+        ${tile('merge', publicAsset('assets/Buildings/365-parts-counter.png'), 'Parts Bay', 'Merge 3D Parts')}
+        ${tile('garage', publicAsset('assets/Buildings/365-service-2bay.png'), '2-Bay Garage', 'Build & Expand')}
       </div>
-      <a class="homeLink" href="https://www.365motorsales.com" target="_blank" rel="noopener">Visit 365 Motor Sales</a>
       ${wheelModal}
     `
   });
 }
-

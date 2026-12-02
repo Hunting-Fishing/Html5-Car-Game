@@ -11,6 +11,7 @@ import { fmt, costToText, canAfford } from '../../systems/economySystem.js';
 import { getBuildCommunicationState, publishBuildCommunicationState } from '../../systems/buildCommunicationSystem.js';
 import { getLineCycleMs, getLineIncome, getLineState, hasManager, canCollectLine } from '../../systems/idleLineSystem.js';
 import { upgradeCost, nextBuildingCost } from '../../systems/upgradeSystem.js';
+import { publicAsset } from '../../data/assetUrl.js';
 
 const WORLD_BUILDING_LABELS = {
   streetKiosk: 'Kiosk',
@@ -24,6 +25,19 @@ const WORLD_BUILDING_LABELS = {
 };
 
 const GARAGE_DRAWER_TABS = ['room', 'systems', 'supplier'];
+let activeGarageWing = 1;
+
+if (typeof window !== 'undefined') {
+  window.set365GarageWing = (wing) => {
+    activeGarageWing = Number(wing) === 2 ? 2 : 1;
+    document.querySelectorAll('[data-garage-wing-btn]').forEach((btn) => {
+      btn.classList.toggle('active', Number(btn.getAttribute('data-garage-wing-btn')) === activeGarageWing);
+    });
+    document.querySelectorAll('[data-garage-wing-pane]').forEach((pane) => {
+      pane.hidden = Number(pane.getAttribute('data-garage-wing-pane')) !== activeGarageWing;
+    });
+  };
+}
 
 function upgradeIconKey(def) {
   const byKey = {
@@ -40,23 +54,41 @@ function upgradeIconKey(def) {
 export function renderGarageScreen(state) {
   const buildComm = publishBuildCommunicationState(state);
   const buildPct = Math.round((buildComm.builtCount / Math.max(1, buildComm.totalSystems)) * 100);
-  const drawerTab = GARAGE_DRAWER_TABS.includes(state.garage?.drawerTab) ? state.garage.drawerTab : 'room';
-  const selectedRoom = selectedGarageRoom(state);
-  const selectedSystem = selectedGarageSystem(state);
+  const activeCar = (typeof window !== 'undefined' && window.__active365Vehicle) || {
+    label: 'Skyline GT-R R32 Group-A',
+    pr: 485,
+    iso: publicAsset('/assets/vehicles/v2/gtrR32Gunmetal/iso.png')
+  };
+  const wing1Rooms = AUTO_SHOP_ROOMS.slice(0, 4);
+  const wing2Rooms = AUTO_SHOP_ROOMS.slice(4, 8);
 
   return ScreenFrame({
-    title: 'Garage',
-    subtitle: 'Build rooms, feed World inventory, and unlock Supplies.',
+    title: '365 Service Bays',
+    subtitle: 'Build 3D service rooms, feed World inventory, and unlock Supplies.',
     badge: `${buildPct}% online`,
     className: 'garagePlayArea',
     body: `
       <section class="garageHero">
+        <div class="garageHeroCarMini">
+          <img data-active-365-vehicle-img src="${activeCar.iso}" alt="${activeCar.label}" draggable="false">
+          <div>
+            <b data-active-365-vehicle-label>${activeCar.label}</b>
+            <span data-active-365-vehicle-pr>⚡ PR ${activeCar.pr || 485}</span>
+          </div>
+        </div>
         <div><b>${buildPct}%</b><span>Shop online</span></div>
-        <div><b>${buildComm.unlockedLineCount}/${buildComm.totalLineCount}</b><span>Supplies open</span></div>
-        <button class="btn gold" data-action="screen" data-screen="lines">Open Supplies</button>
+        <div><b>${buildComm.unlockedLineCount}/${buildComm.totalLineCount}</b><span>Supplies</span></div>
+        <button class="btn gold small" data-action="screen" data-screen="lines">Supplies ▶</button>
       </section>
-      <div class="garageCardGrid">
-        ${AUTO_SHOP_ROOMS.map((room) => renderGarageCard(state, room)).join('')}
+      <div class="rrSubTabNav" role="tablist" aria-label="Garage Facility Wings">
+        <button type="button" class="rrSubTabBtn ${activeGarageWing === 1 ? 'active' : ''}" data-garage-wing-btn="1" onclick="window.set365GarageWing?.(1)">🏗️ WING 1 · CORE BAYS (4)</button>
+        <button type="button" class="rrSubTabBtn ${activeGarageWing === 2 ? 'active' : ''}" data-garage-wing-btn="2" onclick="window.set365GarageWing?.(2)">⚡ WING 2 · PRO EXPANSION (4)</button>
+      </div>
+      <div class="garageCardGrid" data-garage-wing-pane="1" ${activeGarageWing === 1 ? '' : 'hidden'}>
+        ${wing1Rooms.map((room) => renderGarageCard(state, room)).join('')}
+      </div>
+      <div class="garageCardGrid" data-garage-wing-pane="2" ${activeGarageWing === 2 ? '' : 'hidden'}>
+        ${wing2Rooms.map((room) => renderGarageCard(state, room)).join('')}
       </div>
     `
   });
@@ -114,10 +146,11 @@ function renderGarageCard(state, room) {
   const building = data.requiredBuilding;
   const cost = building ? nextBuildingCost(state, building) : null;
   const canBuy = cost && canAfford(state, cost);
+  const guideTarget = building?.key === 'partsStorage' && !(state.objectives?.buildStorage) ? 'buildPartsStorage' : '';
   return `
-    <article class="adcapRow garageRoomCard ${data.unlocked ? '' : 'lockedLine'}">
+    <article class="adcapRow garageRoomCard ${data.unlocked ? '' : 'lockedLine'}" ${guideTarget ? `data-guide-target="${guideTarget}"` : ''}>
       <div class="adcapIcon"><img src="${buildRoomAssetForKey(room.key) || room.asset}" alt=""><b>${data.level || 0}</b></div>
-      <button class="adcapBuy" data-action="building" data-key="${building?.key || ''}" ${canBuy ? '' : 'disabled'}>
+      <button class="adcapBuy" data-action="building" data-key="${building?.key || ''}" ${guideTarget ? 'data-guide-target="buildPartsStorage"' : ''} ${canBuy ? '' : 'disabled'}>
         <b>${cost ? costToText(cost) : 'Open'}</b>
         <small>${room.name}</small>
       </button>
@@ -281,7 +314,6 @@ function renderBuildingCompact(state, building, selected) {
   const system = connection ? getBuildCommunicationState(state).systems.find((item) => item.key === connection.key) : null;
   const asset = buildSystemAssetForKey(building.key);
   const pct = Math.round((level / Math.max(1, building.max)) * 100);
-  const actionLabel = cost ? (level > 0 ? 'Upgrade' : 'Build') : 'Done';
   const costText = cost ? costToText(cost) : 'Maxed';
   const guideTarget = building.key === 'partsStorage' && !(state.objectives?.buildStorage) ? 'buildPartsStorage' : '';
   return `

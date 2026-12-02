@@ -2206,8 +2206,7 @@ function makeIsoFanRotor(x, y, radius = 9, color = 0xcbd5e1) {
 }
 
 function attachClashBuildingRig(rigRoot, type, spriteSize) {
-  const s = spriteSize / 200;
-  const parts = {
+  return {
     rotors: [],
     strobes: [],
     holoSign: null,
@@ -2222,172 +2221,6 @@ function attachClashBuildingRig(rigRoot, type, spriteSize) {
     craneArm: null,
     trackCar: null
   };
-
-  const overlay = new PIXI.Container();
-  overlay.zIndex = 20;
-  rigRoot.addChild(overlay);
-
-  if (type === 'garage') {
-    const f1 = makeIsoFanRotor(-8 * s, -69 * s, 7.5 * s, 0xe2e8f0);
-    const f2 = makeIsoFanRotor(7 * s, -61 * s, 7.5 * s, 0xe2e8f0);
-    overlay.addChild(f1, f2);
-    parts.rotors.push(f1, f2);
-
-    const liftCar = new PIXI.Container();
-    liftCar.x = -38 * s;
-    liftCar.y = 8 * s;
-    const liftBeam = roundRect(-14 * s, 6 * s, 28 * s, 4 * s, 2, 0xfacc15, { width: 1, color: 0x0f172a });
-    const carGlow = circle(0, 0, 14 * s, { color: 0x38bdf8, alpha: 0.28 });
-    const bayCar = assetSprite(WORLD_ASSETS.vehicles.blueCar, 0, -2 * s, 38 * s, 26 * s, 0.95);
-    liftCar.addChild(carGlow, liftBeam);
-    if (bayCar) liftCar.addChild(bayCar);
-    overlay.addChild(liftCar);
-    parts.liftCar = { node: liftCar, baseY: 8 * s, amp: 4.5 * s };
-
-    const weldingArc = new PIXI.Container();
-    weldingArc.x = -2 * s;
-    weldingArc.y = 28 * s;
-    const arcCore = circle(0, 0, 12 * s, { color: 0x38bdf8, alpha: 0.55 });
-    const arcCenter = circle(0, 0, 4.5 * s, { color: 0xffffff, alpha: 0.95 });
-    weldingArc.addChild(arcCore, arcCenter);
-    overlay.addChild(weldingArc);
-    parts.weldingArc = weldingArc;
-  } else if (type === 'partsHub' || type === 'partsWarehouse') {
-    const fanCoords = [[-48, -46], [-32, -55], [-34, -38], [-18, -46]];
-    for (const [fx, fy] of fanCoords) {
-      const rotor = makeIsoFanRotor(fx * s, fy * s, 6.5 * s, 0x99f6e4);
-      overlay.addChild(rotor);
-      parts.rotors.push(rotor);
-    }
-
-    const forklift = new PIXI.Container();
-    forklift.x = -24 * s;
-    forklift.y = 44 * s;
-    const fkBody = new PIXI.Graphics();
-    fkBody.roundRect(-8 * s, -7 * s, 16 * s, 12 * s, 3).fill({ color: 0xf59e0b }).stroke({ width: 1.5, color: 0x0f172a });
-    fkBody.roundRect(-5 * s, -12 * s, 10 * s, 7 * s, 2).fill({ color: 0x1e293b });
-    fkBody.roundRect(7 * s, -5 * s, 9 * s, 8 * s, 1.5).fill({ color: 0xfcd34d }).stroke({ width: 1, color: 0x78350f });
-    const fkBeacon = circle(0, -14 * s, 3 * s, { color: 0xfef08a, alpha: 0.95 });
-    forklift.addChild(fkBody, fkBeacon);
-    overlay.addChild(forklift);
-    parts.forklift = { node: forklift, baseX: -24 * s, baseY: 44 * s, rangeX: 22 * s, rangeY: 13 * s };
-  } else if (type === 'dealerShowroom') {
-    const turntableRing = new PIXI.Container();
-    turntableRing.x = -12 * s;
-    turntableRing.y = 22 * s;
-    turntableRing.scale.y = 0.56;
-    const tg = new PIXI.Graphics();
-    tg.circle(0, 0, 26 * s).stroke({ width: 2.5, color: 0xfacc15, alpha: 0.82 });
-    tg.arc(0, 0, 26 * s, 0, Math.PI * 0.65).stroke({ width: 4, color: 0x35e58a, alpha: 0.95 });
-    tg.arc(0, 0, 26 * s, Math.PI, Math.PI * 1.65).stroke({ width: 4, color: 0x38bdf8, alpha: 0.95 });
-    turntableRing.addChild(tg);
-    overlay.addChild(turntableRing);
-    parts.turntableRing = turntableRing;
-
-    const makeBeam = (bx, by) => {
-      const b = new PIXI.Container();
-      b.x = bx;
-      b.y = by;
-      const g = new PIXI.Graphics();
-      g.poly([0, 0, -18 * s, -48 * s, 18 * s, -48 * s]).fill({ color: 0xfef08a, alpha: 0.24 });
-      g.circle(0, 0, 4 * s).fill({ color: 0xffffff, alpha: 0.95 });
-      b.addChild(g);
-      return b;
-    };
-    const beamA = makeBeam(-54 * s, -42 * s);
-    const beamB = makeBeam(2 * s, -74 * s);
-    overlay.addChild(beamA, beamB);
-    parts.searchlightA = beamA;
-    parts.searchlightB = beamB;
-  } else if (type === 'towDispatch') {
-    const radarWave = new PIXI.Container();
-    radarWave.x = -22 * s;
-    radarWave.y = -56 * s;
-    const rg = new PIXI.Graphics();
-    rg.circle(0, 0, 18 * s).stroke({ width: 2, color: 0x38bdf8, alpha: 0.85 });
-    rg.circle(0, 0, 10 * s).stroke({ width: 1.5, color: 0x67e8f9, alpha: 0.95 });
-    radarWave.addChild(rg);
-    overlay.addChild(radarWave);
-    parts.radarWave = radarWave;
-
-    const s1 = circle(-39 * s, -38 * s, 6 * s, { color: 0xf59e0b, alpha: 0.95 });
-    const s2 = circle(28 * s, -15 * s, 6 * s, { color: 0xef4444, alpha: 0.95 });
-    const s3 = circle(-3 * s, 16 * s, 5 * s, { color: 0xfacc15, alpha: 0.95 });
-    overlay.addChild(s1, s2, s3);
-    parts.strobes.push(s1, s2, s3);
-  } else if (type === 'tireRepair') {
-    const tireRotor = new PIXI.Container();
-    tireRotor.x = -12 * s;
-    tireRotor.y = -58 * s;
-    tireRotor.scale.x = 0.82;
-    const tg = new PIXI.Graphics();
-    tg.circle(0, 0, 18 * s).stroke({ width: 3, color: 0x38bdf8, alpha: 0.92 });
-    for (let i = 0; i < 5; i++) {
-      const a = (i * Math.PI * 2) / 5;
-      tg.moveTo(0, 0).lineTo(Math.cos(a) * 15 * s, Math.sin(a) * 15 * s).stroke({ width: 2.5, color: 0xfacc15, alpha: 0.95 });
-    }
-    tg.circle(0, 0, 4 * s).fill({ color: 0xfef08a });
-    tireRotor.addChild(tg);
-    overlay.addChild(tireRotor);
-    parts.rotors.push(tireRotor);
-
-    const f1 = makeIsoFanRotor(44 * s, -42 * s, 6 * s, 0x99f6e4);
-    const f2 = makeIsoFanRotor(56 * s, -35 * s, 6 * s, 0x99f6e4);
-    overlay.addChild(f1, f2);
-    parts.rotors.push(f1, f2);
-  } else if (type === 'privateShop') {
-    for (const [fx, fy] of [[-46, -37], [-30, -47], [-14, -56], [2, -65]]) {
-      const r = makeIsoFanRotor(fx * s, fy * s, 6.5 * s, 0xc4b5fd);
-      overlay.addChild(r);
-      parts.rotors.push(r);
-    }
-    const dynoFlame = new PIXI.Container();
-    dynoFlame.x = -10 * s;
-    dynoFlame.y = 22 * s;
-    const fg = new PIXI.Graphics();
-    fg.circle(0, 0, 10 * s).fill({ color: 0x38bdf8, alpha: 0.65 });
-    fg.circle(-4 * s, 2 * s, 5 * s).fill({ color: 0xfacc15, alpha: 0.95 });
-    dynoFlame.addChild(fg);
-    overlay.addChild(dynoFlame);
-    parts.dynoFlame = dynoFlame;
-  } else if (type === 'salvageBlock') {
-    const craneArm = new PIXI.Container();
-    craneArm.x = 56 * s;
-    craneArm.y = 4 * s;
-    const cg = new PIXI.Graphics();
-    cg.circle(0, 8 * s, 10 * s).fill({ color: 0xf97316, alpha: 0.85 }).stroke({ width: 2, color: 0xfef08a });
-    cg.moveTo(-8 * s, 12 * s).lineTo(-12 * s, 20 * s).stroke({ width: 2, color: 0x38bdf8 });
-    cg.moveTo(8 * s, 12 * s).lineTo(12 * s, 20 * s).stroke({ width: 2, color: 0x38bdf8 });
-    craneArm.addChild(cg);
-    overlay.addChild(craneArm);
-    parts.craneArm = { node: craneArm, baseX: 56 * s, baseY: 4 * s };
-  } else if (type === 'testTrack') {
-    const f1 = makeIsoFanRotor(-14 * s, -54 * s, 6.5 * s, 0xe2e8f0);
-    const f2 = makeIsoFanRotor(-2 * s, -48 * s, 6.5 * s, 0xe2e8f0);
-    overlay.addChild(f1, f2);
-    parts.rotors.push(f1, f2);
-
-    const g1 = circle(-62 * s, -2 * s, 4.5 * s, { color: 0xef4444, alpha: 0.95 });
-    const g2 = circle(-54 * s, -6 * s, 4.5 * s, { color: 0x22c55e, alpha: 0.95 });
-    overlay.addChild(g1, g2);
-    parts.strobes.push(g1, g2);
-
-    const driftSmoke = circle(42 * s, 44 * s, 9 * s, { color: 0xe2e8f0, alpha: 0.55 });
-    overlay.addChild(driftSmoke);
-    parts.trackCar = { smoke: driftSmoke, baseX: 42 * s, baseY: 44 * s };
-  } else if (type === 'streetKiosk') {
-    const holo = new PIXI.Container();
-    holo.x = 12 * s;
-    holo.y = -32 * s;
-    const hg = new PIXI.Graphics();
-    hg.circle(0, 0, 14 * s).fill({ color: 0x35e58a, alpha: 0.22 }).stroke({ width: 2, color: 0x35e58a, alpha: 0.9 });
-    hg.circle(0, 0, 5 * s).fill({ color: 0x67e8f9, alpha: 0.95 });
-    holo.addChild(hg);
-    overlay.addChild(holo);
-    parts.holoSign = { node: holo, baseY: -32 * s };
-  }
-
-  return parts;
 }
 
 // 3D Extruded Isometric Diamond Plaza Pad under each building (Simpsons: Tapped Out / SimCity BuildIt style)
@@ -2506,7 +2339,7 @@ function buildingVisual({ x, y, wCells, hCells, type, name, alpha = 1, rotation 
   c.addChild(rigRoot);
 
   const spriteSize = Math.max(162, w * 1.36, h * 1.36);
-  const art = assetSprite(buildingAssetForKey(type, name, buildingState?.level || 1), 0, 0, spriteSize, spriteSize, 1);
+  const art = assetSprite(buildingAssetForKey(type, name, buildingState?.level || 1), 0, -4, spriteSize * 1.14, spriteSize * 0.96, 1);
   if (art) {
     art.zIndex = 10;
     art.rotation = (Math.abs(Number(rotation) || 0) % 4) * Math.PI / 2;
@@ -4475,25 +4308,92 @@ function renderVehicleTuneTab(trafficItem, spec, upState, totalHp) {
   `;
 }
 
+function mapCityKeyToShowroomKey(key) {
+  const map = {
+    skylineR34: 'gtrR34Blue',
+    blueCar: 'gtrR34Blue',
+    mustangFastback: 'quattroB2',
+    naMuscle: 'quattroB2',
+    pajeroEvo: 'desertRunner',
+    compactCar: 'desertRunner',
+    silviaS15: 'greenCompact',
+    rallyCar: 'rallyLite',
+    sx180: 'hatchback',
+    jdmGtCoupe: 'hatchback',
+    zx300: 'z33Orange',
+    bajaSuv: 'z33Orange',
+    rx7Spirit: 'rx7Fd',
+    yellowCar: 'rx7Fd',
+    supraMk4: 'f1Monaco',
+    superCar: 'superCoupe',
+    greenTruck: 'pickup',
+    towTruck: 'exportVan',
+    deliveryVan: 'serviceVan'
+  };
+  return map[key] || key || 'gtrR32Gunmetal';
+}
+
+window.setActiveShowroomVehicleFromWorldSafe = (cityKey) => {
+  const showroomKey = mapCityKeyToShowroomKey(cityKey);
+  if (typeof window.select365ShowroomCar === 'function') {
+    window.select365ShowroomCar(showroomKey);
+  } else {
+    const spec = VEHICLE_SPECS[showroomKey] || VEHICLE_SPECS[cityKey] || VEHICLE_SPECS.gtrR32Gunmetal;
+    const detail = {
+      key: showroomKey,
+      asset: showroomKey,
+      label: spec.name || showroomKey,
+      cls: spec.market || 'JDM Legend',
+      pr: Math.round((spec.hp || 520) * 0.92),
+      iso: spec.iso || '/assets/vehicles/v2/gtrR32Gunmetal/iso.png'
+    };
+    window.__active365Vehicle = detail;
+    window.dispatchEvent(new CustomEvent('365VehicleChanged', { detail }));
+  }
+  if (traffic[0]) {
+    traffic[0].assetKey = showroomKey;
+  }
+  lastVehicleActionNote = `Selected ${VEHICLE_SPECS[showroomKey]?.name || showroomKey} as your Active 365 Vehicle across all modes!`;
+  if (selectedVehicleItem) openVehicleInspector(selectedVehicleItem, true);
+  return true;
+};
+
+if (typeof window !== 'undefined' && !window.__worldActiveVehicleListenerBound) {
+  window.__worldActiveVehicleListenerBound = true;
+  window.addEventListener('365VehicleChanged', (ev) => {
+    const nextKey = ev?.detail?.key || window.__active365Vehicle?.key;
+    if (!nextKey) return;
+    if (traffic && traffic[0]) {
+      traffic[0].assetKey = nextKey;
+    }
+    try {
+      rebuildFixedBuildings();
+    } catch {}
+  });
+}
+
 function renderVehicleFleetTab(trafficItem, spec) {
   const curKey = trafficItem?.assetKey || 'skylineR34';
+  const activeShowroomKey = window.__active365Vehicle?.key || 'gtrR32Gunmetal';
+  const mappedKey = mapCityKeyToShowroomKey(curKey);
+  const isCurrentActive = curKey === activeShowroomKey || mappedKey === activeShowroomKey;
   const fleetQuickList = [
-    { key: 'skylineR34', label: 'R34 Skyline' },
-    { key: 'mustangFastback', label: 'Mustang V8' },
-    { key: 'rx7Spirit', label: 'RX-7 FD3S' },
-    { key: 'silviaS15', label: 'Silvia S15' },
-    { key: 'pajeroEvo', label: 'Pajero 4x4' },
-    { key: 'superCar', label: 'Apex V10' }
+    { key: 'gtrR32Gunmetal', label: 'R32 GT-R' },
+    { key: 'gtrR34Blue', label: 'R34 Skyline' },
+    { key: 'rx7Fd', label: 'RX-7 FD3S' },
+    { key: 'hatchback', label: 'AE86 Trueno' },
+    { key: 'superCoupe', label: 'NSX-R NA1' },
+    { key: 'f1Monaco', label: 'Supra A80' }
   ];
 
   return `
     <div class="vehicleTabPane mgTabPane" data-vehicle-tab-pane="fleet">
       <div class="mgActionRow">
-        <button type="button" class="btn primary mgBigBtn" onclick="window.openPersonGameScreenSafe?.('race')">
-          🏎️ Race ${escapeHtml(spec.market || 'Street')} Class
+        <button type="button" class="btn ${isCurrentActive ? 'ghost' : 'gold'} mgBigBtn" onclick="window.setActiveShowroomVehicleFromWorldSafe?.('${escapeHtml(curKey)}')">
+          ${isCurrentActive ? '✓ Active 365 Vehicle' : '⭐ Set Active Car'}
         </button>
-        <button type="button" class="btn gold mgBigBtn" onclick="window.openPersonGameScreenSafe?.('garage')">
-          🏢 365 Garage &amp; Showroom
+        <button type="button" class="btn primary mgBigBtn" onclick="window.openPersonGameScreenSafe?.('race')">
+          🏎️ Race ${escapeHtml(spec.market || 'Street')}
         </button>
       </div>
 
@@ -4525,7 +4425,7 @@ function renderVehicleSheet(trafficItem) {
   const paintHex = `#${Number(spec.body || spec.bodyColor || 0x0284c7).toString(16).padStart(6, '0')}`;
   const trimHex = `#${Number(spec.trim || spec.accentColor || 0x38bdf8).toString(16).padStart(6, '0')}`;
   const activeTab = ['telemetry', 'dyno', 'tune', 'fleet'].includes(selectedVehicleTab) ? selectedVehicleTab : 'telemetry';
-  const badgeCode = (spec.name || key).slice(0, 3).toUpperCase();
+  const isoSrc = spec.iso || '/assets/vehicles/v2/gtrR32Gunmetal/iso.png';
 
   let tabBody = '';
   if (activeTab === 'dyno') {
@@ -4542,9 +4442,9 @@ function renderVehicleSheet(trafficItem) {
     <div class="vehicleWindow mgInspectorWindow" data-vehicle-window data-vehicle-key="${escapeHtml(key)}">
       <div class="residentWindowHeader" data-vehicle-sheet-title>
         <button type="button" class="inspectorCycleBtn" onclick="window.cycleMobileVehicleSafe?.(-1)" title="Previous Vehicle">◀</button>
-        <div class="vehiclePaintSwatch" style="--swatch-main:${paintHex};--swatch-trim:${trimHex}">
-          <span>${escapeHtml(badgeCode)}</span>
-          <small>STG ${upState.tuneStage}</small>
+        <div class="vehiclePaintSwatch" style="--swatch-main:${paintHex};--swatch-trim:${trimHex};position:relative;overflow:hidden;">
+          <img src="${escapeHtml(isoSrc)}" alt="${escapeHtml(spec.name || key)}" style="width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.65));" onerror="this.style.display='none'" />
+          <small style="position:absolute;bottom:2px;right:3px;font-size:8px;background:rgba(4,12,24,0.85);padding:1px 4px;border-radius:4px;">STG ${upState.tuneStage}</small>
         </div>
         <div class="personHeaderMeta">
           <div class="personHeaderKickerRow">
@@ -5892,26 +5792,27 @@ function buildWorld() {
   rebuildFixedBuildings();
 
   // Iconic JDM, Muscle, 4x4 & Supercar 3D Sculpted Fleet across Horizontal (East/West) & Vertical (North/South) Avenues
-  // Avenue 0 (Dealer / Factory Ave): Skyline R34, Mustang Fastback V8, 180SX Type-X, Pajero Evo 4x4
-  addTraffic(pathH(0, 'east'), { direction: 'east', speed: 88, scale: 0.84, startD: 210, assetKey: 'skylineR34' });
+  // Avenue 0 (Dealer / Factory Ave): Active Player Hero Car + Mustang Fastback V8, AE86 Trueno, Pajero Evo 4x4
+  const heroCarKey = (typeof window !== 'undefined' && window.__active365Vehicle?.key) || 'gtrR32Gunmetal';
+  addTraffic(pathH(0, 'east'), { direction: 'east', speed: 88, scale: 0.84, startD: 210, assetKey: heroCarKey });
   addTraffic(pathH(0, 'east'), { direction: 'east', speed: 84, scale: 0.84, startD: 490, assetKey: 'mustangFastback' });
-  addTraffic(pathH(0, 'west'), { direction: 'west', speed: 82, scale: 0.82, startD: 470, assetKey: 'sx180' });
+  addTraffic(pathH(0, 'west'), { direction: 'west', speed: 82, scale: 0.82, startD: 470, assetKey: 'hatchback' });
   addTraffic(pathH(0, 'west'), { direction: 'west', truck: true, speed: 76, scale: 0.84, startD: 675, assetKey: 'pajeroEvo' });
 
   // Avenue 1 (Parts / Repair Row): RX-7 FD3S Rotary, Silvia S15 Spec-R, 300ZX Twin-Turbo, 365 Heavy Wrecker
-  addTraffic(pathH(1, 'east'), { direction: 'east', speed: 90, scale: 0.84, startD: 390, assetKey: 'rx7Spirit' });
+  addTraffic(pathH(1, 'east'), { direction: 'east', speed: 90, scale: 0.84, startD: 390, assetKey: 'rx7Fd' });
   addTraffic(pathH(1, 'east'), { direction: 'east', truck: true, speed: 68, scale: 0.82, startD: 690, assetKey: 'towTruck', towTargetKey: 'sx180' });
   addTraffic(pathH(1, 'west'), { direction: 'west', speed: 86, scale: 0.84, startD: 450, assetKey: 'silviaS15' });
   addTraffic(pathH(1, 'west'), { direction: 'west', speed: 84, scale: 0.84, startD: 660, assetKey: 'zx300' });
 
   // Avenue 2 (Salvage Way): Aero-Top GT90, Baja Raptor 4x4, 365 Parts Sprinter Van
-  addTraffic(pathH(2, 'east'), { direction: 'east', speed: 88, scale: 0.84, startD: 360, assetKey: 'supraMk4' });
+  addTraffic(pathH(2, 'east'), { direction: 'east', speed: 88, scale: 0.84, startD: 360, assetKey: 'superCoupe' });
   addTraffic(pathH(2, 'east'), { direction: 'east', truck: true, speed: 72, scale: 0.82, startD: 690, assetKey: 'deliveryVan' });
   addTraffic(pathH(2, 'west'), { direction: 'west', truck: true, speed: 76, scale: 0.84, startD: 490, assetKey: 'greenTruck' });
 
   // Avenue 3 (Showcase Loop): Apex V10 Supercar, Skyline R34
   addTraffic(pathH(3, 'west'), { direction: 'west', speed: 94, scale: 0.84, startD: 420, assetKey: 'superCar' });
-  addTraffic(pathH(3, 'east'), { direction: 'east', speed: 86, scale: 0.84, startD: 460, assetKey: 'skylineR34' });
+  addTraffic(pathH(3, 'east'), { direction: 'east', speed: 86, scale: 0.84, startD: 460, assetKey: 'gtrR34Blue' });
 
   // Vertical Avenues (West Service & East Service): North/South Cross-Traffic obeying 3D Intersection Signals!
   addTraffic(pathV(0, 'south'), { direction: 'south', speed: 84, scale: 0.84, startD: 190, assetKey: 'mustangFastback' });

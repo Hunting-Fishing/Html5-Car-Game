@@ -1,22 +1,22 @@
 import { publicAsset } from './assetUrl.js';
 export const BUILD_ASSET_BASE = publicAsset('/assets/Build');
 
-// Build/Garage replacement art belongs under public/assets/Build.
+// Build/Garage replacement art belongs under public/assets/Buildings & public/assets/Build.
 // Room art is for shop-floor visuals; system art is for upgrade cards.
 export const BUILD_ROOM_ASSETS = {
-  frontLot: `${BUILD_ASSET_BASE}/rooms/front-lot.svg`,
-  partsCounter: `${BUILD_ASSET_BASE}/rooms/parts-counter.svg`,
-  serviceBay: `${BUILD_ASSET_BASE}/rooms/service-bay.svg`,
-  towYard: `${BUILD_ASSET_BASE}/rooms/tow-yard.svg`,
-  tuningCorner: `${BUILD_ASSET_BASE}/rooms/tuning-corner.svg`,
-  testTrack: `${BUILD_ASSET_BASE}/rooms/test-track.svg`
+  frontLot: publicAsset('/assets/Buildings/365-dealership-3bay.png'),
+  partsCounter: publicAsset('/assets/Buildings/365-parts-counter.png'),
+  serviceBay: publicAsset('/assets/Buildings/365-service-2bay.png'),
+  towYard: publicAsset('/assets/Buildings/365-salvage-crusher.png'),
+  tuningCorner: publicAsset('/assets/Buildings/365-ac-tuning-shop.png'),
+  testTrack: publicAsset('/assets/Buildings/365-raceway-complex.png')
 };
 
 export const BUILD_SYSTEM_ASSETS = {
-  partsStorage: `${BUILD_ASSET_BASE}/systems/parts-storage.svg`,
-  tuningCorner: `${BUILD_ASSET_BASE}/systems/tuning-corner.svg`,
-  testTrack: `${BUILD_ASSET_BASE}/systems/test-track.svg`,
-  companionHub: `${BUILD_ASSET_BASE}/systems/companion-hub.svg`
+  partsStorage: publicAsset('/assets/Buildings/365-parts-warehouse.png'),
+  tuningCorner: publicAsset('/assets/Buildings/365-custom-garage.png'),
+  testTrack: publicAsset('/assets/Buildings/365-raceway-complex.png'),
+  companionHub: publicAsset('/assets/Buildings/365-tow-dispatch.png')
 };
 
 export const BUILD_GUI_ASSETS = {

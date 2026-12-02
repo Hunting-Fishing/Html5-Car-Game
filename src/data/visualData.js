@@ -3,7 +3,6 @@ import { WORLD_ASSETS } from './worldAssetMap.js';
 
 const UI_ICON_BASE = 'assets/ui/icons';
 const LINE_ICON_BASE = 'assets/Lines/icons';
-const BUILD_ROOM_ICON_BASE = 'assets/Build/rooms';
 const ROAD_RUNNER_ICON_BASE = 'assets/road-runner';
 const iconPath = (base, file) => publicAsset(`${base}/${file}`);
 
@@ -11,7 +10,7 @@ export const AUTO_WORLD_LOCATIONS = [
   {
     key: 'mainGarage',
     name: '365 Main Garage',
-    icon: iconPath(UI_ICON_BASE, 'garage.png'),
+    icon: publicAsset('/assets/Buildings/365-service-2bay.png'),
     fallbackIcon: '\u{1F3E2}',
     type: 'garage',
     x: 46,
@@ -23,7 +22,7 @@ export const AUTO_WORLD_LOCATIONS = [
   {
     key: 'dealerRow',
     name: 'Dealer Row',
-    icon: iconPath(LINE_ICON_BASE, 'dealer-showcase.svg'),
+    icon: publicAsset('/assets/Buildings/365-dealership-3bay.png'),
     fallbackIcon: '\u{1F698}',
     type: 'dealer',
     x: 18,
@@ -35,7 +34,7 @@ export const AUTO_WORLD_LOCATIONS = [
   {
     key: 'partsHub',
     name: 'Parts Hub',
-    icon: iconPath(LINE_ICON_BASE, 'parts-delivery.svg'),
+    icon: publicAsset('/assets/Buildings/365-parts-counter.png'),
     fallbackIcon: '\u{1F4E6}',
     type: 'parts',
     x: 72,
@@ -47,7 +46,7 @@ export const AUTO_WORLD_LOCATIONS = [
   {
     key: 'privateRepair',
     name: 'Private Repair Shops',
-    icon: iconPath(LINE_ICON_BASE, 'mobile-mechanic.svg'),
+    icon: publicAsset('/assets/Buildings/365-auto-repair.png'),
     fallbackIcon: '\u{1F527}',
     type: 'repair',
     x: 24,
@@ -59,7 +58,7 @@ export const AUTO_WORLD_LOCATIONS = [
   {
     key: 'salvageYard',
     name: 'Auto Salvage Yard',
-    icon: iconPath(LINE_ICON_BASE, 'towing-job.svg'),
+    icon: publicAsset('/assets/Buildings/365-salvage-crusher.png'),
     fallbackIcon: '\u{1F9F2}',
     type: 'salvage',
     x: 78,
@@ -106,62 +105,62 @@ export const WORLD_PEOPLE = [
 export const AUTO_SHOP_ROOMS = [
   {
     key: 'frontLot',
-    name: 'Front Lot',
-    icon: iconPath(BUILD_ROOM_ICON_BASE, 'front-lot.svg'),
+    name: '365 Dealership & Lot',
+    icon: publicAsset('/assets/Buildings/365-dealership-3bay.png'),
     fallbackIcon: '\u{1F697}',
-    asset: publicAsset('/assets/shop/room-front-lot.svg'),
+    asset: publicAsset('/assets/Buildings/365-dealership-3bay.png'),
     buildingKey: null,
-    description: 'Customer cars arrive here. This is the first visual anchor for the companion game.',
+    description: 'Customer cars arrive here at the 365 Motor Sales Showroom & Service Lot.',
     lineKey: 'streetRoute'
   },
   {
     key: 'partsCounter',
-    name: 'Parts Counter',
-    icon: iconPath(BUILD_ROOM_ICON_BASE, 'parts-counter.svg'),
+    name: 'Parts & Tool Counter',
+    icon: publicAsset('/assets/Buildings/365-parts-counter.png'),
     fallbackIcon: '\u{1F4E6}',
-    asset: publicAsset('/assets/shop/room-parts-counter.svg'),
+    asset: publicAsset('/assets/Buildings/365-parts-counter.png'),
     buildingKey: 'partsStorage',
-    description: 'Small parts shelf for bolts, filters, clamps, and starter merge items.',
+    description: 'OEM & JDM parts depot for bolts, filters, turbos, and merge supplies.',
     lineKey: 'partsDelivery'
   },
   {
     key: 'serviceBay',
-    name: 'Service Bay',
-    icon: iconPath(BUILD_ROOM_ICON_BASE, 'service-bay.svg'),
+    name: '365 2-Bay Service',
+    icon: publicAsset('/assets/Buildings/365-service-2bay.png'),
     fallbackIcon: '\u{1F9D1}\u200D\u{1F527}',
-    asset: publicAsset('/assets/shop/room-service-bay.svg'),
+    asset: publicAsset('/assets/Buildings/365-service-2bay.png'),
     buildingKey: 'partsStorage',
-    description: 'Basic repair bay. Use it as the visual home for Mobile Mechanic income.',
+    description: 'Dual hydraulic lift service bays powering Mobile Mechanic & repair income.',
     lineKey: 'mobileMechanic'
   },
   {
     key: 'towYard',
-    name: 'Tow Yard',
-    icon: iconPath(BUILD_ROOM_ICON_BASE, 'tow-yard.svg'),
+    name: 'Salvage & Crusher Yard',
+    icon: publicAsset('/assets/Buildings/365-salvage-crusher.png'),
     fallbackIcon: '\u{1FA9D}',
-    asset: publicAsset('/assets/shop/room-tow-yard.svg'),
+    asset: publicAsset('/assets/Buildings/365-salvage-crusher.png'),
     buildingKey: 'companionHub',
-    description: 'Recovery/scrap area for breakdown and towing jobs.',
+    description: 'Hydraulic car crusher, salvage recovery, dismantling, and tow-truck dispatch.',
     lineKey: 'towingJob'
   },
   {
     key: 'tuningCorner',
-    name: 'Tuning Corner',
-    icon: iconPath(BUILD_ROOM_ICON_BASE, 'tuning-corner.svg'),
+    name: 'A/C & Dyno Tuning Shop',
+    icon: publicAsset('/assets/Buildings/365-ac-tuning-shop.png'),
     fallbackIcon: '\u2699\uFE0F',
-    asset: publicAsset('/assets/shop/room-tuning-corner.svg'),
+    asset: publicAsset('/assets/Buildings/365-ac-tuning-shop.png'),
     buildingKey: 'tuningCorner',
-    description: 'Performance micro-upgrade area. Locked until Tuning Corner is built.',
+    description: 'Performance dyno, A/C service, and JDM aero/ECU tuning bay.',
     lineKey: 'performanceBay'
   },
   {
     key: 'testTrack',
-    name: '2D Test Track',
-    icon: iconPath(BUILD_ROOM_ICON_BASE, 'test-track.svg'),
+    name: '365 Raceway Complex',
+    icon: publicAsset('/assets/Buildings/365-raceway-complex.png'),
     fallbackIcon: '\u{1F3C1}',
-    asset: publicAsset('/assets/shop/room-test-track.svg'),
+    asset: publicAsset('/assets/Buildings/365-raceway-complex.png'),
     buildingKey: 'testTrack',
-    description: 'Small track for offline route testing and Race Event income.',
+    description: '365 Motor Sales Raceway with pit lane, grandstands, control tower, and track loop.',
     lineKey: 'raceEvent'
   }
 ];

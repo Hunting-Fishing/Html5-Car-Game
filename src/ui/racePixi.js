@@ -3,6 +3,7 @@ import { Application, Assets, Container, Sprite, Text } from 'pixi.js';
 import { getRaceMode, getRaceProgressRatio } from './raceProgress.js';
 
 const STARTER_CAR_SPRITE = publicAsset('/assets/race/cars/starter_compact.png');
+const STARTER_WHEEL_ORTHO = publicAsset('/assets/vehicles/v2/greenCompact/wheel_ortho.png');
 const ROUTE_BACKGROUNDS = {
   street: publicAsset('/assets/race/backgrounds/street_loop.png'),
   delivery: publicAsset('/assets/race/backgrounds/parts_delivery.png'),

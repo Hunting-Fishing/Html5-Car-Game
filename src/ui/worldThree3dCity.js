@@ -283,77 +283,128 @@ export function create3DStreetlight() {
 // 2. SCULPTED 3D ICONIC VEHICLES (SKYLINE, MUSTANG, PAJERO, SILVIA, 180SX, 300ZX, RX-7, SUPERCAR)
 // ============================================================================
 export const VEHICLE_SPECS = {
-  // Iconic JDM Legends, American Muscle, Off-Road 4x4s & Exotic Supercars
-  skylineR34:      { model: 'skyline',  name: 'R34 Skyline GT-R',     market: 'JDM Legend',      engine: '2.6L Twin-Turbo I6', hp: 520, drivetrain: 'AWD ATTESA', body: 0x0284c7, roof: 0x0369a1, trim: 0xe2e8f0, rim: 0xd97706, spoiler: 'gt',      fmic: true,  stripe: 'side',  afterburners: true, hoodVents: true },
-  mustangFastback: { model: 'mustang',  name: 'GT500 Fastback V8',    market: 'NA Muscle',       engine: '5.2L Supercharged V8', hp: 760, drivetrain: 'RWD Tremec', body: 0xdc2626, roof: 0xb91c1c, trim: 0x111827, rim: 0xf8fafc, spoiler: 'duck',    scoop: true, stripe: 'twin',  hoodVents: true },
-  pajeroEvo:       { model: 'pajero',   name: 'Pajero Evo 4x4',       market: 'Dakar 4x4',       engine: '3.5L MIVEC V6',      hp: 280, drivetrain: '4WD Super-Select', body: 0xf8fafc, roof: 0xe2e8f0, trim: 0xef4444, rim: 0xfacc15, bullbar: true,      spareTire: true, roofRack: true, scoop: true },
-  silviaS15:       { model: 'silvia',   name: 'Silvia S15 Spec-R',    market: 'JDM Touge Drift', engine: '2.0L SR20DET Turbo', hp: 380, drivetrain: 'RWD Helical LSD', body: 0x10b981, roof: 0x059669, trim: 0x111827, rim: 0xfacc15, spoiler: 'drift',   carbonHood: true, underglow: 0x22d3ee, fmic: true, hoodVents: true },
-  sx180:           { model: 'sx180',    name: '180SX Type-X Kouki',   market: 'JDM Street',      engine: '2.0L Turbo Fastback', hp: 340, drivetrain: 'RWD 5-Speed', body: 0x7c3aed, roof: 0x111827, trim: 0x22d3ee, rim: 0xe2e8f0, spoiler: 'hoop',    popups: true, underglow: 0xa855f7 },
-  zx300:           { model: 'zx300',    name: '300ZX Twin-Turbo',     market: 'JDM Fairlady Z32',engine: '3.0L VG30DETT V6',   hp: 410, drivetrain: 'RWD HICAS', body: 0xf97316, roof: 0x0f172a, trim: 0x1e293b, rim: 0xfef08a, spoiler: 'flush',   ttop: true, fmic: true },
-  rx7Spirit:       { model: 'rx7',      name: 'RX-7 FD3S Rotary',     market: 'JDM Rotary Icon', engine: '1.3L 13B-REW Twin-Rotor', hp: 430, drivetrain: 'RWD Lightweight', body: 0xfacc15, roof: 0xeab308, trim: 0x111827, rim: 0x334155, spoiler: 'hoop',    rotaryFlame: true, carbonHood: true, hoodVents: true },
-  supraMk4:        { model: 'supra',    name: 'Aero-Top GT90',        market: 'JDM Highway King',engine: '3.0L 2JZ-GTE Twin-Turbo', hp: 620, drivetrain: 'RWD 6-Speed', body: 0xf43f5e, roof: 0xe11d48, trim: 0x111827, rim: 0xe2e8f0, spoiler: 'hoop',    fmic: true, hoodVents: true },
-  superCar:        { model: 'supercar', name: 'Apex V10 Supercar',    market: 'Exotic Track',    engine: '5.2L Naturally Aspirated V10', hp: 640, drivetrain: 'AWD Mid-Engine', body: 0x06b6d4, roof: 0x0f172a, trim: 0x22d3ee, rim: 0x38bdf8, spoiler: 'gt',      louvers: true, underglow: 0x38bdf8 },
-  // Map legacy keys seamlessly to these sculpted 3D iconic models
-  blueCar:         { model: 'skyline',  name: 'R34 Skyline GT-R',     market: 'JDM Legend',      engine: '2.6L Twin-Turbo I6', hp: 520, drivetrain: 'AWD ATTESA', body: 0x0284c7, roof: 0x0369a1, trim: 0xe2e8f0, rim: 0xfacc15, spoiler: 'gt',      fmic: true,  stripe: 'side',  afterburners: true, hoodVents: true },
-  jdmGtCoupe:      { model: 'sx180',    name: '180SX Type-X Kouki',   market: 'JDM Street',      engine: '2.0L Turbo Fastback', hp: 340, drivetrain: 'RWD 5-Speed', body: 0x7c3aed, roof: 0x111827, trim: 0x22d3ee, rim: 0xe2e8f0, spoiler: 'hoop',    popups: true, underglow: 0x22d3ee },
-  naMuscle:        { model: 'mustang',  name: 'GT500 Fastback V8',    market: 'NA Muscle',       engine: '5.2L Supercharged V8', hp: 760, drivetrain: 'RWD Tremec', body: 0xdc2626, roof: 0xb91c1c, trim: 0x111827, rim: 0xf8fafc, spoiler: 'duck',    scoop: true, stripe: 'twin',  hoodVents: true },
-  yellowCar:       { model: 'rx7',      name: 'RX-7 FD3S Rotary',     market: 'JDM Rotary Icon', engine: '1.3L 13B-REW Twin-Rotor', hp: 430, drivetrain: 'RWD Lightweight', body: 0xfacc15, roof: 0xeab308, trim: 0x111827, rim: 0x1e293b, spoiler: 'hoop',    rotaryFlame: true },
-  compactCar:      { model: 'pajero',   name: 'Pajero Evo 4x4',       market: 'Dakar 4x4',       engine: '3.5L MIVEC V6',      hp: 280, drivetrain: '4WD Super-Select', body: 0xf8fafc, roof: 0xe2e8f0, trim: 0xef4444, rim: 0xfacc15, bullbar: true,      spareTire: true, roofRack: true },
-  rallyCar:        { model: 'silvia',   name: 'Silvia S15 Spec-R',    market: 'JDM Touge Drift', engine: '2.0L SR20DET Turbo', hp: 380, drivetrain: 'RWD Helical LSD', body: 0x10b981, roof: 0x059669, trim: 0x111827, rim: 0xfacc15, spoiler: 'drift',   carbonHood: true, fmic: true, hoodVents: true },
-  greenTruck:      { model: 'pickup',   name: 'Baja Raptor 4x4',      market: 'NA Trophy Truck', engine: '3.5L Twin-Turbo EcoV6', hp: 450, drivetrain: '4x4 Long-Travel', body: 0x16a34a, roof: 0x15803d, trim: 0x111827, rim: 0xfacc15, bullbar: true,      bedSpare: true, scoop: true },
-  bajaSuv:         { model: 'zx300',    name: '300ZX Twin-Turbo',     market: 'JDM Fairlady Z32',engine: '3.0L VG30DETT V6',   hp: 410, drivetrain: 'RWD HICAS', body: 0xf97316, roof: 0x0f172a, trim: 0x111827, rim: 0xf8fafc, spoiler: 'flush',   ttop: true },
-  deliveryVan:     { model: 'van',      name: '365 Parts Sprinter',   market: 'Commercial Fleet',engine: '3.0L Turbo-Diesel V6', hp: 220, drivetrain: 'RWD Dually', body: 0x0284c7, roof: 0xf8fafc, trim: 0xfacc15, rim: 0xe2e8f0 },
-  towTruck:        { model: 'tow',      name: '365 Heavy Wrecker',    market: 'Recovery Rig',    engine: '6.7L Cummins Turbo-Diesel', hp: 480, drivetrain: '4x4 Heavy-Duty', body: 0xf59e0b, roof: 0xd97706, trim: 0x991b1b, rim: 0xe2e8f0 }
+  // All 24 Playable Showroom Vehicles (mapped 1:1 to v2 turnaround assets)
+  hatchback:       { model: 'trueno',   name: 'AE86 Sprinter Trueno GT-Apex', market: 'JDM Touge Icon', engine: '1.6L 4A-GE 20V Twin-Cam', hp: 240, drivetrain: 'RWD LSD', body: 0xf8fafc, roof: 0x0f172a, trim: 0x111827, rim: 0x334155, spoiler: 'duck', popups: true, pandaTrim: true, iso: '/assets/vehicles/v2/hatchback/iso.png' },
+  greenCompact:    { model: 'silvia',   name: 'Silvia S15 / R33 Spec-R Aero', market: 'JDM Touge Drift', engine: '2.0L SR20DET Turbo', hp: 380, drivetrain: 'RWD Helical LSD', body: 0x10b981, roof: 0x059669, trim: 0x111827, rim: 0xfacc15, spoiler: 'drift', carbonHood: true, fmic: true, hoodVents: true, iso: '/assets/vehicles/v2/greenCompact/iso.png' },
+  rx7Fc:           { model: 'rx7',      name: 'Savanna RX-7 FC3S Turbo II', market: 'JDM Rotary', engine: '1.3L 13B Turbo Rotary', hp: 340, drivetrain: 'RWD LSD', body: 0xf8fafc, roof: 0xe2e8f0, trim: 0x111827, rim: 0x334155, spoiler: 'duck', popups: true, scoop: true, iso: '/assets/vehicles/v2/rx7Fc/iso.png' },
+  cityTaxi:        { model: 'zx300',    name: 'Fairlady 240Z S30 Classic', market: 'JDM Classic GT', engine: '2.4L L24 Straight-Six', hp: 290, drivetrain: 'RWD 5-Speed', body: 0x15803d, roof: 0x14532d, trim: 0xe2e8f0, rim: 0xfacc15, spoiler: 'duck', iso: '/assets/vehicles/v2/cityTaxi/iso.png' },
+  mr2Sw20:         { model: 'supercar', name: 'MR2 GT-S SW20 Mid-Engine', market: 'JDM Mid-Engine', engine: '2.0L 3S-GTE Twin-Entry Turbo', hp: 360, drivetrain: 'MR LSD', body: 0xdc2626, roof: 0x0f172a, trim: 0x111827, rim: 0xe2e8f0, spoiler: 'hoop', popups: true, iso: '/assets/vehicles/v2/mr2Sw20/iso.png' },
+  pickup:          { model: 'pickup',   name: 'F-150 XLT 4x4 Off-Road', market: 'NA 4x4 Utility', engine: '5.0L Coyote V8', hp: 420, drivetrain: '4x4 Hi-Lo', body: 0x16a34a, roof: 0x15803d, trim: 0x111827, rim: 0xfacc15, bullbar: true, bedSpare: true, iso: '/assets/vehicles/v2/pickup/iso.png' },
+  z33Orange:       { model: 'zx300',    name: 'Fairlady 350Z Z33 Track', market: 'JDM V6 Track', engine: '3.5L VQ35DE V6', hp: 410, drivetrain: 'RWD Carbon Shaft', body: 0xf97316, roof: 0xea580c, trim: 0x111827, rim: 0xe2e8f0, spoiler: 'duck', fmic: true, iso: '/assets/vehicles/v2/z33Orange/iso.png' },
+  rallyLite:       { model: 'silvia',   name: 'Impreza WRX STI WRC Blue', market: 'Group-A WRC', engine: '2.0L EJ207 Boxer Turbo', hp: 450, drivetrain: 'AWD DCCD', body: 0x1d4ed8, roof: 0x1e40af, trim: 0xfacc15, rim: 0xfacc15, spoiler: 'gt', scoop: true, fmic: true, iso: '/assets/vehicles/v2/rallyLite/iso.png' },
+  serviceVan:      { model: 'pickup',   name: 'Silverado K1500 Fleet 4x4', market: 'Heavy Fleet 4x4', engine: '5.7L Vortec V8', hp: 390, drivetrain: '4x4 Heavy-Duty', body: 0x0284c7, roof: 0x0369a1, trim: 0xe2e8f0, rim: 0xe2e8f0, bullbar: true, iso: '/assets/vehicles/v2/serviceVan/iso.png' },
+  deltaIntegrale:  { model: 'trueno',   name: 'Delta HF Integrale Evo II', market: 'WRC Legend', engine: '2.0L 16V Lampredi Turbo', hp: 410, drivetrain: 'AWD Ferguson', body: 0xdc2626, roof: 0xb91c1c, trim: 0x111827, rim: 0xf8fafc, spoiler: 'duck', fmic: true, hoodVents: true, iso: '/assets/vehicles/v2/deltaIntegrale/iso.png' },
+  desertRunner:    { model: 'pajero',   name: 'Tacoma TRD Pro Baja 4x4', market: 'Baja Trophy 4x4', engine: '3.5L Twin-Turbo V6', hp: 460, drivetrain: '4WD Fox Long-Travel', body: 0xf8fafc, roof: 0xe2e8f0, trim: 0xef4444, rim: 0xfacc15, bullbar: true, spareTire: true, roofRack: true, scoop: true, iso: '/assets/vehicles/v2/desertRunner/iso.png' },
+  celicaGt4:       { model: 'silvia',   name: 'Celica GT-Four ST205 WRC', market: 'Group-A WRC', engine: '2.0L 3S-GTE Turbo', hp: 430, drivetrain: 'AWD Castrol WRC', body: 0xf8fafc, roof: 0x16a34a, trim: 0xef4444, rim: 0xf8fafc, spoiler: 'hoop', fmic: true, hoodVents: true, iso: '/assets/vehicles/v2/celicaGt4/iso.png' },
+  offroad:         { model: 'pickup',   name: 'Hilux RN80 Lifted 4x4 Rig', market: 'Trail 4x4 Rig', engine: '2.8L Turbo-Diesel 4x4', hp: 380, drivetrain: '4x4 Solid Axle', body: 0xdc2626, roof: 0x991b1b, trim: 0x111827, rim: 0xfacc15, bullbar: true, bedSpare: true, roofRack: true, iso: '/assets/vehicles/v2/offroad/iso.png' },
+  focusWrc:        { model: 'trueno',   name: 'Focus RS WRC Rally Spec', market: 'World Rally', engine: '2.0L Zetec-R Turbo WRC', hp: 440, drivetrain: 'AWD Active Diff', body: 0x22c55e, roof: 0xf8fafc, trim: 0x0f172a, rim: 0xf8fafc, spoiler: 'gt', fmic: true, hoodVents: true, iso: '/assets/vehicles/v2/focusWrc/iso.png' },
+  exportVan:       { model: 'pickup',   name: 'Ram W150 Power Wagon 4x4', market: 'Heavy Hauler 4x4', engine: '5.9L Magnum V8', hp: 450, drivetrain: '4x4 Dana 60', body: 0xea580c, roof: 0xc2410c, trim: 0x111827, rim: 0xe2e8f0, bullbar: true, bedSpare: true, iso: '/assets/vehicles/v2/exportVan/iso.png' },
+  evoTme:          { model: 'skyline',  name: 'Lancer Evo VI Tommi Mäkinen', market: 'JDM Rally Icon', engine: '2.0L 4G63 Titanium Turbo', hp: 480, drivetrain: 'AWD T.M.E.', body: 0xdc2626, roof: 0xb91c1c, trim: 0xf8fafc, rim: 0xf8fafc, spoiler: 'gt', fmic: true, stripe: 'side', hoodVents: true, iso: '/assets/vehicles/v2/evoTme/iso.png' },
+  gtrR32Gunmetal:  { model: 'skyline',  name: 'Skyline GT-R R32 Group-A',  market: 'JDM Godzilla',   engine: '2.6L RB26DETT Twin-Turbo', hp: 550, drivetrain: 'AWD ATTESA', body: 0x475569, roof: 0x334155, trim: 0x0f172a, rim: 0xfacc15, spoiler: 'gt', fmic: true, afterburners: true, hoodVents: true, iso: '/assets/vehicles/v2/gtrR32Gunmetal/iso.png' },
+  race:            { model: 'skyline',  name: 'Skyline GT-R R34 Midnight', market: 'JDM Midnight',   engine: '2.6L RB26DETT Twin-Turbo', hp: 580, drivetrain: 'AWD ATTESA Pro', body: 0x6b21a8, roof: 0x4c1d95, trim: 0x22d3ee, rim: 0xfacc15, spoiler: 'gt', fmic: true, afterburners: true, hoodVents: true, iso: '/assets/vehicles/v2/race/iso.png' },
+  gtrR34Blue:      { model: 'skyline',  name: 'Skyline GT-R R34 Bayside Blue',market: 'JDM Legend', engine: '2.6L RB26DETT N1 Twin-Turbo', hp: 620, drivetrain: 'AWD ATTESA Pro', body: 0x1d4ed8, roof: 0x1e40af, trim: 0xe2e8f0, rim: 0xd97706, spoiler: 'gt', fmic: true, stripe: 'side', afterburners: true, hoodVents: true, iso: '/assets/vehicles/v2/gtrR34Blue/iso.png' },
+  mountainCourier: { model: 'pajero',   name: 'Hardbody D21 Mountain 4x4', market: 'Mountain 4x4',   engine: '3.0L VG30E V6 4x4', hp: 410, drivetrain: '4x4 Off-Road', body: 0xf97316, roof: 0xc2410c, trim: 0x111827, rim: 0xfacc15, bullbar: true, roofRack: true, spareTire: true, iso: '/assets/vehicles/v2/mountainCourier/iso.png' },
+  quattroB2:       { model: 'mustang',  name: 'Sport Quattro S1 Group-B',  market: 'Group-B Monster',engine: '2.1L Inline-5 20V Turbo', hp: 610, drivetrain: 'Quattro AWD', body: 0xfacc15, roof: 0xf8fafc, trim: 0x111827, rim: 0xf8fafc, spoiler: 'gt', fmic: true, hoodVents: true, iso: '/assets/vehicles/v2/quattroB2/iso.png' },
+  rx7Fd:           { model: 'rx7',      name: 'Efini RX-7 FD3S Spirit-R',  market: 'JDM Rotary Icon',engine: '1.3L 13B-REW Sequential Twin-Rotor', hp: 520, drivetrain: 'RWD Lightweight', body: 0xef4444, roof: 0xdc2626, trim: 0x111827, rim: 0xfacc15, spoiler: 'hoop', rotaryFlame: true, popups: true, hoodVents: true, iso: '/assets/vehicles/v2/rx7Fd/iso.png' },
+  superCoupe:      { model: 'supercar', name: 'NSX NA1 Type-R Formula Red',market: 'JDM Mid-Engine', engine: '3.2L C32B DOHC VTEC V6', hp: 560, drivetrain: 'MR Titanium', body: 0xef4444, roof: 0x0f172a, trim: 0x111827, rim: 0xf8fafc, spoiler: 'gt', popups: true, hoodVents: true, iso: '/assets/vehicles/v2/superCoupe/iso.png' },
+  f1Monaco:        { model: 'supra',    name: 'Supra RZ A80 Twin-Turbo GT',market: 'JDM Highway King',engine: '3.0L 2JZ-GTE Twin-Turbo', hp: 680, drivetrain: 'RWD 6-Speed Getrag', body: 0xfacc15, roof: 0xeab308, trim: 0x111827, rim: 0xe2e8f0, spoiler: 'hoop', fmic: true, hoodVents: true, iso: '/assets/vehicles/v2/f1Monaco/iso.png' },
+
+  // City Fleet Keys
+  skylineR34:      { model: 'skyline',  name: 'R34 Skyline GT-R',     market: 'JDM Legend',      engine: '2.6L Twin-Turbo I6', hp: 520, drivetrain: 'AWD ATTESA', body: 0x0284c7, roof: 0x0369a1, trim: 0xe2e8f0, rim: 0xd97706, spoiler: 'gt',      fmic: true,  stripe: 'side',  afterburners: true, hoodVents: true, iso: '/assets/vehicles/v2/gtrR34Blue/iso.png' },
+  mustangFastback: { model: 'mustang',  name: 'GT500 Fastback V8',    market: 'NA Muscle',       engine: '5.2L Supercharged V8', hp: 760, drivetrain: 'RWD Tremec', body: 0xdc2626, roof: 0xb91c1c, trim: 0x111827, rim: 0xf8fafc, spoiler: 'duck',    scoop: true, stripe: 'twin',  hoodVents: true, iso: '/assets/vehicles/v2/quattroB2/iso.png' },
+  pajeroEvo:       { model: 'pajero',   name: 'Pajero Evo 4x4',       market: 'Dakar 4x4',       engine: '3.5L MIVEC V6',      hp: 280, drivetrain: '4WD Super-Select', body: 0xf8fafc, roof: 0xe2e8f0, trim: 0xef4444, rim: 0xfacc15, bullbar: true,      spareTire: true, roofRack: true, scoop: true, iso: '/assets/vehicles/v2/desertRunner/iso.png' },
+  silviaS15:       { model: 'silvia',   name: 'Silvia S15 Spec-R',    market: 'JDM Touge Drift', engine: '2.0L SR20DET Turbo', hp: 380, drivetrain: 'RWD Helical LSD', body: 0x10b981, roof: 0x059669, trim: 0x111827, rim: 0xfacc15, spoiler: 'drift',   carbonHood: true, underglow: 0x22d3ee, fmic: true, hoodVents: true, iso: '/assets/vehicles/v2/greenCompact/iso.png' },
+  sx180:           { model: 'sx180',    name: '180SX Type-X Kouki',   market: 'JDM Street',      engine: '2.0L Turbo Fastback', hp: 340, drivetrain: 'RWD 5-Speed', body: 0x7c3aed, roof: 0x111827, trim: 0x22d3ee, rim: 0xe2e8f0, spoiler: 'hoop',    popups: true, underglow: 0xa855f7, iso: '/assets/vehicles/v2/hatchback/iso.png' },
+  zx300:           { model: 'zx300',    name: '300ZX Twin-Turbo',     market: 'JDM Fairlady Z32',engine: '3.0L VG30DETT V6',   hp: 410, drivetrain: 'RWD HICAS', body: 0xf97316, roof: 0x0f172a, trim: 0x1e293b, rim: 0xfef08a, spoiler: 'flush',   ttop: true, fmic: true, iso: '/assets/vehicles/v2/z33Orange/iso.png' },
+  rx7Spirit:       { model: 'rx7',      name: 'RX-7 FD3S Rotary',     market: 'JDM Rotary Icon', engine: '1.3L 13B-REW Twin-Rotor', hp: 430, drivetrain: 'RWD Lightweight', body: 0xfacc15, roof: 0xeab308, trim: 0x111827, rim: 0x334155, spoiler: 'hoop',    rotaryFlame: true, carbonHood: true, hoodVents: true, iso: '/assets/vehicles/v2/rx7Fd/iso.png' },
+  supraMk4:        { model: 'supra',    name: 'Aero-Top GT90',        market: 'JDM Highway King',engine: '3.0L 2JZ-GTE Twin-Turbo', hp: 620, drivetrain: 'RWD 6-Speed', body: 0xf43f5e, roof: 0xe11d48, trim: 0x111827, rim: 0xe2e8f0, spoiler: 'hoop',    fmic: true, hoodVents: true, iso: '/assets/vehicles/v2/f1Monaco/iso.png' },
+  superCar:        { model: 'supercar', name: 'Apex V10 Supercar',    market: 'Exotic Track',    engine: '5.2L Naturally Aspirated V10', hp: 640, drivetrain: 'AWD Mid-Engine', body: 0x06b6d4, roof: 0x0f172a, trim: 0x22d3ee, rim: 0x38bdf8, spoiler: 'gt',      louvers: true, underglow: 0x38bdf8, iso: '/assets/vehicles/v2/superCoupe/iso.png' },
+  // Legacy aliases
+  blueCar:         { model: 'skyline',  name: 'R34 Skyline GT-R',     market: 'JDM Legend',      engine: '2.6L Twin-Turbo I6', hp: 520, drivetrain: 'AWD ATTESA', body: 0x0284c7, roof: 0x0369a1, trim: 0xe2e8f0, rim: 0xfacc15, spoiler: 'gt',      fmic: true,  stripe: 'side',  afterburners: true, hoodVents: true, iso: '/assets/vehicles/v2/gtrR34Blue/iso.png' },
+  jdmGtCoupe:      { model: 'sx180',    name: '180SX Type-X Kouki',   market: 'JDM Street',      engine: '2.0L Turbo Fastback', hp: 340, drivetrain: 'RWD 5-Speed', body: 0x7c3aed, roof: 0x111827, trim: 0x22d3ee, rim: 0xe2e8f0, spoiler: 'hoop',    popups: true, underglow: 0x22d3ee, iso: '/assets/vehicles/v2/hatchback/iso.png' },
+  naMuscle:        { model: 'mustang',  name: 'GT500 Fastback V8',    market: 'NA Muscle',       engine: '5.2L Supercharged V8', hp: 760, drivetrain: 'RWD Tremec', body: 0xdc2626, roof: 0xb91c1c, trim: 0x111827, rim: 0xf8fafc, spoiler: 'duck',    scoop: true, stripe: 'twin',  hoodVents: true, iso: '/assets/vehicles/v2/quattroB2/iso.png' },
+  yellowCar:       { model: 'rx7',      name: 'RX-7 FD3S Rotary',     market: 'JDM Rotary Icon', engine: '1.3L 13B-REW Twin-Rotor', hp: 430, drivetrain: 'RWD Lightweight', body: 0xfacc15, roof: 0xeab308, trim: 0x111827, rim: 0x1e293b, spoiler: 'hoop',    rotaryFlame: true, iso: '/assets/vehicles/v2/rx7Fd/iso.png' },
+  compactCar:      { model: 'pajero',   name: 'Pajero Evo 4x4',       market: 'Dakar 4x4',       engine: '3.5L MIVEC V6',      hp: 280, drivetrain: '4WD Super-Select', body: 0xf8fafc, roof: 0xe2e8f0, trim: 0xef4444, rim: 0xfacc15, bullbar: true,      spareTire: true, roofRack: true, iso: '/assets/vehicles/v2/desertRunner/iso.png' },
+  rallyCar:        { model: 'silvia',   name: 'Impreza WRX STI WRC',  market: 'Group-A WRC',     engine: '2.0L EJ207 Boxer Turbo', hp: 450, drivetrain: 'AWD DCCD', body: 0x1d4ed8, roof: 0x1e40af, trim: 0xfacc15, rim: 0xfacc15, spoiler: 'gt',   fmic: true, hoodVents: true, iso: '/assets/vehicles/v2/rallyLite/iso.png' },
+  greenTruck:      { model: 'pickup',   name: 'Baja Raptor 4x4',      market: 'NA Trophy Truck', engine: '3.5L Twin-Turbo EcoV6', hp: 450, drivetrain: '4x4 Long-Travel', body: 0x16a34a, roof: 0x15803d, trim: 0x111827, rim: 0xfacc15, bullbar: true,      bedSpare: true, scoop: true, iso: '/assets/vehicles/v2/pickup/iso.png' },
+  bajaSuv:         { model: 'zx300',    name: '300ZX Twin-Turbo',     market: 'JDM Fairlady Z32',engine: '3.0L VG30DETT V6',   hp: 410, drivetrain: 'RWD HICAS', body: 0xf97316, roof: 0x0f172a, trim: 0x111827, rim: 0xf8fafc, spoiler: 'flush',   ttop: true, iso: '/assets/vehicles/v2/z33Orange/iso.png' },
+  deliveryVan:     { model: 'van',      name: '365 Parts Sprinter',   market: 'Commercial Fleet',engine: '3.0L Turbo-Diesel V6', hp: 220, drivetrain: 'RWD Dually', body: 0x0284c7, roof: 0xf8fafc, trim: 0xfacc15, rim: 0xe2e8f0, iso: '/assets/vehicles/v2/serviceVan/iso.png' },
+  towTruck:        { model: 'tow',      name: '365 Heavy Wrecker',    market: 'Recovery Rig',    engine: '6.7L Cummins Turbo-Diesel', hp: 480, drivetrain: '4x4 Heavy-Duty', body: 0xf59e0b, roof: 0xd97706, trim: 0x991b1b, rim: 0xe2e8f0, iso: '/assets/vehicles/v2/exportVan/iso.png' }
 };
+
+const WHEEL_LATHE_CACHE = {};
 
 function make3DWheel(radius, width, rimColor, offroad = false) {
   const wheelGroup = new THREE.Group();
+  const cacheKey = `${radius}_${width}`;
 
-  // Outer rubber tire with shoulder bevel + tread ring
-  const tire = new THREE.Mesh(
-    new THREE.CylinderGeometry(radius, radius, width, offroad ? 14 : 24),
-    getMat(0x0f172a, { roughness: 0.72, metalness: 0.12 })
-  );
-  tire.rotation.x = Math.PI / 2;
+  if (!WHEEL_LATHE_CACHE[cacheKey]) {
+    const hw = width * 0.5;
+    const rimR = radius * 0.65;
+    const shR = radius * 0.95;
+    const tireProfile = [
+      new THREE.Vector2(rimR, -hw * 0.86),
+      new THREE.Vector2(shR, -hw),
+      new THREE.Vector2(radius, -hw * 0.72),
+      new THREE.Vector2(radius * 1.02, 0),
+      new THREE.Vector2(radius, hw * 0.72),
+      new THREE.Vector2(shR, hw),
+      new THREE.Vector2(rimR, hw * 0.86)
+    ];
+    const tireGeo = new THREE.LatheGeometry(tireProfile, offroad ? 20 : 28);
+    tireGeo.rotateX(Math.PI / 2);
+
+    const lipProfile = [
+      new THREE.Vector2(rimR * 0.34, -hw * 0.82),
+      new THREE.Vector2(rimR * 0.92, -hw * 0.82),
+      new THREE.Vector2(rimR * 0.97, -hw * 0.94),
+      new THREE.Vector2(rimR * 1.02, -hw * 0.90),
+      new THREE.Vector2(rimR * 0.95, 0),
+      new THREE.Vector2(rimR * 1.02, hw * 0.90),
+      new THREE.Vector2(rimR * 0.97, hw * 0.94),
+      new THREE.Vector2(rimR * 0.92, hw * 0.82),
+      new THREE.Vector2(rimR * 0.34, hw * 0.82)
+    ];
+    const lipGeo = new THREE.LatheGeometry(lipProfile, 24);
+    lipGeo.rotateX(Math.PI / 2);
+
+    WHEEL_LATHE_CACHE[cacheKey] = { tireGeo, lipGeo, rimR };
+  }
+
+  const { tireGeo, lipGeo, rimR } = WHEEL_LATHE_CACHE[cacheKey];
+
+  // Smooth rounded-shoulder performance tire
+  const tire = new THREE.Mesh(tireGeo, getMat(0x0f172a, { roughness: 0.68, metalness: 0.12 }));
   tire.castShadow = true;
   wheelGroup.add(tire);
 
-  // Sidewall performance tire lettering ring
-  const sidewallRing = new THREE.Mesh(
-    new THREE.CylinderGeometry(radius * 0.84, radius * 0.84, width + 0.14, 20),
-    getMat(0x334155, { roughness: 0.5, metalness: 0.2 })
-  );
-  sidewallRing.rotation.x = Math.PI / 2;
-  wheelGroup.add(sidewallRing);
-
-  // Deep-dish polished alloy lip & barrel
-  const barrel = new THREE.Mesh(
-    new THREE.CylinderGeometry(radius * 0.72, radius * 0.72, width + 0.38, 18),
-    getMat(0xe2e8f0, { roughness: 0.12, metalness: 0.92 })
-  );
-  barrel.rotation.x = Math.PI / 2;
+  // Polished concave alloy barrel & stepped lip
+  const barrel = new THREE.Mesh(lipGeo, getMat(0xe2e8f0, { roughness: 0.12, metalness: 0.92 }));
   wheelGroup.add(barrel);
 
-  // Recessed dark cross-drilled brake rotor + Red Brembo caliper inside wheel
+  // Recessed cross-drilled brake rotor
   const rotor = new THREE.Mesh(
-    new THREE.CylinderGeometry(radius * 0.52, radius * 0.52, width + 0.48, 14),
+    new THREE.CylinderGeometry(rimR * 0.76, rimR * 0.76, width * 0.45, 18),
     getMat(0x475569, { roughness: 0.28, metalness: 0.82 })
   );
   rotor.rotation.x = Math.PI / 2;
   wheelGroup.add(rotor);
 
-  // 6-Spoke Rays TE37 / Volk Racing Style Concave Alloy Wheel Face
-  const spokeGeo = new THREE.BoxGeometry(radius * 1.28, radius * 0.19, width + 0.72);
+  // 6-Spoke Rays TE37 / Volk Racing Concave Forged Spokes (smooth cylinders)
   const spokeMat = getMat(rimColor, { roughness: 0.14, metalness: 0.88 });
+  const spokeGeo = new THREE.CylinderGeometry(radius * 0.075, radius * 0.105, rimR * 1.76, 10);
   for (let i = 0; i < 3; i++) {
     const sp = new THREE.Mesh(spokeGeo, spokeMat);
     sp.rotation.z = (i * Math.PI) / 3;
-    wheelGroup.add(sp);
+    sp.position.z = width * 0.20;
+    const spBack = sp.clone();
+    spBack.position.z = -width * 0.20;
+    wheelGroup.add(sp, spBack);
   }
 
   // Anodized Red Center Lug Cap
   const cap = new THREE.Mesh(
-    new THREE.CylinderGeometry(radius * 0.19, radius * 0.19, width + 0.90, 10),
+    new THREE.CylinderGeometry(radius * 0.18, radius * 0.18, width * 0.96, 14),
     getMat(0xef4444, { roughness: 0.18, metalness: 0.78 })
   );
   cap.rotation.x = Math.PI / 2;
@@ -362,146 +413,395 @@ function make3DWheel(radius, width, rimColor, offroad = false) {
   return wheelGroup;
 }
 
-const LOWER_BODY_GEO_CACHE = {};
-const CABIN_GEO_CACHE = {};
+const CITY_BODY_GEO_CACHE = {};
+const CITY_CAR_UV_TEX_CACHE = {};
+const CITY_CAR_PAINT_MAT_CACHE = {};
 
-// Contoured Lower Widebody Chassis & Beltline (full width with sculpted nose, hood slope & rear haunches)
-function getLowerBodyGeometry(model, length, width, baseH) {
-  const key = `lower_${model}_${length}_${width}_${baseH}`;
-  if (LOWER_BODY_GEO_CACHE[key]) return LOWER_BODY_GEO_CACHE[key];
+function getCityCarUVTexture(spec, model) {
+  const bodyHex = spec.body || 0x0284c7;
+  const roofHex = spec.roof || bodyHex;
+  const cacheKey = `${model}_${bodyHex}_${roofHex}_${spec.stripe || 'none'}_${spec.pandaTrim ? 1 : 0}_${spec.carbonHood ? 1 : 0}`;
+  if (CITY_CAR_UV_TEX_CACHE[cacheKey]) return CITY_CAR_UV_TEX_CACHE[cacheKey];
+  if (typeof document === 'undefined') return null;
 
-  const hl = length / 2;
-  const shape = new THREE.Shape();
+  const canvas = document.createElement('canvas');
+  const W = 1024;
+  const H = 512;
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
 
-  if (model === 'supercar') {
-    shape.moveTo(-hl, 1.3);
-    shape.lineTo(hl + 0.8, 0.9);
-    shape.lineTo(hl + 1.5, 3.6);
-    shape.lineTo(hl * 0.46, baseH + 0.4);
-    shape.lineTo(-hl * 0.45, baseH + 0.9);
-    shape.lineTo(-hl * 0.95, baseH + 0.5);
-    shape.lineTo(-hl, 4.8);
-    shape.closePath();
-  } else if (model === 'mustang') {
-    // Aggressive Shark-Nose American Muscle Lower Body
-    shape.moveTo(-hl, 1.7);
-    shape.lineTo(hl + 0.6, 1.4);
-    shape.lineTo(hl + 1.2, baseH + 0.6);
-    shape.lineTo(hl * 0.36, baseH + 1.1);
-    shape.lineTo(-hl * 0.42, baseH + 1.0);
-    shape.lineTo(-hl * 0.94, baseH + 0.8);
-    shape.lineTo(-hl, 2.4);
-    shape.closePath();
-  } else if (model === 'pajero' || model === 'pickup' || model === 'tow') {
-    // High-Clearance Off-Road 4x4 / Heavy Utility Lower Chassis
-    shape.moveTo(-hl, 2.4);
-    shape.lineTo(hl, 2.2);
-    shape.lineTo(hl + 0.8, baseH + 0.8);
-    shape.lineTo(hl * 0.42, baseH + 1.2);
-    shape.lineTo(-hl * 0.96, baseH + 1.0);
-    shape.lineTo(-hl, 2.8);
-    shape.closePath();
-  } else if (model === 'van') {
-    shape.moveTo(-hl, 2.0);
-    shape.lineTo(hl, 1.8);
-    shape.lineTo(hl + 0.6, baseH + 1.0);
-    shape.lineTo(-hl, baseH + 1.0);
-    shape.closePath();
-  } else {
-    // Sculpted JDM Tuner Lower Body (Skyline R34 / Silvia S15 / 180SX / 300ZX / RX-7 / Supra)
-    const noseH = model === 'sx180' || model === 'rx7' || model === 'zx300' ? 5.0 : 6.2;
-    shape.moveTo(-hl, 1.5);
-    shape.lineTo(hl + 0.6, 1.2);
-    shape.lineTo(hl + 1.1, noseH);
-    shape.lineTo(hl * 0.38, baseH + 0.9);
-    shape.lineTo(-hl * 0.46, baseH + 1.1);
-    shape.lineTo(-hl * 0.94, baseH + 0.7);
-    shape.lineTo(-hl, 2.2);
-    shape.closePath();
+  const baseColor = new THREE.Color(bodyHex);
+  const roofColor = new THREE.Color(roofHex);
+  const lightColor = roofColor.clone().lerp(new THREE.Color(0xffffff), 0.22);
+  const darkColor = baseColor.clone().multiplyScalar(0.56);
+  const sillColor = spec.pandaTrim
+    ? '#0b0f19'
+    : `#${baseColor.clone().multiplyScalar(0.32).getHexString()}`;
+
+  const paintGrad = ctx.createLinearGradient(0, 0, 0, H);
+  paintGrad.addColorStop(0.0, '#070a12');
+  paintGrad.addColorStop(0.14, sillColor);
+  paintGrad.addColorStop(0.24, `#${darkColor.getHexString()}`);
+  paintGrad.addColorStop(0.36, `#${baseColor.getHexString()}`);
+  paintGrad.addColorStop(0.50, `#${lightColor.getHexString()}`);
+  paintGrad.addColorStop(0.64, `#${baseColor.getHexString()}`);
+  paintGrad.addColorStop(0.76, `#${darkColor.getHexString()}`);
+  paintGrad.addColorStop(0.86, sillColor);
+  paintGrad.addColorStop(1.0, '#070a12');
+  ctx.fillStyle = paintGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  if (spec.pandaTrim) {
+    ctx.fillStyle = '#0b0f19';
+    ctx.fillRect(0, 0, W, H * 0.255);
+    ctx.fillRect(0, H * 0.745, W, H * 0.255);
   }
 
-  const extrudeDepth = width - 1.8;
-  const geo = new THREE.ExtrudeGeometry(shape, {
-    depth: extrudeDepth,
-    bevelEnabled: true,
-    bevelThickness: 1.25,
-    bevelSize: 1.05,
-    bevelSegments: 4,
-    curveSegments: 10
+  if (spec.carbonHood) {
+    ctx.fillStyle = '#111827';
+    ctx.beginPath();
+    ctx.roundRect(W * 0.67, H * 0.365, W * 0.26, H * 0.27, 14);
+    ctx.fill();
+  }
+
+  if (spec.stripe === 'twin') {
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(W * 0.06, H * 0.465, W * 0.88, H * 0.025);
+    ctx.fillRect(W * 0.06, H * 0.510, W * 0.88, H * 0.025);
+  } else if (spec.stripe === 'side') {
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillRect(W * 0.14, H * 0.24, W * 0.70, H * 0.022);
+    ctx.fillRect(W * 0.14, H * 0.738, W * 0.70, H * 0.022);
+  }
+
+  // Smooth Anti-Aliased Smoked Glass Greenhouse (Windshield, Side Windows, Rear Glass)
+  const uRear = model === 'pickup' || model === 'tow' ? 0.36 : model === 'pajero' || model === 'van' ? 0.10 : 0.18;
+  const uFront = model === 'van' ? 0.84 : 0.68;
+  const xRear = uRear * W;
+  const xFront = uFront * W;
+  const xSpan = xFront - xRear;
+
+  const drawGlassShape = (drawPathFn) => {
+    ctx.save();
+    drawPathFn();
+    ctx.fillStyle = '#070d19';
+    ctx.fill();
+    ctx.clip();
+    const glassGrad = ctx.createLinearGradient(xRear, H * 0.25, xFront, H * 0.75);
+    glassGrad.addColorStop(0.0, '#0a1426');
+    glassGrad.addColorStop(0.38, '#172b47');
+    glassGrad.addColorStop(0.52, '#2d527c');
+    glassGrad.addColorStop(0.68, '#122238');
+    glassGrad.addColorStop(1.0, '#070e1b');
+    ctx.fillStyle = glassGrad;
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+
+    ctx.save();
+    drawPathFn();
+    ctx.strokeStyle = '#040811';
+    ctx.lineWidth = 4.5;
+    ctx.stroke();
+    ctx.restore();
+  };
+
+  // Front Windshield
+  drawGlassShape(() => {
+    ctx.beginPath();
+    ctx.roundRect(xFront - xSpan * 0.34, H * 0.375, xSpan * 0.32, H * 0.25, 16);
   });
-  geo.translate(0, 0, -extrudeDepth / 2);
-  LOWER_BODY_GEO_CACHE[key] = geo;
+
+  // Rear Window
+  if (model !== 'van') {
+    drawGlassShape(() => {
+      ctx.beginPath();
+      ctx.roundRect(xRear + xSpan * 0.02, H * 0.385, xSpan * 0.28, H * 0.23, 14);
+    });
+  }
+
+  // Right & Left Side Windows
+  for (const [vTop, vBot] of [[0.282, 0.362], [0.638, 0.718]]) {
+    drawGlassShape(() => {
+      ctx.beginPath();
+      ctx.moveTo(xRear + xSpan * 0.07, H * vTop);
+      ctx.lineTo(xFront - xSpan * 0.06, H * vTop);
+      ctx.lineTo(xFront - xSpan * 0.15, H * vBot);
+      ctx.lineTo(xRear + xSpan * 0.14, H * vBot);
+      ctx.closePath();
+    });
+    const bPillarX = xRear + xSpan * 0.52;
+    ctx.fillStyle = '#080e1a';
+    ctx.fillRect(bPillarX - 5, H * vTop, 10, H * (vBot - vTop));
+  }
+
+  // Crisp Hood Shutline
+  ctx.strokeStyle = 'rgba(5, 10, 20, 0.52)';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.roundRect(xFront + 8, H * 0.37, W * 0.92 - (xFront + 8), H * 0.26, 12);
+  ctx.stroke();
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.anisotropy = 4;
+  tex.needsUpdate = true;
+  CITY_CAR_UV_TEX_CACHE[cacheKey] = tex;
+  return tex;
+}
+
+function getCityCarPaintMat(spec, model) {
+  const key = `${model}_${spec.body}_${spec.roof || spec.body}_${spec.stripe || 'none'}_${spec.pandaTrim ? 1 : 0}_${spec.carbonHood ? 1 : 0}`;
+  if (CITY_CAR_PAINT_MAT_CACHE[key]) return CITY_CAR_PAINT_MAT_CACHE[key];
+  const uvTex = getCityCarUVTexture(spec, model);
+  const mat = new THREE.MeshPhysicalMaterial({
+    color: uvTex ? 0xffffff : (spec.body || 0x0284c7),
+    map: uvTex || null,
+    roughness: 0.14,
+    metalness: 0.34,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.04,
+    reflectivity: 0.95
+  });
+  CITY_CAR_PAINT_MAT_CACHE[key] = mat;
+  return mat;
+}
+
+// Smooth Bicubic Spline-Lofted 3D Automotive Body Geometry (72x56 Indexed BufferGeometry with Shared Smooth Normals)
+function getSmoothCityBodyGeometry(model, length, width, baseH, topH, wheelR) {
+  const key = `smooth_${model}_${length}_${width}_${baseH}_${topH}_${wheelR}`;
+  if (CITY_BODY_GEO_CACHE[key]) return CITY_BODY_GEO_CACHE[key];
+
+  const hl = length / 2;
+  const sillY = wheelR * 0.44;
+  const deckY = sillY + baseH;
+  const roofY = sillY + topH;
+
+  let profileCtrl;
+  if (model === 'supercar') {
+    profileCtrl = [
+      [-hl, sillY + 1.4],
+      [-hl * 0.95, deckY * 0.95],
+      [-hl * 0.68, deckY + 0.5],
+      [-hl * 0.35, roofY - 0.3],
+      [hl * 0.06, roofY],
+      [hl * 0.42, deckY - 0.2],
+      [hl * 0.85, deckY * 0.78],
+      [hl * 0.98, sillY + 2.4],
+      [hl, sillY + 1.1]
+    ];
+  } else if (model === 'pajero' || model === 'van') {
+    const frontCabX = model === 'van' ? hl * 0.62 : hl * 0.22;
+    profileCtrl = [
+      [-hl, sillY + 2.0],
+      [-hl * 0.95, roofY - 0.5],
+      [-hl * 0.78, roofY],
+      [-hl * 0.25, roofY + 0.2],
+      [frontCabX, roofY - 0.2],
+      [hl * 0.52, deckY + 0.8],
+      [hl * 0.90, deckY + 0.2],
+      [hl, sillY + 2.0]
+    ];
+  } else if (model === 'pickup' || model === 'tow') {
+    const bedY = model === 'tow' ? deckY - 0.6 : deckY + 0.2;
+    profileCtrl = [
+      [-hl, sillY + 2.2],
+      [-hl * 0.95, bedY],
+      [-hl * 0.22, bedY + 0.2],
+      [-hl * 0.14, roofY - 0.2],
+      [hl * 0.22, roofY],
+      [hl * 0.44, deckY + 0.9],
+      [hl * 0.90, deckY + 0.4],
+      [hl, sillY + 2.2]
+    ];
+  } else if (model === 'mustang' || model === 'sx180' || model === 'rx7' || model === 'supra' || model === 'trueno') {
+    // Sweeping Fastback / Liftback JDM & Muscle Silhouette
+    profileCtrl = [
+      [-hl, sillY + 1.5],
+      [-hl * 0.94, deckY + 0.5],
+      [-hl * 0.68, deckY + 1.1],
+      [-hl * 0.30, roofY - 0.2],
+      [hl * 0.04, roofY],
+      [hl * 0.36, deckY + 0.5],
+      [hl * 0.78, deckY - 0.1],
+      [hl * 0.96, sillY + 3.4],
+      [hl, sillY + 1.3]
+    ];
+  } else {
+    // Iconic JDM Notchback GT Coupe (Skyline R32/R34, Silvia S15, 300ZX, Evo)
+    profileCtrl = [
+      [-hl, sillY + 1.5],
+      [-hl * 0.95, deckY + 0.6],
+      [-hl * 0.64, deckY + 0.9],
+      [-hl * 0.34, roofY - 0.2],
+      [hl * 0.06, roofY],
+      [hl * 0.36, deckY + 0.5],
+      [hl * 0.78, deckY + 0.1],
+      [hl * 0.96, sillY + 3.6],
+      [hl, sillY + 1.3]
+    ];
+  }
+
+  const upperSpline = new THREE.SplineCurve(
+    profileCtrl.map(([px, py]) => new THREE.Vector2(px, py))
+  );
+
+  const Nx = 72;
+  const Nv = 56;
+  const xSamples = new Float32Array(Nx + 1);
+  const rawTopY = new Float32Array(Nx + 1);
+  const spanX = length;
+
+  for (let i = 0; i <= Nx; i += 1) {
+    const u = i / Nx;
+    const s = 0.5 - 0.5 * Math.cos(u * Math.PI);
+    const x = -hl + s * spanX;
+    xSamples[i] = x;
+
+    let bestY = deckY;
+    let bestDist = Infinity;
+    for (let k = 0; k <= 140; k += 1) {
+      const pt = upperSpline.getPoint(k / 140);
+      const d = Math.abs(pt.x - x);
+      if (d < bestDist) {
+        bestDist = d;
+        bestY = pt.y;
+      }
+    }
+    rawTopY[i] = bestY;
+  }
+
+  const smoothTopY = new Float32Array(Nx + 1);
+  for (let i = 0; i <= Nx; i += 1) {
+    let sum = 0;
+    let wSum = 0;
+    for (let k = -3; k <= 3; k += 1) {
+      const idx = Math.max(0, Math.min(Nx, i + k));
+      const w = Math.exp(-(k * k) / 4.0);
+      sum += rawTopY[idx] * w;
+      wSum += w;
+    }
+    smoothTopY[i] = sum / wSum;
+  }
+
+  const wx = length * 0.31;
+  const wheelArchR = wheelR * 1.18;
+  const vertCount = (Nx + 1) * (Nv + 1);
+  const positions = new Float32Array(vertCount * 3);
+  const uvs = new Float32Array(vertCount * 2);
+  const indices = [];
+
+  for (let i = 0; i <= Nx; i += 1) {
+    const x = xSamples[i];
+    const u = (x + hl) / spanX;
+
+    const endRound = Math.pow(Math.sin(Math.max(0.005, Math.min(0.995, u)) * Math.PI), 0.24);
+    const planTaper = 0.76 + 0.24 * Math.pow(Math.sin(Math.max(0.02, Math.min(0.98, u)) * Math.PI), 0.34);
+
+    const rearFlare = Math.exp(-Math.pow((x + wx) / 5.5, 2));
+    const frontFlare = Math.exp(-Math.pow((x - wx) / 5.5, 2));
+    const doorPinch = Math.exp(-Math.pow(x / 6.2, 2));
+    const wideFlare = rearFlare * 1.3 + frontFlare * 1.2 - doorPinch * 0.38;
+
+    const dRear = Math.abs(x + wx);
+    const dFront = Math.abs(x - wx);
+    const archRear = dRear < wheelArchR ? Math.sqrt(Math.max(0, wheelArchR * wheelArchR - dRear * dRear)) * 0.54 : 0;
+    const archFront = dFront < wheelArchR ? Math.sqrt(Math.max(0, wheelArchR * wheelArchR - dFront * dFront)) * 0.54 : 0;
+    const wheelArchLift = Math.max(archRear, archFront);
+
+    const bumperSweep = u < 0.08
+      ? Math.pow((0.08 - u) / 0.08, 2) * 1.4
+      : u > 0.91
+        ? Math.pow((u - 0.91) / 0.09, 2) * 1.25
+        : 0;
+
+    const yBottomCenter = sillY + bumperSweep;
+    const yOuterSill = sillY + bumperSweep + wheelArchLift * 0.82;
+    const yProfileTop = smoothTopY[i];
+
+    const rawBelt = deckY + 0.4 - u * 0.8 + (rearFlare * 0.45 + frontFlare * 0.35);
+    const yShoulder = Math.min(yProfileTop - 0.4, Math.max(yOuterSill + 1.6, rawBelt));
+    const yMidFlank = yOuterSill + (yShoulder - yOuterSill) * 0.52;
+
+    const halfWBottom = ((width * 0.46) * planTaper + wideFlare * 0.6) * endRound;
+    const halfWFlank = ((width * 0.52) * planTaper + wideFlare) * endRound;
+    const halfWShoulder = ((width * 0.49) * planTaper + wideFlare * 0.5) * endRound;
+    const cabinFactor = Math.max(0, Math.min(1, (yProfileTop - yShoulder) / 5.0));
+    const halfWRoof = (width * (0.44 - cabinFactor * 0.085)) * planTaper * endRound;
+    const crownH = (0.38 + cabinFactor * 0.22) * endRound;
+
+    const sectionCtrl = [
+      new THREE.Vector2(0, yBottomCenter),
+      new THREE.Vector2(halfWBottom * 0.92, yOuterSill),
+      new THREE.Vector2(halfWFlank, yMidFlank),
+      new THREE.Vector2(halfWShoulder, yShoulder),
+      new THREE.Vector2(halfWRoof, yProfileTop - 0.20 * endRound),
+      new THREE.Vector2(0, yProfileTop + crownH),
+      new THREE.Vector2(-halfWRoof, yProfileTop - 0.20 * endRound),
+      new THREE.Vector2(-halfWShoulder, yShoulder),
+      new THREE.Vector2(-halfWFlank, yMidFlank),
+      new THREE.Vector2(-halfWBottom * 0.92, yOuterSill),
+      new THREE.Vector2(0, yBottomCenter)
+    ];
+    const sectionCurve = new THREE.SplineCurve(sectionCtrl);
+    const ringPts = sectionCurve.getPoints(Nv);
+
+    for (let j = 0; j <= Nv; j += 1) {
+      const v = j / Nv;
+      const pt = ringPts[j];
+      const idx = (i * (Nv + 1) + j) * 3;
+      positions[idx] = x;
+      positions[idx + 1] = pt.y;
+      positions[idx + 2] = pt.x;
+
+      uvs[(i * (Nv + 1) + j) * 2] = u;
+      uvs[(i * (Nv + 1) + j) * 2 + 1] = v;
+    }
+  }
+
+  for (let i = 0; i < Nx; i += 1) {
+    for (let j = 0; j < Nv; j += 1) {
+      const a = i * (Nv + 1) + j;
+      const b = (i + 1) * (Nv + 1) + j;
+      const c = (i + 1) * (Nv + 1) + (j + 1);
+      const d = i * (Nv + 1) + (j + 1);
+      indices.push(a, b, d, b, c, d);
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+
+  CITY_BODY_GEO_CACHE[key] = geo;
   return geo;
 }
 
-// Tapered 3D Upper Cabin Greenhouse (narrower than lower fenders for authentic 3D tumblehome & shoulder line!)
-function getCabinGeometry(model, length, width, baseH, topH) {
-  const key = `cabin_${model}_${length}_${width}_${baseH}_${topH}`;
-  if (CABIN_GEO_CACHE[key]) return CABIN_GEO_CACHE[key];
+const CITY_AIRFOIL_CACHE = {};
 
-  const hl = length / 2;
-  const shape = new THREE.Shape();
-
-  if (model === 'supercar') {
-    shape.moveTo(hl * 0.44, baseH - 0.2);
-    shape.lineTo(hl * 0.08, topH);
-    shape.lineTo(-hl * 0.42, topH - 0.5);
-    shape.lineTo(-hl * 0.86, baseH + 0.2);
-    shape.closePath();
-  } else if (model === 'mustang' || model === 'sx180' || model === 'rx7' || model === 'supra') {
-    // Sweeping Fastback / Liftback Cabin
-    shape.moveTo(hl * 0.36, baseH + 0.2);
-    shape.lineTo(hl * 0.05, topH);
-    shape.lineTo(-hl * 0.34, topH - 0.3);
-    shape.lineTo(-hl * 0.88, baseH + 0.3);
-    shape.closePath();
-  } else if (model === 'pajero') {
-    // Dakar Rally Wide-Quarter SUV Cabin
-    shape.moveTo(hl * 0.40, baseH + 0.4);
-    shape.lineTo(hl * 0.16, topH);
-    shape.lineTo(-hl * 0.82, topH);
-    shape.lineTo(-hl * 0.94, baseH + 0.4);
-    shape.closePath();
-  } else if (model === 'pickup') {
-    // Crew-Cab Pickup Greenhouse
-    shape.moveTo(hl * 0.42, baseH + 0.4);
-    shape.lineTo(hl * 0.20, topH);
-    shape.lineTo(-hl * 0.18, topH);
-    shape.lineTo(-hl * 0.24, baseH + 0.4);
-    shape.closePath();
-  } else if (model === 'tow') {
-    // Wrecker Cab Greenhouse
-    shape.moveTo(hl * 0.46, baseH + 0.5);
-    shape.lineTo(hl * 0.30, topH);
-    shape.lineTo(-hl * 0.04, topH);
-    shape.lineTo(-hl * 0.08, baseH + 0.4);
-    shape.closePath();
-  } else if (model === 'van') {
-    shape.moveTo(hl * 0.86, baseH + 0.2);
-    shape.lineTo(hl * 0.58, topH);
-    shape.lineTo(-hl * 0.92, topH);
-    shape.lineTo(-hl * 0.96, baseH + 0.2);
-    shape.closePath();
-  } else {
-    // Iconic JDM Notchback / GT Coupe Cabin (Skyline R34 / Silvia S15 / 300ZX)
-    shape.moveTo(hl * 0.36, baseH + 0.1);
-    shape.lineTo(hl * 0.10, topH);
-    shape.lineTo(-hl * 0.34, topH - 0.2);
-    shape.lineTo(-hl * 0.66, baseH + 0.2);
-    shape.closePath();
-  }
-
-  const cabWidth = model === 'van' ? width - 2.2 : width * 0.78;
-  const geo = new THREE.ExtrudeGeometry(shape, {
-    depth: cabWidth,
+function getSmoothCityAirfoilGeo(chord, thickness, span) {
+  const key = `${chord}_${thickness}_${span}`;
+  if (CITY_AIRFOIL_CACHE[key]) return CITY_AIRFOIL_CACHE[key];
+  const sh = new THREE.Shape();
+  sh.moveTo(chord * 0.5, 0);
+  sh.bezierCurveTo(chord * 0.5, thickness * 0.85, -chord * 0.1, thickness * 0.65, -chord * 0.5, thickness * 0.18);
+  sh.bezierCurveTo(-chord * 0.1, -thickness * 0.25, chord * 0.5, -thickness * 0.45, chord * 0.5, 0);
+  const geo = new THREE.ExtrudeGeometry(sh, {
+    depth: span,
     bevelEnabled: true,
-    bevelThickness: 1.05,
-    bevelSize: 0.90,
-    bevelSegments: 4,
-    curveSegments: 10
+    bevelThickness: 0.24,
+    bevelSize: 0.20,
+    bevelSegments: 5,
+    curveSegments: 16
   });
-  geo.translate(0, 0, -cabWidth / 2);
-  CABIN_GEO_CACHE[key] = geo;
+  geo.translate(0, 0, -span * 0.5);
+  geo.computeVertexNormals();
+  CITY_AIRFOIL_CACHE[key] = geo;
   return geo;
 }
 
@@ -521,14 +821,13 @@ export function create3DVehicle({ assetKey = 'skylineR34', direction = 'east', t
   const topH = model === 'van' ? 17.5 : model === 'pajero' || model === 'pickup' || model === 'tow' ? 15.8 : model === 'supercar' || model === 'zx300' ? 11.9 : 13.0;
 
   const paintMat = getPaintMat(spec.body, { roughness: 0.15, metalness: 0.48, clearcoat: 1.0 });
-  const roofPaintMat = getPaintMat(spec.roof || spec.body, { roughness: 0.16, metalness: 0.44, clearcoat: 1.0 });
+  const bodyUvMat = getCityCarPaintMat(spec, model);
+  const wellMat = getMat(0x090d16, { roughness: 0.9 });
 
-  // 1. 4 Independent Spinning 3D Wheels + Sculpted Widebody Fender Flares & Wheel Well Liners
+  // 1. 4 Independent Spinning 3D Lathe Wheels + Recessed Wheel-Well Liners
   const wheels = [];
   const wx = length * 0.31;
   const wz = width * 0.48;
-  const archMat = isHeavy ? getMat(0x111827, { roughness: 0.35, metalness: 0.25 }) : paintMat;
-  const wellMat = getMat(0x090d16, { roughness: 0.9 });
 
   for (const [x, z] of [[-wx, wz], [wx, wz], [-wx, -wz], [wx, -wz]]) {
     const w = make3DWheel(wheelR, wheelW, spec.rim, isHeavy);
@@ -536,330 +835,152 @@ export function create3DVehicle({ assetKey = 'skylineR34', direction = 'east', t
     root.add(w);
     wheels.push(w);
 
-    // Sculpted 3D widebody fender flare over each wheel
-    const arch = new THREE.Mesh(
-      new THREE.CylinderGeometry(wheelR + 1.45, wheelR + 1.45, 3.6, 16, 1, false, 0, Math.PI),
-      archMat
-    );
-    arch.rotation.x = Math.PI / 2;
-    arch.rotation.y = Math.PI / 2;
-    arch.position.set(x, wheelR + 0.65, z > 0 ? z - 0.7 : z + 0.7);
-    chassis.add(arch);
-
-    // Dark recessed wheel well backing
     const well = new THREE.Mesh(
-      new THREE.CylinderGeometry(wheelR + 0.6, wheelR + 0.6, 2.2, 12, 1, false, 0, Math.PI),
+      new THREE.CylinderGeometry(wheelR + 0.65, wheelR + 0.65, 2.4, 18, 1, false, 0, Math.PI),
       wellMat
     );
     well.rotation.x = Math.PI / 2;
     well.rotation.y = Math.PI / 2;
-    well.position.set(x, wheelR + 0.4, z > 0 ? z - 1.4 : z + 1.4);
+    well.position.set(x, wheelR + 0.35, z > 0 ? z - 1.2 : z + 1.2);
     chassis.add(well);
   }
 
-  // 2. Two-Tier Contoured 3D Body Shell (Wide Lower Beltline + Tapered Greenhouse Cabin with Clearcoat Paint)
-  const lowerGeo = getLowerBodyGeometry(model, length, width, baseH);
-  const lowerMesh = new THREE.Mesh(lowerGeo, paintMat);
-  lowerMesh.position.y = wheelR * 0.46;
-  lowerMesh.castShadow = true;
-  lowerMesh.receiveShadow = true;
-  chassis.add(lowerMesh);
+  // 2. Smooth Bicubic Spline-Lofted 3D Automotive Body Shell with Studio Clearcoat UV Map
+  const smoothBodyGeo = getSmoothCityBodyGeometry(model, length, width, baseH, topH, wheelR);
+  const smoothBodyMesh = new THREE.Mesh(smoothBodyGeo, bodyUvMat);
+  smoothBodyMesh.castShadow = true;
+  smoothBodyMesh.receiveShadow = true;
+  chassis.add(smoothBodyMesh);
 
-  const cabinGeo = getCabinGeometry(model, length, width, baseH, topH);
-  const cabinMesh = new THREE.Mesh(cabinGeo, roofPaintMat);
-  cabinMesh.position.y = wheelR * 0.46;
-  cabinMesh.castShadow = true;
-  cabinMesh.receiveShadow = true;
-  chassis.add(cabinMesh);
-
-  // 3. Sculpted 3D Hood Power Bulge, Aero Side Skirts, Door Seams/Handles & Front Splitter
-  if (model !== 'van') {
-    const hoodDome = new THREE.Mesh(
-      new THREE.BoxGeometry(length * 0.28, 1.15, width * 0.56),
-      spec.carbonHood ? getMat(0x111827, { roughness: 0.24, metalness: 0.55 }) : paintMat
-    );
-    hoodDome.position.set(length * 0.29, wheelR * 0.46 + baseH + 0.7, 0);
-    hoodDome.rotation.z = -0.07;
-    chassis.add(hoodDome);
-  }
-
-  if (spec.hoodVents) {
-    const ventMat = getMat(0x090d16, { roughness: 0.4 });
-    for (const vz of [-width * 0.16, width * 0.16]) {
-      const vent = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.9, 2.2), ventMat);
-      vent.position.set(length * 0.30, wheelR * 0.46 + baseH + 1.0, vz);
-      vent.rotation.z = -0.07;
-      chassis.add(vent);
-    }
-  }
-
-  // 3D Door Panel Seams & Flush Door Handles on both sides
-  const handleMat = getMat(0x0f172a, { roughness: 0.25, metalness: 0.7 });
-  for (const side of [-1, 1]) {
-    const handle = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.85, 0.8), handleMat);
-    handle.position.set(-length * 0.05, wheelR * 0.46 + baseH * 0.86, side * (width * 0.50));
-    const doorCharacterLine = new THREE.Mesh(
-      new THREE.BoxGeometry(length * 0.46, 0.75, 0.65),
-      getMat(spec.trim, { roughness: 0.25, metalness: 0.5 })
-    );
-    doorCharacterLine.position.set(0, wheelR * 0.46 + baseH * 0.64, side * (width * 0.505));
-    chassis.add(handle, doorCharacterLine);
-  }
-
-  const skirtMat = getMat(spec.trim, { roughness: 0.28, metalness: 0.4 });
-  const skirt = new THREE.Mesh(
-    new THREE.BoxGeometry(length * 0.54, 1.7, width + 1.2),
-    skirtMat
-  );
-  skirt.position.set(0, wheelR * 0.64, 0);
-  chassis.add(skirt);
-
-  // Front Aero Splitter with Side Canards + Rear Underbody Diffuser
-  const frontLip = new THREE.Mesh(
-    new THREE.BoxGeometry(3.6, 1.3, width + 1.0),
-    getMat(0x0f172a, { roughness: 0.28, metalness: 0.4 })
-  );
-  frontLip.position.set(length / 2 + 0.4, wheelR * 0.56, 0);
-  const rearDiffuser = new THREE.Mesh(
-    new THREE.BoxGeometry(3.2, 1.6, width * 0.86),
-    getMat(0x0f172a, { roughness: 0.35, metalness: 0.35 })
-  );
-  rearDiffuser.position.set(-length / 2 - 0.2, wheelR * 0.58, 0);
-  chassis.add(frontLip, rearDiffuser);
-
-  // 4. Glossy Reflective 3D Tinted Windshield, Side Windows, B-Pillars & Fastback Rear Glass
-  const glassMat = getPaintMat(0x09152b, {
-    roughness: 0.04,
-    metalness: 0.92,
-    clearcoat: 1.0,
-    emissive: 0x1e3a8a,
-    emissiveIntensity: 0.34
-  });
-  const pillarMat = getMat(0x0f172a, { roughness: 0.25, metalness: 0.5 });
-  const cabY = wheelR * 0.46 + (baseH + topH) * 0.51;
-  const cabW = width * 0.78;
-
-  if (model !== 'van') {
-    const windshield = new THREE.Mesh(
-      new THREE.BoxGeometry(7.6, 1.25, cabW * 0.90),
-      glassMat
-    );
-    windshield.position.set(length * 0.18, cabY + 0.45, 0);
-    windshield.rotation.z = model === 'supercar' ? -0.45 : -0.56;
-    chassis.add(windshield);
-
-    const sideWinLen = model === 'pajero' ? length * 0.48 : model === 'pickup' || model === 'tow' ? length * 0.28 : length * 0.35;
-    const sideWinX = model === 'pajero' ? -length * 0.14 : model === 'pickup' || model === 'tow' ? length * 0.12 : -length * 0.05;
-    const sideGlass = new THREE.Mesh(
-      new THREE.BoxGeometry(sideWinLen, (topH - baseH) * 0.74, cabW + 1.85),
-      glassMat
-    );
-    sideGlass.position.set(sideWinX, cabY + 0.25, 0);
-    chassis.add(sideGlass);
-
-    // 3D Dark B-Pillar divider across side windows
-    const bPillar = new THREE.Mesh(
-      new THREE.BoxGeometry(1.6, (topH - baseH) * 0.76, cabW + 2.05),
-      pillarMat
-    );
-    bPillar.position.set(sideWinX + 1.2, cabY + 0.25, 0);
-    chassis.add(bPillar);
-
-    if (model !== 'pickup' && model !== 'tow' && model !== 'pajero') {
-      const rearGlass = new THREE.Mesh(
-        new THREE.BoxGeometry(8.5, 1.25, cabW * 0.86),
-        glassMat
-      );
-      rearGlass.position.set(-length * 0.25, cabY + 0.2, 0);
-      rearGlass.rotation.z = 0.46;
-      chassis.add(rearGlass);
-    }
-  } else {
-    const vanWindshield = new THREE.Mesh(new THREE.BoxGeometry(5.6, 1.25, width * 0.82), glassMat);
-    vanWindshield.position.set(length * 0.39, cabY + 0.8, 0);
-    vanWindshield.rotation.z = -0.85;
-    const vanSideWin = new THREE.Mesh(new THREE.BoxGeometry(length * 0.28, 4.8, width - 0.5), glassMat);
-    vanSideWin.position.set(length * 0.22, cabY + 1.0, 0);
-    chassis.add(vanWindshield, vanSideWin);
-  }
-
-  // 3D Sculpted Side Wing Mirrors with stalks
+  // 3. Smooth Teardrop 3D Aero Wing Mirrors & Sculpted Side Sill Skirts
   for (const side of [-1, 1]) {
     const mirrorCap = new THREE.Mesh(
-      new THREE.BoxGeometry(2.2, 1.4, 2.5),
+      new THREE.SphereGeometry(1.15, 14, 12),
       paintMat
     );
-    mirrorCap.position.set(length * 0.15, wheelR * 0.46 + baseH + 1.35, side * (width * 0.51));
+    mirrorCap.scale.set(1.35, 0.72, 1.05);
+    mirrorCap.position.set(length * 0.14, wheelR * 0.46 + baseH + 1.15, side * (width * 0.49));
     chassis.add(mirrorCap);
   }
 
-  // 5. Model-Specific Iconic Details (Carbon Hoods, Stripes, Intercoolers, Pop-Ups, Bullbars, Spoilers, Taillights)
-  if (spec.stripe === 'twin') {
-    const stMat = getMat(0xf8fafc, { roughness: 0.16 });
-    for (const sz of [-2.4, 2.4]) {
-      const stHood = new THREE.Mesh(new THREE.BoxGeometry(length * 0.34, 1.35, 2.5), stMat);
-      stHood.position.set(length * 0.30, wheelR * 0.46 + baseH + 0.45, sz);
-      stHood.rotation.z = -0.06;
-      const stRoof = new THREE.Mesh(new THREE.BoxGeometry(length * 0.32, 0.95, 2.5), stMat);
-      stRoof.position.set(-length * 0.08, wheelR * 0.46 + topH + 0.35, sz);
-      chassis.add(stHood, stRoof);
-    }
-  } else if (spec.stripe === 'side') {
-    const sideStripe = new THREE.Mesh(
-      new THREE.BoxGeometry(length * 0.65, 1.3, width + 0.65),
-      getMat(0xf8fafc, { roughness: 0.18 })
-    );
-    sideStripe.position.set(-1, wheelR * 0.46 + 3.9, 0);
-    chassis.add(sideStripe);
-  }
+  // Front Aero Splitter Lip & Rear Underbody Diffuser
+  const frontLip = new THREE.Mesh(
+    getSmoothCityAirfoilGeo(3.6, 0.95, width * 0.94),
+    getMat(0x0f172a, { roughness: 0.28, metalness: 0.4 })
+  );
+  frontLip.position.set(length / 2 - 0.6, wheelR * 0.52, 0);
+  const rearDiffuser = new THREE.Mesh(
+    getSmoothCityAirfoilGeo(3.2, 1.1, width * 0.84),
+    getMat(0x0f172a, { roughness: 0.35, metalness: 0.35 })
+  );
+  rearDiffuser.position.set(-length / 2 + 0.6, wheelR * 0.54, 0);
+  chassis.add(frontLip, rearDiffuser);
 
-  if (spec.ttop) {
-    const ttopGlass = new THREE.Mesh(
-      new THREE.BoxGeometry(length * 0.26, 1.15, cabW * 0.88),
-      glassMat
-    );
-    ttopGlass.position.set(-length * 0.06, wheelR * 0.46 + topH + 0.25, 0);
-    chassis.add(ttopGlass);
-  }
-
+  const cabW = width * 0.78;
   if (spec.scoop) {
     const scoop = new THREE.Mesh(
-      new THREE.BoxGeometry(8.8, 2.3, 7.4),
+      getSmoothCityAirfoilGeo(7.6, 1.8, 6.2),
       getMat(0x111827, { roughness: 0.28, metalness: 0.4 })
     );
-    scoop.position.set(length * 0.24, wheelR * 0.46 + baseH + 1.15, 0);
+    scoop.position.set(length * 0.22, wheelR * 0.46 + baseH + 1.1, 0);
     chassis.add(scoop);
   }
 
-  // Front Fascia: Exposed Aluminum Intercooler (FMIC) or Honeycomb Grille + JDM/NA Front Number Plate
+  // Front Fascia: Exposed Aluminum Intercooler (FMIC) or Honeycomb Grille
   if (spec.fmic) {
-    const fmicFrame = new THREE.Mesh(
-      new THREE.BoxGeometry(1.6, 3.6, width * 0.58),
-      getMat(0x090d16, { roughness: 0.5 })
-    );
-    fmicFrame.position.set(length / 2 + 0.75, wheelR * 0.46 + 2.8, 0);
     const fmicCore = new THREE.Mesh(
-      new THREE.BoxGeometry(1.75, 2.9, width * 0.50),
+      new THREE.CylinderGeometry(1.2, 1.2, width * 0.48, 14),
       getMat(0xe2e8f0, { roughness: 0.16, metalness: 0.92 })
     );
-    fmicCore.position.set(length / 2 + 0.92, wheelR * 0.46 + 2.8, 0);
-    chassis.add(fmicFrame, fmicCore);
-  } else {
-    const grille = new THREE.Mesh(
-      new THREE.BoxGeometry(1.6, 3.6, width * 0.58),
-      getMat(0x090d16, { roughness: 0.45, metalness: 0.35 })
-    );
-    grille.position.set(length / 2 + 0.8, wheelR * 0.46 + 3.8, 0);
-    chassis.add(grille);
+    fmicCore.rotation.x = Math.PI / 2;
+    fmicCore.scale.set(0.65, 1, 1.1);
+    fmicCore.position.set(length / 2 - 0.15, wheelR * 0.46 + 2.5, 0);
+    chassis.add(fmicCore);
   }
 
-  // Front & Rear Number Plates
-  const plateMat = getMat(0xf8fafc, { roughness: 0.25 });
-  const frontPlate = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.7, 4.2), plateMat);
-  frontPlate.position.set(length / 2 + 1.15, wheelR * 0.46 + 2.2, spec.fmic ? width * 0.26 : 0);
-  const rearPlate = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.8, 4.4), plateMat);
-  rearPlate.position.set(-length / 2 - 0.85, wheelR * 0.46 + 3.4, 0);
-  chassis.add(frontPlate, rearPlate);
-
   if (spec.bullbar) {
-    const bar = new THREE.Mesh(new THREE.BoxGeometry(2.2, 5.2, width * 0.64), getMat(0x1e293b, { metalness: 0.65, roughness: 0.25 }));
-    bar.position.set(length / 2 + 1.6, wheelR * 0.46 + 4.4, 0);
+    const bar = new THREE.Mesh(
+      new THREE.TorusGeometry(3.2, 0.65, 10, 20, Math.PI),
+      getMat(0x1e293b, { metalness: 0.65, roughness: 0.25 })
+    );
+    bar.rotation.y = Math.PI / 2;
+    bar.position.set(length / 2 + 0.6, wheelR * 0.46 + 2.8, 0);
     chassis.add(bar);
     const fogMat = getMat(0xfacc15, { emissive: 0xfacc15, emissiveIntensity: 1.6 });
-    for (const fz of [-3.6, 3.6]) {
-      const fog = new THREE.Mesh(new THREE.CylinderGeometry(1.65, 1.65, 1.5, 12), fogMat);
+    for (const fz of [-3.4, 3.4]) {
+      const fog = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 1.2, 14), fogMat);
       fog.rotation.z = Math.PI / 2;
-      fog.position.set(length / 2 + 2.4, wheelR * 0.46 + 4.8, fz);
+      fog.position.set(length / 2 + 1.1, wheelR * 0.46 + 4.4, fz);
       chassis.add(fog);
     }
   }
 
   if (spec.spareTire) {
-    const spare = make3DWheel(wheelR * 0.88, wheelW * 0.85, spec.rim, true);
+    const spare = make3DWheel(wheelR * 0.86, wheelW * 0.82, spec.rim, true);
     spare.rotation.z = Math.PI / 2;
     spare.rotation.y = Math.PI / 2;
-    spare.position.set(-length / 2 - 2.2, wheelR * 0.46 + baseH + 1.2, 2.0);
+    spare.position.set(-length / 2 - 1.6, wheelR * 0.46 + baseH + 1.0, 1.8);
     chassis.add(spare);
   }
 
   if (spec.bedSpare) {
-    const bedSpare = make3DWheel(wheelR * 0.88, wheelW * 0.85, spec.rim, true);
+    const bedSpare = make3DWheel(wheelR * 0.86, wheelW * 0.82, spec.rim, true);
     bedSpare.rotation.x = Math.PI / 2;
     bedSpare.rotation.y = 0.55;
-    bedSpare.position.set(-length * 0.28, wheelR * 0.46 + baseH + 1.5, 0);
+    bedSpare.position.set(-length * 0.26, wheelR * 0.46 + baseH + 1.3, 0);
     chassis.add(bedSpare);
   }
 
   if (spec.roofRack) {
-    const rack = new THREE.Mesh(
-      new THREE.BoxGeometry(length * 0.45, 1.4, cabW * 0.90),
-      getMat(0x1e293b, { metalness: 0.6 })
-    );
-    rack.position.set(-length * 0.16, wheelR * 0.46 + topH + 1.2, 0);
     const rallyPodBar = new THREE.Mesh(
-      new THREE.BoxGeometry(1.8, 1.8, cabW * 0.82),
+      new THREE.CylinderGeometry(0.95, 0.95, cabW * 0.78, 12),
       getMat(0xfef08a, { emissive: 0xfacc15, emissiveIntensity: 1.5 })
     );
-    rallyPodBar.position.set(length * 0.05, wheelR * 0.46 + topH + 1.8, 0);
-    chassis.add(rack, rallyPodBar);
+    rallyPodBar.rotation.x = Math.PI / 2;
+    rallyPodBar.position.set(length * 0.06, wheelR * 0.46 + topH + 1.1, 0);
+    chassis.add(rallyPodBar);
   }
 
-  if (spec.louvers) {
-    for (let li = 0; li < 4; li++) {
-      const louver = new THREE.Mesh(
-        new THREE.BoxGeometry(1.8, 0.8, cabW * 0.72),
-        getMat(0x0f172a, { roughness: 0.28 })
-      );
-      louver.position.set(-length * 0.12 - li * 3.2, wheelR * 0.46 + topH - 0.3 - li * 0.65, 0);
-      chassis.add(louver);
-    }
-  }
-
-  // Spoilers (GT Wing, Hoop Wing, Drift Wing, Ducktail)
-  const deckY = wheelR * 0.46 + baseH + 1.0;
+  // Smooth NACA Airfoil Spoilers (GT Wing, Hoop Wing, Drift Wing, Ducktail)
+  const deckY = wheelR * 0.46 + baseH + 0.8;
   if (spec.spoiler === 'gt' || spec.spoiler === 'drift') {
-    const wingH = spec.spoiler === 'drift' ? 4.8 : 3.8;
+    const wingH = spec.spoiler === 'drift' ? 4.4 : 3.5;
     const wing = new THREE.Mesh(
-      new THREE.BoxGeometry(4.4, 1.1, width * 0.96),
+      getSmoothCityAirfoilGeo(4.2, 0.95, width * 0.92),
       spec.spoiler === 'drift' ? getMat(0x111827, { roughness: 0.22, metalness: 0.5 }) : paintMat
     );
-    wing.position.set(-length * 0.44, deckY + wingH, 0);
-    const endplateGeo = new THREE.BoxGeometry(5.2, 2.8, 0.8);
-    const epL = new THREE.Mesh(endplateGeo, getMat(0x111827));
-    const epR = epL.clone();
-    epL.position.set(-length * 0.44, deckY + wingH, -width * 0.48);
-    epR.position.set(-length * 0.44, deckY + wingH, width * 0.48);
-    const strutGeo = new THREE.BoxGeometry(2.2, wingH, 0.9);
+    wing.position.set(-length * 0.43, deckY + wingH, 0);
+    wing.rotation.z = 0.10;
+    const strutGeo = new THREE.CylinderGeometry(0.45, 0.65, wingH, 10);
     const stL = new THREE.Mesh(strutGeo, getMat(0x0f172a));
     const stR = stL.clone();
-    stL.position.set(-length * 0.43, deckY + wingH / 2, -width * 0.28);
-    stR.position.set(-length * 0.43, deckY + wingH / 2, width * 0.28);
-    chassis.add(wing, epL, epR, stL, stR);
+    stL.position.set(-length * 0.42, deckY + wingH / 2, -width * 0.26);
+    stR.position.set(-length * 0.42, deckY + wingH / 2, width * 0.26);
+    chassis.add(wing, stL, stR);
   } else if (spec.spoiler === 'hoop') {
     const hoopTop = new THREE.Mesh(
-      new THREE.BoxGeometry(3.8, 1.2, width * 0.88),
+      getSmoothCityAirfoilGeo(3.6, 0.9, width * 0.84),
       paintMat
     );
-    hoopTop.position.set(-length * 0.44, deckY + 3.4, 0);
-    const postGeo = new THREE.BoxGeometry(3.6, 3.4, 1.4);
+    hoopTop.position.set(-length * 0.43, deckY + 2.9, 0);
+    const postGeo = new THREE.CylinderGeometry(0.55, 0.75, 2.9, 10);
     const pL = new THREE.Mesh(postGeo, paintMat);
     const pR = pL.clone();
-    pL.position.set(-length * 0.44, deckY + 1.7, -width * 0.40);
-    pR.position.set(-length * 0.44, deckY + 1.7, width * 0.40);
+    pL.position.set(-length * 0.43, deckY + 1.45, -width * 0.36);
+    pR.position.set(-length * 0.43, deckY + 1.45, width * 0.36);
     chassis.add(hoopTop, pL, pR);
   } else if (spec.spoiler === 'duck') {
     const duck = new THREE.Mesh(
-      new THREE.BoxGeometry(2.8, 2.5, width * 0.88),
+      getSmoothCityAirfoilGeo(2.8, 1.2, width * 0.82),
       getMat(0x111827, { roughness: 0.28 })
     );
-    duck.position.set(-length * 0.47, deckY + 1.0, 0);
-    duck.rotation.z = -0.35;
+    duck.position.set(-length * 0.45, deckY + 0.7, 0);
+    duck.rotation.z = -0.28;
     chassis.add(duck);
   }
 
-  // 6. Dual-Projector Headlights, Working 3D Pop-Up Headlights (180SX), Blinking Turn Signals & Dynamic Brake Lights!
-  const hlMat = getMat(0xfef08a, { emissive: 0xfef08a, emissiveIntensity: 1.75 });
-  const hlHousingMat = getMat(0x0f172a, { roughness: 0.2, metalness: 0.8 });
+  // 6. Smooth Projector Headlight Domes, Amber Turn Signals & Signature Afterburner Taillights
+  const hlMat = getMat(0xfef08a, { emissive: 0xfef08a, emissiveIntensity: 1.85 });
   const turnSignals = [];
   const turnMat = new THREE.MeshStandardMaterial({
     color: 0xf59e0b,
@@ -870,30 +991,18 @@ export function create3DVehicle({ assetKey = 'skylineR34', direction = 'east', t
 
   const brakeLights = [];
   for (const side of [-1, 1]) {
-    if (spec.popups) {
-      const popupPod = new THREE.Group();
-      popupPod.position.set(length * 0.43, wheelR * 0.46 + 5.2, side * (width * 0.31));
-      const podCover = new THREE.Mesh(new THREE.BoxGeometry(3.6, 2.3, 4.0), paintMat);
-      const podLens = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.8, 3.4), hlMat);
-      podLens.position.set(1.55, 0, 0);
-      popupPod.add(podCover, podLens);
-      chassis.add(popupPod);
-    } else {
-      const hlBezel = new THREE.Mesh(new THREE.BoxGeometry(1.5, 2.2, 4.6), hlHousingMat);
-      hlBezel.position.set(length / 2 + 0.65, wheelR * 0.46 + (isHeavy ? 6.0 : 4.8), side * (width * 0.33));
-      const hlLens = new THREE.Mesh(new THREE.BoxGeometry(1.65, 1.7, 3.8), hlMat);
-      hlLens.position.set(length / 2 + 0.82, wheelR * 0.46 + (isHeavy ? 6.0 : 4.8), side * (width * 0.33));
-      chassis.add(hlBezel, hlLens);
-    }
+    const hlLens = new THREE.Mesh(new THREE.SphereGeometry(1.35, 12, 10), hlMat);
+    hlLens.scale.set(0.55, 0.72, 1.35);
+    hlLens.position.set(length / 2 - 0.35, wheelR * 0.46 + (isHeavy ? 5.6 : 4.4), side * (width * 0.31));
+    chassis.add(hlLens);
 
-    // Front Corner Amber Turn Signal Lamp
-    const tsFront = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.3, 1.6), turnMat);
-    tsFront.position.set(length / 2 + 0.65, wheelR * 0.46 + 3.4, side * (width * 0.43));
+    const tsFront = new THREE.Mesh(new THREE.SphereGeometry(0.85, 10, 8), turnMat);
+    tsFront.scale.set(0.55, 0.65, 1.1);
+    tsFront.position.set(length / 2 - 0.45, wheelR * 0.46 + 3.2, side * (width * 0.40));
     chassis.add(tsFront);
     turnSignals.push(tsFront);
   }
 
-  // Unique Clone Material per Vehicle for Dynamic Brake Light Brightening!
   const brakeMat = new THREE.MeshStandardMaterial({
     color: 0xef4444,
     emissive: 0xef4444,
@@ -902,26 +1011,28 @@ export function create3DVehicle({ assetKey = 'skylineR34', direction = 'east', t
   });
 
   if (spec.afterburners) {
-    // R34 Skyline Signature Quad Circular Red Afterburner Taillights!
     for (const side of [-1, 1]) {
-      const outerRing = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 1.3, 14), brakeMat);
+      const outerRing = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.35, 0.9, 16), brakeMat);
       outerRing.rotation.z = Math.PI / 2;
-      outerRing.position.set(-length / 2 - 0.8, wheelR * 0.46 + 5.4, side * (width * 0.35));
-      const innerRing = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 1.3, 14), brakeMat);
+      outerRing.position.set(-length / 2 + 0.35, wheelR * 0.46 + 5.0, side * (width * 0.33));
+      const innerRing = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, 0.9, 16), brakeMat);
       innerRing.rotation.z = Math.PI / 2;
-      innerRing.position.set(-length / 2 - 0.8, wheelR * 0.46 + 5.4, side * (width * 0.21));
+      innerRing.position.set(-length / 2 + 0.35, wheelR * 0.46 + 5.0, side * (width * 0.20));
       chassis.add(outerRing, innerRing);
       brakeLights.push(outerRing, innerRing);
     }
   } else {
     for (const side of [-1, 1]) {
-      const tl = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.2, 4.8), brakeMat);
-      tl.position.set(-length / 2 - 0.7, wheelR * 0.46 + (isHeavy ? 5.8 : 5.0), side * (width * 0.33));
+      const tl = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 3.8, 12), brakeMat);
+      tl.rotation.x = Math.PI / 2;
+      tl.scale.set(0.55, 1, 0.85);
+      tl.position.set(-length / 2 + 0.35, wheelR * 0.46 + (isHeavy ? 5.4 : 4.7), side * (width * 0.31));
       chassis.add(tl);
       brakeLights.push(tl);
     }
-    const centerBar = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.15, width * 0.56), brakeMat);
-    centerBar.position.set(-length / 2 - 0.65, wheelR * 0.46 + (isHeavy ? 5.8 : 5.0), 0);
+    const centerBar = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, width * 0.56, 10), brakeMat);
+    centerBar.rotation.x = Math.PI / 2;
+    centerBar.position.set(-length / 2 + 0.35, wheelR * 0.46 + (isHeavy ? 5.4 : 4.7), 0);
     chassis.add(centerBar);
     brakeLights.push(centerBar);
   }
@@ -1543,7 +1654,8 @@ export function create3DBuilding({
     ttRim.position.set(bW * 0.08, baseY + 1.3, frontZ + 12);
     group.add(ttBase, ttRim);
 
-    const displayCar = create3DVehicle({ assetKey: 'naMuscle', direction: 'east' });
+    const activeHeroKey = (typeof window !== 'undefined' && window.__active365Vehicle?.key) || 'gtrR32Gunmetal';
+    const displayCar = create3DVehicle({ assetKey: activeHeroKey, direction: 'east' });
     displayCar.scale.set(0.58, 0.58, 0.58);
     displayCar.position.set(bW * 0.08, baseY + 3.2, frontZ + 12);
     group.add(displayCar);
@@ -1561,9 +1673,10 @@ export function create3DBuilding({
     trackAsphalt.position.set(0, baseY + 1.1, frontZ + 10);
     group.add(trackOuter, trackAsphalt);
 
+    const activeTrackKey = (typeof window !== 'undefined' && window.__active365Vehicle?.key) || 'rallyCar';
     const trackPivot = new THREE.Group();
     trackPivot.position.set(0, baseY + 2.2, frontZ + 10);
-    const racer = create3DVehicle({ assetKey: 'rallyCar', direction: 'east' });
+    const racer = create3DVehicle({ assetKey: activeTrackKey, direction: 'east' });
     racer.scale.set(0.48, 0.48, 0.48);
     racer.position.set(w * 0.22, 0, 0);
     racer.rotation.y = Math.PI / 2;
@@ -1627,7 +1740,8 @@ export function create3DBuilding({
       const crossBeam = new THREE.Mesh(new THREE.BoxGeometry(25, 2.0, 13), postMat);
       liftPlatform.add(crossBeam);
 
-      const bayCar = create3DVehicle({ assetKey: type === 'garage' ? 'blueCar' : 'superCar', direction: 'south' });
+      const activeBayKey = (typeof window !== 'undefined' && window.__active365Vehicle?.key) || 'gtrR32Gunmetal';
+      const bayCar = create3DVehicle({ assetKey: type === 'garage' ? activeBayKey : 'superCar', direction: 'south' });
       bayCar.scale.set(0.50, 0.50, 0.50);
       bayCar.position.set(0, 1.2, 0);
       liftPlatform.add(bayCar);
@@ -2842,6 +2956,11 @@ export class Three3DCityViewport {
     // 2. Update 3D Traffic Vehicles (Real Speed-Synchronized Wheel Spin, Braking Nose-Dive, Brake Lights, Zero Fake Bounce)
     for (const item of traffic) {
       let mesh3d = this.trafficMeshes.get(item);
+      if (mesh3d && mesh3d._assetKey !== (item.assetKey || 'skylineR34')) {
+        this.trafficLayer.remove(mesh3d);
+        this.interactiveTargets = this.interactiveTargets.filter((t) => t !== mesh3d);
+        mesh3d = null;
+      }
       if (!mesh3d) {
         mesh3d = create3DVehicle({
           assetKey: item.assetKey || 'skylineR34',

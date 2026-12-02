@@ -1,4 +1,5 @@
 import { IDLE_LINES } from '../../data/gameData.js';
+import { publicAsset } from '../../data/assetUrl.js';
 import { lineAssetForKey, LINES_GUI_ASSETS } from '../../data/linesAssetMap.js';
 import { BUILD_ICON_ASSETS, buildSystemAssetForKey } from '../../data/buildAssetMap.js';
 import { connectionForLine } from '../../data/buildLinkData.js';
@@ -24,27 +25,66 @@ import {
   unlockText
 } from '../../systems/idleLineSystem.js';
 
+let activeLinesTier = 1;
+
+if (typeof window !== 'undefined') {
+  window.set365LinesTier = (tier) => {
+    activeLinesTier = Number(tier) === 2 ? 2 : 1;
+    document.querySelectorAll('[data-lines-tier-btn]').forEach((btn) => {
+      btn.classList.toggle('active', Number(btn.getAttribute('data-lines-tier-btn')) === activeLinesTier);
+    });
+    document.querySelectorAll('[data-lines-tier-pane]').forEach((pane) => {
+      pane.hidden = Number(pane.getAttribute('data-lines-tier-pane')) !== activeLinesTier;
+    });
+  };
+}
+
 export function renderLinesScreen(state) {
   const buildComm = getBuildCommunicationState(state);
   const lines = IDLE_LINES.map((line) => getLineViewModel(state, line));
-  const featured = selectFeaturedLine(lines);
+  const tier1Lines = lines.slice(0, 4);
+  const tier2Lines = lines.slice(4, 8);
+  const totals = getTotalIdlePerMinute(state);
+  const rateEntries = Object.entries(totals);
+  const rateSummary = rateEntries.length
+    ? rateEntries.slice(0, 3).map(([res, val]) => `+${fmt(val)} ${res}/m`).join(' · ')
+    : 'Buy a stack, watch the bar, then collect. Hire a manager for 24/7 automation.';
+  const activeCar = (typeof window !== 'undefined' && window.__active365Vehicle) || {
+    label: 'Skyline GT-R R32 Group-A',
+    pr: 485,
+    iso: publicAsset('/assets/vehicles/v2/gtrR32Gunmetal/iso.png')
+  };
 
   return ScreenFrame({
-    title: 'Supplies',
-    subtitle: 'Buy a stack, watch the bar, then collect. Hire a manager and it keeps running.',
+    title: '365 Supplies',
+    subtitle: rateSummary,
     badge: `${buildComm.unlockedLineCount}/${buildComm.totalLineCount}`,
     className: 'linesCompactFrame',
     body: `
-      <div class="staffJump">
-        <button class="btn gold" data-action="screen" data-screen="world">World</button>
-        <button class="btn primary" data-action="openStaff" data-staff="streetRoute">Managers</button>
+      <div class="staffJump linesHeaderStrip">
+        <div class="mergeActiveCarPill" title="Active Fleet Vehicle">
+          <img data-active-365-vehicle-img src="${activeCar.iso}" alt="${activeCar.label}" draggable="false">
+          <span data-active-365-vehicle-label>${activeCar.label}</span>
+          <b data-active-365-vehicle-pr>⚡ PR ${activeCar.pr || 485}</b>
+        </div>
+        <div class="adcapBuyBar" role="group" aria-label="Buy amount">
+          <span>Buy</span>
+          ${[1, 10, 100, 'max'].map((qty) => `<button type="button" class="${state.idleLines.buyQty === qty ? 'active' : ''}" data-action="lineBuyQty" data-qty="${qty}">${qty === 'max' ? 'Max' : `x${qty}`}</button>`).join('')}
+        </div>
+        <div class="linesHeaderActions">
+          <button class="btn gold small" data-action="screen" data-screen="world">🏙️ World</button>
+          <button class="btn primary small" data-action="openStaff" data-staff="streetRoute">👔 Crew</button>
+        </div>
       </div>
-      <div class="adcapBuyBar" role="group" aria-label="Buy amount">
-        <span>Buy</span>
-        ${[1, 10, 100, 'max'].map((qty) => `<button type="button" class="${state.idleLines.buyQty === qty ? 'active' : ''}" data-action="lineBuyQty" data-qty="${qty}">${qty === 'max' ? 'Max' : `x${qty}`}</button>`).join('')}
+      <div class="rrSubTabNav" role="tablist" aria-label="Supply Line Tiers">
+        <button type="button" class="rrSubTabBtn ${activeLinesTier === 1 ? 'active' : ''}" data-lines-tier-btn="1" onclick="window.set365LinesTier?.(1)">📦 TIER 1 · STREET &amp; PIT (4)</button>
+        <button type="button" class="rrSubTabBtn ${activeLinesTier === 2 ? 'active' : ''}" data-lines-tier-btn="2" onclick="window.set365LinesTier?.(2)">🏭 TIER 2 · PRO &amp; HYPER (4)</button>
       </div>
-      <div class="capitalistList">
-        ${lines.map((item) => renderCapitalistLine(state, item)).join('')}
+      <div class="capitalistList" data-lines-tier-pane="1" ${activeLinesTier === 1 ? '' : 'hidden'}>
+        ${tier1Lines.map((item) => renderCapitalistLine(state, item)).join('')}
+      </div>
+      <div class="capitalistList" data-lines-tier-pane="2" ${activeLinesTier === 2 ? '' : 'hidden'}>
+        ${tier2Lines.map((item) => renderCapitalistLine(state, item)).join('')}
       </div>
     `
   });

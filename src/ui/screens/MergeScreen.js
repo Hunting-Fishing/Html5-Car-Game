@@ -2,6 +2,7 @@ import { CHAINS, CUSTOMER_TEMPLATES } from '../../data/gameData.js';
 import { mergeAssetForName } from '../../data/mergeAssetMap.js';
 import { chainIconForKey } from '../../data/uiIconMap.js';
 import { renderDataIcon } from '../components/GamePanel.js';
+import { publicAsset } from '../../data/assetUrl.js';
 import {
   activeBoardCount,
   boardLimit,
@@ -23,14 +24,14 @@ function renderChainLabel(key, chain) {
 
 function renderCongrats(delivery) {
   if (!delivery) return '';
-  const rewardLines = Object.entries(delivery.rewards || {}).map(([k, v]) => `${k}: +${v}`).join('<br>');
-  return `<div class="congratsOverlay" style="position:fixed;inset:0;background:rgba(0,0,0,0.65);display:flex;align-items:center;justify-content:center;z-index:200;">
-    <div style="background:#fff;padding:24px;border-radius:16px;text-align:center;max-width:280px;color:#111;">
-      <div style="font-size:2em;">⭐</div>
-      <h3 style="margin:8px 0;">Congrats!</h3>
-      <p style="margin:4px 0;">${delivery.title}</p>
-      <p style="font-size:0.9em;">${rewardLines}<br>Energy: +${delivery.energy}</p>
-      <button class="btn small primary" data-action="clearLastDelivery" style="margin-top:12px;">Collect</button>
+  const rewardLines = Object.entries(delivery.rewards || {}).map(([k, v]) => `${k}: +${v}`).join(' · ');
+  return `<div class="congratsOverlay" style="position:fixed;inset:0;background:rgba(4,10,20,0.78);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:200;">
+    <div style="background:linear-gradient(180deg,#0f172a,#090f1d);border:2px solid #facc15;box-shadow:0 16px 40px rgba(0,0,0,0.8);padding:20px 24px;border-radius:18px;text-align:center;max-width:290px;color:#f8fafc;">
+      <div style="font-size:2.2em;">⭐</div>
+      <h3 style="margin:6px 0;color:#fef08a;letter-spacing:0.04em;">ORDER COMPLETE!</h3>
+      <p style="margin:4px 0;font-weight:800;color:#e2e8f0;">${delivery.title}</p>
+      <p style="font-size:0.9em;color:#35e58a;font-weight:800;margin:8px 0;">${rewardLines} · ⚡ +${delivery.energy}</p>
+      <button class="btn small gold" data-action="clearLastDelivery" style="margin-top:10px;width:100%;">Collect Rewards</button>
     </div>
   </div>`;
 }
@@ -38,12 +39,12 @@ function renderCongrats(delivery) {
 function renderSpinResult(state) {
   const result = state.merge.lastSpinResult;
   if (!result) return '';
-  return `<div class="congratsOverlay" style="position:fixed;inset:0;background:rgba(0,0,0,0.65);display:flex;align-items:center;justify-content:center;z-index:200;">
-    <div style="background:#fff;padding:24px;border-radius:16px;text-align:center;max-width:240px;color:#111;">
+  return `<div class="congratsOverlay" style="position:fixed;inset:0;background:rgba(4,10,20,0.78);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:200;">
+    <div style="background:linear-gradient(180deg,#0f172a,#090f1d);border:2px solid #38bdf8;box-shadow:0 16px 40px rgba(0,0,0,0.8);padding:20px 24px;border-radius:18px;text-align:center;max-width:250px;color:#f8fafc;">
       <div style="font-size:2.4em;">🎡</div>
-      <h3 style="margin:8px 0;">Spin!</h3>
-      <p style="font-size:1.2em;font-weight:900;">+${result} ⚡</p>
-      <button class="btn small primary" data-action="clearSpinResult" style="margin-top:12px;">Collect</button>
+      <h3 style="margin:6px 0;color:#7dd3fc;">DAILY SPIN BONUS!</h3>
+      <p style="font-size:1.3em;font-weight:900;color:#fef08a;margin:8px 0;">+${result} ⚡ Energy</p>
+      <button class="btn small primary" data-action="clearSpinResult" style="margin-top:10px;width:100%;">Collect</button>
     </div>
   </div>`;
 }
@@ -115,6 +116,11 @@ export function renderMergeScreen(state) {
   const delivery = state.merge.lastDelivery;
   const visualSlots = 42;
   const tab = state.merge.activeTab === 'shop' || state.merge.activeTab === 'recipes' ? state.merge.activeTab : 'board';
+  const activeCar = (typeof window !== 'undefined' && window.__active365Vehicle) || {
+    label: 'Skyline GT-R R32 Group-A',
+    pr: 485,
+    iso: publicAsset('/assets/vehicles/v2/gtrR32Gunmetal/iso.png')
+  };
 
   return `
     ${renderCongrats(delivery)}
@@ -133,6 +139,11 @@ export function renderMergeScreen(state) {
       <div class="mergePanel">
         <div class="mergeTopBar">
           <div class="mergeEnergyPill">⚡ ${energy}/${maxEnergy}</div>
+          <div class="mergeActiveCarPill" title="Active Vehicle receiving crafted parts">
+            <img data-active-365-vehicle-img src="${activeCar.iso}" alt="${activeCar.label}" draggable="false">
+            <span data-active-365-vehicle-label>${activeCar.label}</span>
+            <b data-active-365-vehicle-pr>PR ${activeCar.pr || 485}</b>
+          </div>
           <div class="mergeBoardMeta">${active}/${limit} open</div>
         </div>
 

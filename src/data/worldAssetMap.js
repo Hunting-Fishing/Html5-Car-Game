@@ -13,16 +13,16 @@ export const WORLD_ASSETS = {
     buildPad: `${WORLD_ASSET_BASE}/terrain/build-pad.svg`
   },
   buildings: {
-    streetKiosk: `${WORLD_ASSET_BASE}/buildings/street-kiosk.svg`,
-    tireRepair: `${WORLD_ASSET_BASE}/buildings/tire-repair-shop.svg`,
-    privateShop: `${WORLD_ASSET_BASE}/buildings/private-repair-shop.svg`,
-    partsWarehouse: `${WORLD_ASSET_BASE}/buildings/parts-warehouse.svg`,
-    dealerShowroom: `${WORLD_ASSET_BASE}/buildings/dealer-showroom.svg`,
-    salvageBlock: `${WORLD_ASSET_BASE}/buildings/salvage-yard.svg`,
-    garage: `${WORLD_ASSET_BASE}/buildings/garage.svg`,
-    testTrack: `${WORLD_ASSET_BASE}/buildings/test-track.svg`,
-    partsHub: `${WORLD_ASSET_BASE}/buildings/parts-hub.svg`,
-    towDispatch: `${WORLD_ASSET_BASE}/buildings/tow-dispatch.svg`
+    streetKiosk: publicAsset('/assets/Buildings/365-ac-tuning-shop.png'),
+    tireRepair: publicAsset('/assets/Buildings/365-tire-repair.png'),
+    privateShop: publicAsset('/assets/Buildings/365-auto-repair.png'),
+    partsWarehouse: publicAsset('/assets/Buildings/365-parts-warehouse.png'),
+    dealerShowroom: publicAsset('/assets/Buildings/365-dealership-3bay.png'),
+    salvageBlock: publicAsset('/assets/Buildings/365-salvage-crusher.png'),
+    garage: publicAsset('/assets/Buildings/365-service-2bay.png'),
+    testTrack: publicAsset('/assets/Buildings/365-raceway-complex.png'),
+    partsHub: publicAsset('/assets/Buildings/365-parts-counter.png'),
+    towDispatch: publicAsset('/assets/Buildings/365-tow-dispatch.png')
   },
   people: {
     residentBlue: `${WORLD_ASSET_BASE}/people/resident-blue.svg`,
@@ -39,20 +39,30 @@ export const WORLD_ASSETS = {
     customer: `${WORLD_ASSET_BASE}/people/customer.svg`
   },
   vehicles: {
-    compactCar: `${WORLD_ASSET_BASE}/vehicles/compact-car.svg`,
-    blueCar: `${WORLD_ASSET_BASE}/vehicles/blue-car.svg`,
-    yellowCar: `${WORLD_ASSET_BASE}/vehicles/yellow-car.svg`,
-    rallyCar: `${WORLD_ASSET_BASE}/vehicles/rally-car.svg`,
-    jdmGtCoupe: `${WORLD_ASSET_BASE}/vehicles/jdm-gt-coupe.svg`,
-    greenTruck: `${WORLD_ASSET_BASE}/vehicles/green-truck.svg`,
-    naMuscle: `${WORLD_ASSET_BASE}/vehicles/na-muscle.svg`,
-    bajaSuv: `${WORLD_ASSET_BASE}/vehicles/baja-suv.svg`,
-    towTruck: `${WORLD_ASSET_BASE}/vehicles/tow-truck.svg`,
-    deliveryVan: `${WORLD_ASSET_BASE}/vehicles/delivery-van.svg`,
-    superCar: `${WORLD_ASSET_BASE}/vehicles/super-car.svg`,
-    wheelSport: `${WORLD_ASSET_BASE}/vehicles/wheel-sport.svg`,
-    wheelGold: `${WORLD_ASSET_BASE}/vehicles/wheel-gold.svg`,
-    wheelTruck: `${WORLD_ASSET_BASE}/vehicles/wheel-truck.svg`
+    compactCar: publicAsset('/assets/vehicles/v2/hatchback/iso.png'),
+    blueCar: publicAsset('/assets/vehicles/v2/gtrR34Blue/iso.png'),
+    yellowCar: publicAsset('/assets/vehicles/v2/f1Monaco/iso.png'),
+    rallyCar: publicAsset('/assets/vehicles/v2/rallyLite/iso.png'),
+    jdmGtCoupe: publicAsset('/assets/vehicles/v2/greenCompact/iso.png'),
+    greenTruck: publicAsset('/assets/vehicles/v2/offroad/iso.png'),
+    naMuscle: publicAsset('/assets/vehicles/v2/rx7Fd/iso.png'),
+    bajaSuv: publicAsset('/assets/vehicles/v2/desertRunner/iso.png'),
+    towTruck: publicAsset('/assets/vehicles/industry/tow-wrecker.png'),
+    deliveryVan: publicAsset('/assets/vehicles/industry/uv-express-van.png'),
+    superCar: publicAsset('/assets/vehicles/v2/superCoupe/iso.png'),
+    jeepneyRed: publicAsset('/assets/vehicles/industry/jeepney-red.png'),
+    jeepneyYellow: publicAsset('/assets/vehicles/industry/jeepney-yellow.png'),
+    tricycle: publicAsset('/assets/vehicles/industry/tricycle.png'),
+    multicab: publicAsset('/assets/vehicles/industry/multicab.png'),
+    boxTruck: publicAsset('/assets/vehicles/industry/box-truck.png'),
+    puvMinibus: publicAsset('/assets/vehicles/industry/puv-minibus.png'),
+    cityTaxi: publicAsset('/assets/vehicles/industry/city-taxi.png'),
+    carHauler: publicAsset('/assets/vehicles/industry/car-hauler.png'),
+    fuelTanker: publicAsset('/assets/vehicles/industry/fuel-tanker.png'),
+    policeSuv: publicAsset('/assets/vehicles/industry/police-suv.png'),
+    wheelSport: publicAsset('/assets/vehicles/rims/nismo-lmgt4.png'),
+    wheelGold: publicAsset('/assets/vehicles/rims/te37-gold.png'),
+    wheelTruck: publicAsset('/assets/vehicles/v2/pickup/wheel.png')
   },
   ui: {
     panelFrame: `${WORLD_ASSET_BASE}/ui/panel-frame.svg`,
@@ -105,54 +115,54 @@ export const WORLD_PERSON_ANIMATION_FRAMES = Object.fromEntries(
 
 export const WORLD_BUILDING_LEVEL_ASSETS = {
   streetKiosk: {
-    level1: `${WORLD_ASSET_BASE}/buildings/levels/street-kiosk-lv1.svg`,
-    level2: `${WORLD_ASSET_BASE}/buildings/levels/street-kiosk-lv2.svg`,
-    level3: `${WORLD_ASSET_BASE}/buildings/levels/street-kiosk-lv3.svg`
+    level1: publicAsset('/assets/Buildings/365-car-wash.png'),
+    level2: publicAsset('/assets/Buildings/365-fuel-station.png'),
+    level3: publicAsset('/assets/Buildings/365-ac-tuning-shop.png')
   },
   tireRepair: {
-    level1: `${WORLD_ASSET_BASE}/buildings/levels/tire-repair-shop-lv1.svg`,
-    level2: `${WORLD_ASSET_BASE}/buildings/levels/tire-repair-shop-lv2.svg`,
-    level3: `${WORLD_ASSET_BASE}/buildings/levels/tire-repair-shop-lv3.svg`
+    level1: publicAsset('/assets/Buildings/365-tire-repair.png'),
+    level2: publicAsset('/assets/Buildings/365-tire-repair.png'),
+    level3: publicAsset('/assets/Buildings/365-tire-repair.png')
   },
   privateShop: {
-    level1: `${WORLD_ASSET_BASE}/buildings/levels/private-repair-shop-lv1.svg`,
-    level2: `${WORLD_ASSET_BASE}/buildings/levels/private-repair-shop-lv2.svg`,
-    level3: `${WORLD_ASSET_BASE}/buildings/levels/private-repair-shop-lv3.svg`
+    level1: publicAsset('/assets/Buildings/365-lift-garage.png'),
+    level2: publicAsset('/assets/Buildings/365-auto-repair.png'),
+    level3: publicAsset('/assets/Buildings/365-custom-garage.png')
   },
   partsWarehouse: {
-    level1: `${WORLD_ASSET_BASE}/buildings/levels/parts-warehouse-lv1.svg`,
-    level2: `${WORLD_ASSET_BASE}/buildings/levels/parts-warehouse-lv2.svg`,
-    level3: `${WORLD_ASSET_BASE}/buildings/levels/parts-warehouse-lv3.svg`
+    level1: publicAsset('/assets/Buildings/365-parts-hub.png'),
+    level2: publicAsset('/assets/Buildings/365-parts-counter.png'),
+    level3: publicAsset('/assets/Buildings/365-parts-warehouse.png')
   },
   dealerShowroom: {
-    level1: `${WORLD_ASSET_BASE}/buildings/levels/dealer-showroom-lv1.svg`,
-    level2: `${WORLD_ASSET_BASE}/buildings/levels/dealer-showroom-lv2.svg`,
-    level3: `${WORLD_ASSET_BASE}/buildings/levels/dealer-showroom-lv3.svg`
+    level1: publicAsset('/assets/Buildings/365-showroom-garage.png'),
+    level2: publicAsset('/assets/Buildings/365-dealership-3bay.png'),
+    level3: publicAsset('/assets/Buildings/365-dealership-3bay.png')
   },
   salvageBlock: {
-    level1: `${WORLD_ASSET_BASE}/buildings/levels/salvage-yard-lv1.svg`,
-    level2: `${WORLD_ASSET_BASE}/buildings/levels/salvage-yard-lv2.svg`,
-    level3: `${WORLD_ASSET_BASE}/buildings/levels/salvage-yard-lv3.svg`
+    level1: publicAsset('/assets/Buildings/365-salvage-crusher.png'),
+    level2: publicAsset('/assets/Buildings/365-salvage-crusher.png'),
+    level3: publicAsset('/assets/Buildings/365-salvage-crusher.png')
   },
   towDispatch: {
-    level1: `${WORLD_ASSET_BASE}/buildings/levels/tow-dispatch-lv1.svg`,
-    level2: `${WORLD_ASSET_BASE}/buildings/levels/tow-dispatch-lv2.svg`,
-    level3: `${WORLD_ASSET_BASE}/buildings/levels/tow-dispatch-lv3.svg`
+    level1: publicAsset('/assets/Buildings/365-tow-dispatch.png'),
+    level2: publicAsset('/assets/Buildings/365-tow-dispatch.png'),
+    level3: publicAsset('/assets/Buildings/365-tow-dispatch.png')
   },
   testTrack: {
-    level1: `${WORLD_ASSET_BASE}/buildings/levels/test-track-lv1.svg`,
-    level2: `${WORLD_ASSET_BASE}/buildings/levels/test-track-lv2.svg`,
-    level3: `${WORLD_ASSET_BASE}/buildings/levels/test-track-lv3.svg`
+    level1: publicAsset('/assets/Buildings/365-raceway-complex.png'),
+    level2: publicAsset('/assets/Buildings/365-raceway-complex.png'),
+    level3: publicAsset('/assets/Buildings/365-raceway-complex.png')
   },
   garage: {
-    level1: `${WORLD_ASSET_BASE}/buildings/levels/garage-lv1.svg`,
-    level2: `${WORLD_ASSET_BASE}/buildings/levels/garage-lv2.svg`,
-    level3: `${WORLD_ASSET_BASE}/buildings/levels/garage-lv3.svg`
+    level1: publicAsset('/assets/Buildings/365-brick-workshop.png'),
+    level2: publicAsset('/assets/Buildings/365-service-2bay.png'),
+    level3: publicAsset('/assets/Buildings/365-dealership-3bay.png')
   },
   partsHub: {
-    level1: `${WORLD_ASSET_BASE}/buildings/levels/parts-hub-lv1.svg`,
-    level2: `${WORLD_ASSET_BASE}/buildings/levels/parts-hub-lv2.svg`,
-    level3: `${WORLD_ASSET_BASE}/buildings/levels/parts-hub-lv3.svg`
+    level1: publicAsset('/assets/Buildings/365-parts-hub.png'),
+    level2: publicAsset('/assets/Buildings/365-parts-counter.png'),
+    level3: publicAsset('/assets/Buildings/365-parts-warehouse.png')
   }
 };
 
